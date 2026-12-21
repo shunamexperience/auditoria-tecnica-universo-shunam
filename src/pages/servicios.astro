@@ -16,7 +16,7 @@ const [units, servicesByUnit] = await Promise.all([fetchUnits(), fetchServicesBy
     {units.map((u) => {
       const services = servicesByUnit.get(u.slug) ?? [];
       return (
-        <section data-unit={u.slug} class="grid gap-8 px-5 py-14 sm:px-8 lg:grid-cols-[1fr_2fr] lg:px-12" aria-labelledby={`srv-${u.slug}`}>
+        <section data-unit={u.slug} data-reveal class="grid gap-8 px-5 py-14 sm:px-8 lg:grid-cols-[1fr_2fr] lg:px-12" aria-labelledby={`srv-${u.slug}`}>
           <div>
             <h2 id={`srv-${u.slug}`} class="flex items-center gap-3 text-4xl font-extrabold sm:text-5xl">
               <span aria-hidden="true" class="size-3 rounded-full bg-primary"></span>{u.name}

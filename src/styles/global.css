@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800&family=Hanken+Grotesk:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800&family=Cinzel+Decorative:wght@700&family=Hanken+Grotesk:wght@400;500;600&display=swap');
 @import 'tailwindcss';
 
 /* ─── Sistema de diseño de Universo Shunam ─────────────────────────────────────────────
@@ -11,7 +11,7 @@
    una tarjeta) sobrescribe los mismos tokens, de modo que el mismo marcado adopta la
    identidad de la unidad sin hojas de estilo paralelas.
 
-   Las paletas de unidad son PROVISIONALES hasta recibir los manuales de marca.
+   Las paletas de unidad siguen los colores oficiales del documento "Grupo Shunam".
    Contraste: cada par fondo/texto cumple WCAG 4.5:1 (verificado con scripts/check-contrast.mjs). */
 @theme {
   --color-background: hsl(240 33% 7%);
@@ -35,60 +35,65 @@
   --font-display: 'Big Shoulders Display', 'Hanken Grotesk', system-ui, sans-serif;
 }
 
-/* ─── Identidad por unidad (sobrescribe los tokens anteriores) ─── */
+/* ─── Identidad por unidad (sobrescribe los tokens anteriores) ───
+   Colores oficiales del documento "Grupo Shunam" (y del manual de Ajaw Decórarte). Sobre el
+   fondo oscuro del portal, el tono oficial se usa con la misma tonalidad y saturación, pero
+   aclarado lo necesario para leerse con contraste AA; el hex oficial queda anotado en cada bloque. */
 [data-unit='foto-video'] {
-  /* Luz de tungsteno: ámbar cálido */
-  --color-background: hsl(28 22% 7%);
-  --color-primary: hsl(38 92% 62%);
-  --color-primary-foreground: hsl(28 40% 10%);
-  --color-secondary: hsl(28 18% 12%);
-  --color-accent: hsl(18 85% 68%);
-  --color-border: hsl(28 14% 22%);
+  /* Dorado #CC9B43 — elegancia, lujo, momentos */
+  --color-background: hsl(36 22% 7%);
+  --color-primary: hsl(39 57% 56%);
+  --color-primary-foreground: hsl(36 40% 10%);
+  --color-secondary: hsl(36 18% 12%);
+  --color-accent: hsl(42 70% 70%);
+  --color-border: hsl(36 14% 22%);
 }
 [data-unit='print'] {
-  /* Tinta magenta */
-  --color-background: hsl(320 22% 7%);
-  --color-primary: hsl(328 85% 72%);
-  --color-primary-foreground: hsl(320 40% 10%);
-  --color-secondary: hsl(320 18% 12%);
-  --color-accent: hsl(350 85% 74%);
-  --color-border: hsl(320 14% 22%);
+  /* Verde #2E7D32 — producción, personalización, fabricación */
+  --color-background: hsl(125 20% 6%);
+  --color-primary: hsl(123 46% 56%);
+  --color-primary-foreground: hsl(125 45% 8%);
+  --color-secondary: hsl(125 16% 11%);
+  --color-accent: hsl(95 50% 64%);
+  --color-border: hsl(125 12% 21%);
 }
 [data-unit='ajaw'] {
-  /* Jade */
-  --color-background: hsl(170 30% 6%);
-  --color-primary: hsl(162 60% 55%);
-  --color-primary-foreground: hsl(170 45% 8%);
-  --color-secondary: hsl(170 22% 11%);
-  --color-accent: hsl(140 50% 62%);
-  --color-border: hsl(170 16% 20%);
+  /* Ajaw Decórarte: rosa #E87896 (manual de marca; rosa de grupo #E91E63) y verde salvia #698A58 */
+  --color-background: hsl(340 22% 7%);
+  --color-primary: hsl(344 71% 69%);
+  --color-primary-foreground: hsl(340 40% 11%);
+  --color-secondary: hsl(340 18% 12%);
+  --color-accent: hsl(100 28% 64%);
+  --color-border: hsl(340 14% 22%);
 }
 [data-unit='leemba'] {
-  /* Chartreuse solar */
-  --color-background: hsl(75 20% 6%);
-  --color-primary: hsl(70 70% 58%);
-  --color-primary-foreground: hsl(75 45% 9%);
-  --color-secondary: hsl(75 16% 11%);
-  --color-accent: hsl(50 85% 62%);
-  --color-border: hsl(75 12% 21%);
+  /* Azul #1976D2 — tecnología, impacto, espectáculo */
+  --color-background: hsl(212 35% 7%);
+  --color-primary: hsl(210 79% 64%);
+  --color-primary-foreground: hsl(212 50% 10%);
+  --color-secondary: hsl(212 26% 12%);
+  --color-accent: hsl(190 80% 60%);
+  --color-border: hsl(212 18% 22%);
 }
 [data-unit='experience'] {
-  /* Azul eléctrico */
-  --color-background: hsl(215 35% 7%);
-  --color-primary: hsl(205 92% 66%);
-  --color-primary-foreground: hsl(215 50% 10%);
-  --color-secondary: hsl(215 26% 12%);
-  --color-accent: hsl(185 80% 58%);
-  --color-border: hsl(215 18% 22%);
+  /* Morado #7B1FA2 — experiencias, entretenimiento, innovación */
+  --color-background: hsl(282 25% 7%);
+  --color-primary: hsl(282 62% 74%);
+  --color-primary-foreground: hsl(282 40% 11%);
+  --color-secondary: hsl(282 18% 12%);
+  --color-accent: hsl(305 65% 76%);
+  --color-border: hsl(282 14% 22%);
 }
 [data-unit='montarte'] {
-  /* Violeta rosado */
-  --color-background: hsl(290 22% 7%);
-  --color-primary: hsl(292 65% 76%);
-  --color-primary-foreground: hsl(290 40% 11%);
-  --color-secondary: hsl(290 18% 12%);
-  --color-accent: hsl(315 70% 76%);
-  --color-border: hsl(290 14% 22%);
+  /* Rojo #D32F2F — renta de mobiliario */
+  --color-background: hsl(0 22% 7%);
+  --color-primary: hsl(0 70% 67%);
+  --color-primary-foreground: hsl(0 40% 10%);
+  --color-secondary: hsl(0 18% 12%);
+  --color-accent: hsl(20 80% 68%);
+  --color-border: hsl(0 14% 22%);
+  /* El rojo de error se confundiría con el color de la unidad. */
+  --color-destructive: hsl(38 95% 64%);
 }
 
 @layer base {
@@ -97,9 +102,14 @@
     color-scheme: dark;
   }
   @media (prefers-reduced-motion: no-preference) {
-    html {
+    html:not(.lenis) {
       scroll-behavior: smooth;
     }
+  }
+  /* Estado inicial de los bloques animados (ver src/lib/motion/motion.ts). */
+  .motion-ok [data-reveal],
+  .motion-ok [data-reveal-group] > * {
+    visibility: hidden;
   }
   body {
     background-color: var(--color-background);
@@ -116,6 +126,12 @@
     line-height: 1.02;
     letter-spacing: 0.005em;
     text-wrap: balance;
+  }
+  /* Tipografía de Ajaw Decórarte (manual de marca): solo en sus títulos. */
+  [data-unit='ajaw'] :is(h1, h2, h3) {
+    font-family: 'Cinzel Decorative', var(--font-display);
+    letter-spacing: 0;
+    line-height: 1.12;
   }
   a {
     color: inherit;
@@ -160,4 +176,11 @@
   .btn-ghost:hover {
     border-color: var(--color-primary);
   }
+}
+
+/* Cinzel Decorative (Ajaw) es mucho más ancha que la tipografía del portal: su título
+   principal usa una escala menor para no tocar el borde en teléfonos. Fuera de @layer para
+   tener prioridad sobre la utilidad de tamaño del título. */
+[data-unit='ajaw'] main h1 {
+  font-size: clamp(2.5rem, 9vw, 7rem);
 }

@@ -17,12 +17,12 @@ const RATIO = 768 / 1376;
 ---
 
 <SiteLayout>
-  <PageHero kicker="Quiénes somos" title="Nosotros" lead="Universo Shunam reúne seis unidades creativas bajo una misma marca" />
+  <PageHero kicker="Quiénes somos" title="Nosotros" lead="Un ecosistema de marcas y servicios creativos bajo una misma marca madre: SHUNAM" />
 
   {historia ? (
     <section class="grid items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:px-12" aria-labelledby="historia-titulo">
       <div>
-        <h2 id="historia-titulo" class="text-5xl font-extrabold sm:text-6xl">{historia.titulo}</h2>
+        <h2 id="historia-titulo" class="text-5xl font-extrabold sm:text-6xl" data-reveal>{historia.titulo}</h2>
         {historia.parrafos.map((p) => <p class="mt-6 max-w-2xl text-lg text-muted-foreground">{p}</p>)}
       </div>
       {historia.imagen && (
@@ -51,8 +51,8 @@ const RATIO = 768 / 1376;
   )}
 
   {bloques.length > 0 && (
-    <section class="border-t border-border px-5 py-20 sm:px-8 lg:px-12" aria-label="Misión, visión y valores">
-      <div class="grid gap-px overflow-hidden rounded-lg border border-border bg-border md:grid-cols-3">
+    <section class="border-t border-border px-5 py-20 sm:px-8 lg:px-12" aria-label="Filosofía y visión del grupo">
+      <div class="grid gap-px overflow-hidden rounded-lg border border-border bg-border md:grid-cols-3" data-reveal-group>
         {bloques.map((b) => (
           <div class="bg-background p-8">
             <h2 class="text-3xl font-extrabold text-primary sm:text-4xl">{b.titulo}</h2>
@@ -65,7 +65,7 @@ const RATIO = 768 / 1376;
 
   <section class="border-t border-border px-5 py-20 sm:px-8 lg:px-12" aria-labelledby="nosotros-unidades">
     <h2 id="nosotros-unidades" class="text-5xl font-extrabold sm:text-6xl">Las unidades</h2>
-    <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-reveal-group>
       {units.map((u) => <UnitCard unit={u} />)}
     </div>
   </section>

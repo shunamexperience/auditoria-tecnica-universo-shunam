@@ -5,6 +5,19 @@
 // prefers-reduced-motion.
 import { UNITS } from '../../data/units';
 import { QUOTE_HREF } from '../../data/navigation';
+import SplitText from '../reactbits/SplitText';
+import ShinyText from '../reactbits/ShinyText';
+
+interface Props {
+  /** Texto corto sobre el título (CMS → Textos → inicio-hero → Título). */
+  eyebrow?: string | null;
+  /** Bajada del hero (CMS → Textos → inicio-hero → Texto). */
+  lead?: string | null;
+}
+const {
+  eyebrow = 'Grupo creativo',
+  lead = 'Convertimos ideas en experiencias, recuerdos y productos.',
+} = Astro.props;
 
 const orbits = UNITS.map((u, i) => ({
   slug: u.slug,
@@ -33,12 +46,24 @@ const orbits = UNITS.map((u, i) => ({
   </svg>
 
   <div class="flex min-h-[calc(100dvh-4rem)] flex-col justify-end px-5 pb-16 pt-24 sm:px-8 sm:pb-20 lg:px-12">
-    <p class="text-[0.9375rem] font-medium text-primary">Grupo creativo de fotografía, video, impresión y producción</p>
-    <h1 class="mt-4 max-w-4xl text-[clamp(4.5rem,15vw,12rem)] font-extrabold leading-[0.88]">Universo Shunam</h1>
-    <p class="mt-8 max-w-xl text-lg text-muted-foreground sm:text-xl">
-      Cotiza en un solo lugar con nuestras seis unidades: Foto y Video, Print, Ajaw, Leemba, Experience y Montarte
+    <p class="text-[0.9375rem] font-medium">
+      <ShinyText client:load text={eyebrow ?? ''} color="hsl(252, 92%, 78%)" shineColor="#ffffff" speed={3} delay={1.5} />
     </p>
-    <div class="mt-10 flex flex-wrap gap-3">
+    {/* React Bits · SplitText: el título entra letra por letra (estático con "reducir movimiento"). */}
+    <SplitText
+      client:load
+      tag="h1"
+      text="Universo Shunam"
+      className="mt-4 max-w-4xl text-[clamp(4.5rem,15vw,12rem)] font-extrabold leading-[0.88]"
+      splitType="chars"
+      delay={35}
+      duration={1.1}
+      textAlign="left"
+      trigger="load"
+      effect="rise"
+    />
+    {lead && <p class="mt-8 max-w-xl text-lg text-muted-foreground sm:text-xl" data-reveal>{lead}</p>}
+    <div class="mt-10 flex flex-wrap gap-3" data-reveal>
       <a href={QUOTE_HREF} class="btn-primary">Cotizar proyecto</a>
       <a href="#unidades" class="btn-ghost">Conocer las unidades</a>
     </div>

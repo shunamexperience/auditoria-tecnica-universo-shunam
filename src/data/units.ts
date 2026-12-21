@@ -1,8 +1,9 @@
 // Fuente única de las unidades de negocio de Universo Shunam.
 //
-// Solo contiene información confirmada. Los campos en null o vacíos se muestran como
-// "información en preparación" en la interfaz, nunca con texto inventado. Cuando el equipo
-// entregue la descripción y los servicios de cada unidad, se completan aquí.
+// Respaldo con la información confirmada en el documento "Grupo Shunam" (nombres, especialidad
+// y año de inicio de cada empresa). El contenido que se muestra viene del CMS (colección
+// Unidades); este archivo solo se usa si el CMS no responde. El slug y el año no se editan
+// desde el CMS.
 //
 // galleryCollectionSlug: el slug de la colección de Wix Portfolio que alimenta la galería de
 // la unidad. Si la colección no existe todavía, la sección muestra un estado vacío honesto.
@@ -24,6 +25,8 @@ export interface Unit {
   /** Servicios confirmados de la unidad (vacío = pendiente de confirmar). */
   services: string[];
   galleryCollectionSlug: string;
+  /** Año en que nació la empresa (línea de tiempo del grupo). */
+  since: number;
   /** Imagen de portada (URL de Wix Media). Viene del CMS (colección Unidades); null en el respaldo. */
   image?: string | null;
 }
@@ -33,55 +36,61 @@ export const UNITS: readonly Unit[] = [
     slug: 'foto-video',
     name: 'Foto y Video',
     fullName: 'Shunam Fotografía y Video',
-    summary: 'Fotografía y video profesional',
+    summary: 'Fotografía y video para bodas, XV años y eventos',
     description: null,
     services: [],
     galleryCollectionSlug: 'foto-y-video',
+    since: 2021,
   },
   {
     slug: 'print',
     name: 'Print',
     fullName: 'Shunam Print',
-    summary: 'Servicios de impresión',
+    summary: 'Producción, personalización y fabricación',
     description: null,
     services: [],
     galleryCollectionSlug: 'print',
+    since: 2026,
   },
   {
     slug: 'ajaw',
     name: 'Ajaw',
-    fullName: 'Ajaw',
-    summary: null,
+    fullName: 'Ajaw Decórarte',
+    summary: 'Decoración, ambientación y renta de mobiliario',
     description: null,
     services: [],
     galleryCollectionSlug: 'ajaw',
+    since: 2024,
   },
   {
     slug: 'leemba',
     name: 'Leemba',
-    fullName: 'Leemba',
-    summary: null,
+    fullName: 'Leemba Efectos Especiales',
+    summary: 'Efectos especiales para eventos',
     description: null,
     services: [],
     galleryCollectionSlug: 'leemba',
+    since: 2026,
   },
   {
     slug: 'experience',
     name: 'Experience',
     fullName: 'Shunam Experience',
-    summary: null,
+    summary: 'Experiencias y entretenimiento para eventos',
     description: null,
     services: [],
     galleryCollectionSlug: 'experience',
+    since: 2026,
   },
   {
     slug: 'montarte',
     name: 'Montarte',
-    fullName: 'Montarte',
-    summary: null,
+    fullName: 'Shunam Montarte',
+    summary: 'Renta de mobiliario y montaje',
     description: null,
     services: [],
     galleryCollectionSlug: 'montarte',
+    since: 2026,
   },
 ];
 

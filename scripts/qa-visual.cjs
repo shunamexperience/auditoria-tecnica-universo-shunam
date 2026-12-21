@@ -11,7 +11,7 @@ const targets = [
   ['tablet', devices['iPad Mini']],
   ['desktop', { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }],
 ];
-const pages = ['/', '/ajaw', '/foto-video', '/servicios', '/galeria', '/cotizar?unidad=print', '/nosotros', '/contacto'];
+const pages = ['/', '/ajaw', '/leemba', '/montarte', '/foto-video', '/servicios', '/galeria', '/cotizar?unidad=print', '/nosotros', '/contacto'];
 (async () => {
   const browser = await chromium.launch({ proxy: process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY } : undefined });
   const issues = [];
