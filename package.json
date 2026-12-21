@@ -11,28 +11,31 @@
     "release": "wix release",
     "generate": "wix generate",
     "env": "wix env",
-    "skills": "wix skills"
+    "skills": "wix skills",
+    "test": "vitest run"
   },
   "dependencies": {
+    "@tailwindcss/vite": "^4.1.7",
     "@wix/astro": "^3.1.0",
     "@wix/astro-pages": "^3.0.1",
     "@wix/dashboard": "^1.3.43",
+    "@wix/data": "^1.0.512",
     "@wix/essentials": "^1.0.6",
+    "@wix/forms": "^1.0.501",
+    "@wix/portfolio": "^1.0.229",
     "@wix/sdk": "^1.21.5",
     "astro": "^7.3.2",
-    "typescript": "^5.8.3",
     "tailwindcss": "^4.1.7",
-    "@tailwindcss/vite": "^4.1.7",
-    "@wix/portfolio": "^1.0.229",
-    "@wix/forms": "^1.0.501"
+    "typescript": "^5.8.3"
   },
   "devDependencies": {
     "@astrojs/react": "^6.0.6",
     "@types/react": "^18.3.1",
     "@types/react-dom": "^18.3.1",
+    "@wix/astro-wix-hosting-adapter": "^3.0.2",
     "@wix/cli": "^1.1.92",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "@wix/astro-wix-hosting-adapter": "^3.0.2"
+    "vitest": "^3.2.7"
   }
 }

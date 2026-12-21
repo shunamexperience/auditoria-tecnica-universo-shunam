@@ -23,8 +23,12 @@ src/
     home/            OrbitHero (hero de la portada)
     unit/            UnitPage (plantilla común de las 6 unidades)
     portfolio/       Islas propias de la galería sobre los hooks oficiales de Wix
+    quote/           QuoteForm (isla del cotizador)
+  lib/quote/       Lógica del cotizador: schema.ts (validación compartida), folio.ts, services.ts
+  pages/api/cotizaciones.ts  Endpoint POST que valida y guarda en el CMS con permisos elevados
   pages/           Una página por ruta (las 6 unidades son páginas propias para tener SEO propio)
   wix/, hooks/     Capa de datos oficial de Wix Headless (NO modificar: código verificado del kit)
+tests/             Pruebas unitarias (vitest) de validación, folios y servicios
 scripts/
   check-contrast.mjs  Verifica WCAG 4.5:1 en todas las paletas
   qa-visual.cjs       QA en iPhone/Android/tablet/escritorio con Playwright
@@ -42,6 +46,7 @@ docs/              Bitácora por fase
 | `/galeria`, `/galeria/[slug]`, `/proyectos/[slug]` | Galería (Wix Portfolio) |
 | `/cotizar` (acepta `?unidad=<slug>`) | Centro de cotizaciones |
 | `/contacto` | Contacto |
+| `POST /api/cotizaciones` | Guarda una solicitud y devuelve `{ folio }` |
 
 ## Cómo cambiar contenido
 
@@ -52,10 +57,19 @@ docs/              Bitácora por fase
 - **Galería**: en el panel de Wix → Portfolio. Una colección cuyo slug coincida con
   `galleryCollectionSlug` de una unidad aparece automáticamente en la página de esa unidad.
 
+- **Servicios del cotizador**: panel de Wix → CMS → colección **Servicios**. Cada fila:
+  `nombre`, `unidad` (slug exacto: `foto-video`, `print`, `ajaw`, `leemba`, `experience`,
+  `montarte`), `descripcion`, `orden` (número), `activo` (sí/no). Aparecen en `/cotizar` sin
+  volver a publicar el sitio.
+- **Solicitudes recibidas**: panel de Wix → CMS → colección **Cotizaciones** (solo
+  administradores). El folio (`US-AAMMDD-XXXXXX`) es también el ID del elemento. Cambia
+  `estado` (`nueva` → p. ej. `en-revision`, `cotizada`, `cerrada`) para darles seguimiento.
+
 ## Comandos
 
 ```bash
 npm ci                          # instalar dependencias
+npm test                        # pruebas unitarias (vitest)
 npx astro build                 # compilar (genera dist/ y .wix/)
 node scripts/check-contrast.mjs # contraste WCAG
 SITE_URL=https://… node scripts/qa-visual.cjs   # QA visual

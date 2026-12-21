@@ -1,18 +1,33 @@
 ---
-// Cotizar: centro único de cotizaciones. El formulario multi-unidad (validación, almacenamiento
-// en servidor y folio único) se construye en la fase del cotizador. Esta página ya recibe la
-// unidad de origen (?unidad=slug) desde la navegación secundaria y la valida.
+// Cotizar: centro único de cotizaciones de todas las unidades.
+// El servidor lee el catálogo público "Servicios" (CMS) y monta la isla del formulario.
+// El envío va a /api/cotizaciones, que valida y guarda en la colección privada "Cotizaciones".
+// Página por visitante (lee ?unidad=): no va en routeRules/caché de CDN.
 import SiteLayout from '../layouts/SiteLayout.astro';
 import PageHero from '../components/ui/PageHero.astro';
-import PendingNotice from '../components/ui/PendingNotice.astro';
+import QuoteForm from '../components/quote/QuoteForm';
 import { UNITS, getUnit, isUnitSlug } from '../data/units';
+import { fetchActiveServices, type QuoteService } from '../lib/quote/services';
 
 const requested = Astro.url.searchParams.get('unidad');
 const preselected = isUnitSlug(requested) ? getUnit(requested) : undefined;
+
+let services: QuoteService[] = [];
+let catalogError = false;
+try {
+  services = await fetchActiveServices();
+} catch (error) {
+  // El formulario sigue funcionando sin catálogo: la persona describe el servicio en texto.
+  catalogError = true;
+  console.error('[cotizar] services query failed', error instanceof Error ? error.message : 'unknown');
+}
+
+const minDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Cancun' }).format(new Date());
+const units = UNITS.map((u) => ({ slug: u.slug, name: u.name }));
 ---
 
 <SiteLayout>
-  <PageHero kicker="Centro de cotizaciones" title="Cotizar" lead="Pide en una sola solicitud servicios de una o varias unidades">
+  <PageHero kicker="Centro de cotizaciones" title="Cotizar" lead="Pide en una sola solicitud servicios de una o varias unidades y recibe un folio para darle seguimiento">
     {preselected && (
       <p class="mt-8 inline-flex items-center gap-2.5 rounded-[var(--radius-control)] border border-border px-4 py-2" data-unit={preselected.slug}>
         <span aria-hidden="true" class="size-2.5 rounded-full bg-primary"></span>
@@ -20,17 +35,17 @@ const preselected = isUnitSlug(requested) ? getUnit(requested) : undefined;
       </p>
     )}
   </PageHero>
-  <section class="px-5 py-20 sm:px-8 lg:px-12">
-    <PendingNotice
-      title="El formulario de cotización se publicará muy pronto"
-      body="Podrás elegir varias unidades y servicios, y recibirás un folio para dar seguimiento a tu solicitud."
-    />
-    <ul class="mt-10 flex flex-wrap gap-3" aria-label="Unidades disponibles">
-      {UNITS.map((u) => (
-        <li data-unit={u.slug} class="inline-flex items-center gap-2.5 rounded-[var(--radius-control)] border border-border px-4 py-2">
-          <span aria-hidden="true" class="size-2.5 rounded-full bg-primary"></span>{u.name}
-        </li>
-      ))}
-    </ul>
+  <section class="relative px-5 pb-24 pt-8 sm:px-8 lg:px-12">
+    <div class="mx-auto max-w-4xl">
+      {catalogError && (
+        <p class="mb-10 rounded-[var(--radius-md)] border border-border bg-secondary p-4 text-muted-foreground" role="status">
+          No pudimos cargar el catálogo de servicios en este momento. Puedes enviar tu solicitud describiendo lo que necesitas.
+        </p>
+      )}
+      <QuoteForm client:load units={units} services={services} origin={preselected?.slug ?? null} minDate={minDate} />
+      <p class="mt-12 text-sm text-muted-foreground">
+        Tus datos se envían de forma segura y solo los ve el equipo de Universo Shunam. Este sitio no guarda tu información en tu navegador.
+      </p>
+    </div>
   </section>
 </SiteLayout>
