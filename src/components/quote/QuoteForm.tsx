@@ -204,6 +204,7 @@ export default function QuoteForm({ units, services, origin, minDate }: Props) {
                             />
                             <span>
                               <span className="block font-medium">{s.nombre}</span>
+                              {s.precio && <span className="mt-1 block text-sm font-semibold text-primary">{s.precio}</span>}
                               {s.descripcion && <span className="mt-1 block text-sm text-muted-foreground">{s.descripcion}</span>}
                             </span>
                           </label>

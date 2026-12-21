@@ -32,6 +32,7 @@ const [units, servicesByUnit] = await Promise.all([fetchUnits(), fetchServicesBy
               {services.map((s) => (
                 <li class="border-b border-border pb-4">
                   <h3 class="text-xl font-bold">{s.nombre}</h3>
+                  {s.precio && <p class="mt-1 font-semibold text-primary">{s.precio}</p>}
                   {s.descripcion && <p class="mt-1 text-muted-foreground">{s.descripcion}</p>}
                 </li>
               ))}

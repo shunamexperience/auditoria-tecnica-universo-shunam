@@ -1,0 +1,74 @@
+---
+// Acceso administrador. El servidor decide en cada visita (nada se guarda en el navegador más que
+// una marca "modo edición encendido", que no da ningún permiso por sí sola):
+//   - visitante sin sesión  → botón para entrar con su cuenta (login de Wix);
+//   - miembro que no es el dueño → aviso y botón para cerrar sesión;
+//   - el dueño → enciende el modo edición y lo lleva al sitio.
+// Docs: https://dev.wix.com/docs/go-headless/authentication/members/wix-login-page/add-member-login-with-the-astro-integration
+import SiteLayout from '../layouts/SiteLayout.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import { getAdminSession } from '../lib/admin/server';
+
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', 'no-store, private');
+Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+
+const session = await getAdminSession();
+---
+
+<SiteLayout title="Acceso administrador · Universo Shunam">
+  <meta slot="seo-tags" name="robots" content="noindex, nofollow" />
+  <PageHero kicker="Universo Shunam" title="Acceso administrador" />
+  <section class="px-5 py-16 sm:px-8 lg:px-12">
+    <div class="max-w-xl rounded-lg border border-border bg-secondary p-6 sm:p-8">
+      {!session.loggedIn && (
+        <>
+          <p class="font-display text-2xl font-bold">Entra con tu cuenta</p>
+          <p class="mt-3 text-muted-foreground">Solo el dueño del sitio puede editarlo. Entra con el correo de tu cuenta de administrador.</p>
+          <a href="/api/auth/login?returnToUrl=/acceso-administrador" class="btn-primary mt-6">Entrar</a>
+        </>
+      )}
+      {session.loggedIn && !session.admin && (
+        <>
+          <p class="font-display text-2xl font-bold">Esta cuenta no tiene acceso</p>
+          <p class="mt-3 text-muted-foreground">Iniciaste sesión, pero esta cuenta no es la del administrador del sitio.</p>
+          <form method="post" action="/api/auth/logout?returnToUrl=/acceso-administrador" class="mt-6">
+            <button type="submit" class="btn-ghost">Cerrar sesión</button>
+          </form>
+        </>
+      )}
+      {session.admin && (
+        <>
+          <p class="font-display text-2xl font-bold">Modo edición listo</p>
+          <p class="mt-3 text-muted-foreground" data-admin-status>Activando el modo edición…</p>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a href="/" class="btn-primary" data-admin-go>Ir al sitio para editar</a>
+            <form method="post" action="/api/auth/logout?returnToUrl=/" data-admin-logout>
+              <button type="submit" class="btn-ghost">Cerrar sesión</button>
+            </form>
+          </div>
+        </>
+      )}
+    </div>
+  </section>
+</SiteLayout>
+
+{session.admin && (
+  <script>
+    import { EDIT_FLAG } from '../components/admin/flag';
+    try {
+      localStorage.setItem(EDIT_FLAG, '1');
+      const s = document.querySelector('[data-admin-status]');
+      if (s) s.textContent = 'Modo edición activado. Navega por el sitio y usa la barra de abajo para editar.';
+    } catch {
+      /* sin almacenamiento: la barra no aparecerá, pero no hay nada que romper */
+    }
+    document.querySelector('[data-admin-logout]')?.addEventListener('submit', () => {
+      try {
+        localStorage.removeItem(EDIT_FLAG);
+      } catch {
+        /* nada */
+      }
+    });
+  </script>
+)}

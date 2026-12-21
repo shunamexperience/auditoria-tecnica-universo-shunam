@@ -5,6 +5,10 @@ volver a publicar el sitio: guardas en el panel y el cambio aparece al recargar 
 
 Entra a tu panel: <https://manage.wix.com/dashboard/7d82ea95-c739-4104-9673-0bf2571ac68e>
 
+> **Más fácil:** desde el sitio mismo. En el pie de página toca **Acceso administrador**, entra
+> con tu cuenta y usa la barra de abajo para editar textos, servicios, precios y contacto, y
+> para ver las **Cotizaciones recibidas**. Detalles en `docs/FASE-6.md`.
+
 > Regla de oro: en cada colección hay una columna **clave** o **slug**. **No la cambies**: el sitio
 > la usa para saber dónde va cada dato. Cambia libremente las demás columnas.
 

@@ -23,8 +23,8 @@ describe('folio', () => {
 
 describe('resolveServices', () => {
   const catalog: QuoteService[] = [
-    { id: 'a1', nombre: 'Boda', descripcion: '', unidad: 'foto-video' },
-    { id: 'b2', nombre: 'Lona', descripcion: '', unidad: 'print' },
+    { id: 'a1', nombre: 'Boda', descripcion: '', unidad: 'foto-video', precio: '' },
+    { id: 'b2', nombre: 'Lona', descripcion: '', unidad: 'print', precio: '' },
   ];
   const name = (s: string) => s.toUpperCase();
   it('resuelve etiquetas con unidad', () => {

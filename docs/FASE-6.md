@@ -1,0 +1,55 @@
+# Fase 6.1 — Zona de administración y cotizaciones recibidas
+
+Parte 1 de 3 de la fase 6 (6.2: imágenes y galerías; 6.3: agregar, ocultar y borrar unidades).
+
+## Qué hace
+
+- **Acceso**: enlace discreto "Acceso administrador" en el pie → `/acceso-administrador`.
+  (`/admin` no se puede usar: Wix Hosting lo reserva y redirige al panel de Wix.)
+  Se entra con la cuenta de miembro del sitio (login de Wix, `/api/auth/login`). El servidor
+  solo concede acceso si el correo del miembro está en el secreto de Wix
+  **`SHUNAM_ADMIN_EMAILS`** (Secrets Manager), el correo está verificado y la cuenta está
+  aprobada. Sin el secreto nadie entra (falla cerrado).
+- **Modo edición**: al entrar como administrador se guarda en el navegador una marca
+  (`shunam-modo-edicion`) que **no es una credencial**: solo pide al sitio que pregunte al
+  servidor. Si el servidor dice que no es administrador, la marca se borra y no aparece nada.
+- **Barra inferior** (celular y escritorio): Editar / Guardar / Salir del modo edición.
+  Pestañas: *Esta página* (título y texto de Inicio y Nosotros, textos de la unidad),
+  *Servicios y precios* (agregar, quitar, reordenar, precio opcional), *Contacto* (WhatsApp,
+  teléfono, correo, redes, horario) y *Cotizaciones recibidas* (nueva / atendida).
+- **Guardar** escribe en el CMS de Wix con permisos elevados del servidor; el cambio se ve al
+  recargar, sin volver a publicar. Un servicio quitado se marca `activo = false` (no se borra).
+- **Precios**: campo `precio` (texto) en la colección Servicios. Solo se muestra si tiene valor.
+- **Correo de cada cotización**: la automatización de Wix existente envía al **dueño de la
+  cuenta de Wix** un correo con asunto `Nueva cotización – [unidad] – [nombre]` y todos los
+  datos. El campo `unidadNombre` de Cotizaciones alimenta el asunto.
+
+## Lo que no se pudo y por qué
+
+- **Enviar el aviso a un correo distinto, escrito desde el sitio**: Wix no ofrece en este sitio
+  un destinatario tomado de los datos de la cotización (su guía oficial prohíbe inventarlo).
+  El aviso llega al correo de la cuenta de Wix; para cambiarlo se cambia en la cuenta de Wix.
+  Quedan sin uso: la colección `AjustesPrivados` (vacía) y el campo `correoAviso` de
+  Cotizaciones. También quedó un borrador de contenido de correo sin conectar a ninguna
+  automatización (Wix no da forma de borrarlo por API; no se envía nunca).
+- El correo sale del remitente de Wix, no desde un Gmail propio; Wix no garantiza que no caiga
+  en Promociones o Spam.
+
+## Archivos
+
+- `src/lib/admin/` — `access.ts` (reglas del acceso), `edit.ts` (validación), `draft.ts`
+  (borrador y diferencias), `server.ts` (lecturas y escrituras elevadas), `types.ts`, `keys.ts`.
+- `src/pages/api/admin/` — `sesion`, `datos`, `guardar`, `cotizaciones` (`no-store`, `noindex`;
+  las escrituras exigen mismo origen y administrador).
+- `src/pages/acceso-administrador.astro`, `src/components/admin/` (`AdminBar`, `AdminPanel`,
+  `flag`).
+
+## Cómo probar
+
+1. Pie de página → "Acceso administrador" → Entrar (crear cuenta o iniciar sesión con el
+   correo que está en `SHUNAM_ADMIN_EMAILS`, y verificarlo).
+2. "Ir al sitio para editar" → barra inferior → Editar → cambiar un texto → Guardar.
+3. Cotizar algo de prueba → revisar el correo de la cuenta de Wix y la pestaña
+   *Cotizaciones recibidas* → "Marcar como atendida".
+4. En otra ventana sin sesión: no debe verse ningún control de edición;
+   `/api/admin/datos` responde 401.

@@ -11,6 +11,8 @@ export interface QuoteService {
   nombre: string;
   descripcion: string;
   unidad: UnitSlug;
+  /** Precio que el dueño escribió (texto libre, p. ej. "Desde $3,500"); "" = no se muestra. */
+  precio: string;
 }
 
 /** Servicios activos, ordenados por el campo "orden". Ignora filas incompletas. */
@@ -25,7 +27,7 @@ export async function fetchActiveServices(): Promise<QuoteService[]> {
     const unidad = String(item.unidad ?? '').trim();
     const nombre = String(item.nombre ?? '').trim();
     if (!nombre || !isUnitSlug(unidad)) continue;
-    out.push({ id: item._id, nombre, descripcion: String(item.descripcion ?? '').trim(), unidad });
+    out.push({ id: item._id, nombre, descripcion: String(item.descripcion ?? '').trim(), unidad, precio: String(item.precio ?? '').trim() });
   }
   return out;
 }

@@ -184,3 +184,12 @@
 [data-unit='ajaw'] main h1 {
   font-size: clamp(2.5rem, 9vw, 7rem);
 }
+
+/* Modo edición del dueño (components/admin): deja espacio para la barra fija de abajo y oculta
+   el botón flotante de WhatsApp mientras se edita. Los clientes nunca tienen esta clase. */
+html.admin-edit body {
+  padding-bottom: 7rem;
+}
+html.admin-edit [data-whatsapp] {
+  display: none;
+}

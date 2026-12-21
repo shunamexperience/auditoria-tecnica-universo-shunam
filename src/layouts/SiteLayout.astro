@@ -11,6 +11,7 @@ import SiteHeader from '../components/layout/SiteHeader.astro';
 import SiteFooter from '../components/layout/SiteFooter.astro';
 import UnitNav from '../components/layout/UnitNav.astro';
 import WhatsAppButton from '../components/layout/WhatsAppButton.astro';
+import AdminBar from '../components/admin/AdminBar';
 import { fetchSettings } from '../lib/content/settings';
 import type { Unit } from '../data/units';
 
@@ -55,6 +56,8 @@ const settings = await fetchSettings();
     </main>
     <SiteFooter settings={settings} />
     <WhatsAppButton number={settings.whatsapp} message={settings.whatsappMensaje} />
+    {/* Modo edición: no dibuja nada para los clientes; solo el dueño (confirmado por el servidor) lo ve. */}
+    <AdminBar client:only="react" />
     <script>
       import { initMotion } from '../lib/motion/motion';
       (window as unknown as { __motionStarted?: boolean }).__motionStarted = true;

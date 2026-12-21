@@ -57,6 +57,10 @@ docs/              Bitácora por fase
 
 Guía paso a paso para el dueño, con accesos directos al panel: **`docs/EDITAR-CONTENIDO.md`**.
 
+- **Zona de administración en el sitio** (fase 6.1): pie → "Acceso administrador"
+  (`/acceso-administrador`). Acceso solo para los correos del secreto de Wix
+  `SHUNAM_ADMIN_EMAILS`. Ver `docs/FASE-6.md`.
+
 - **WhatsApp y datos de contacto**: panel de Wix → CMS → **Ajustes del sitio** (`Ajustes`;
   no cambiar `clave`). Valor vacío = dato oculto. El botón flotante de WhatsApp aparece solo
   con un número válido (`src/lib/content/settings.ts`, `WhatsAppButton.astro`).

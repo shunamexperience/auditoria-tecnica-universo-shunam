@@ -17,6 +17,7 @@ import { validateQuote } from '../../lib/quote/schema';
 import { generateFolio } from '../../lib/quote/folio';
 import { fetchActiveServices, resolveServices, QUOTES_COLLECTION } from '../../lib/quote/services';
 import { getUnit } from '../../data/units';
+import { quoteUnitLabel } from '../../lib/admin/server';
 
 export const prerender = false;
 
@@ -95,6 +96,8 @@ export const POST: APIRoute = async ({ request }) => {
     descripcion: quote.descripcion,
     unidadOrigen: quote.unidadOrigen ?? '',
     aceptaPrivacidad: true,
+    // Para el asunto del aviso por correo: "Nueva cotización – [unidad] – [nombre]".
+    unidadNombre: quoteUnitLabel(quote.unidades, quote.unidadOrigen),
   };
 
   for (let attempt = 1; attempt <= MAX_FOLIO_ATTEMPTS; attempt++) {
