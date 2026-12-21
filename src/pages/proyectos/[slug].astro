@@ -1,10 +1,9 @@
 ---
-// Project detail page — project + media gallery, resolved by slug SERVER-SIDE.
-// Portfolio has no documented Wix SEO item type, so this page carries plain
-// <title>/<meta description> from the DTO (no wixMetadata / <SEO.Tags>). Keep the
-// frontmatter; swap the island import to YOUR detail component.
+// Detalle de proyecto — proyecto + galería de medios, resuelto por slug EN SERVIDOR.
+// Portfolio no tiene tipo de elemento SEO en Wix: la página lleva <title>/<meta> del DTO.
+// Frontmatter del template oficial; la isla es la propia del portal.
 import SiteLayout from "../../layouts/SiteLayout.astro";
-import ProjectDetailView from "../../components/portfolio/ProjectDetailView";
+import ProjectPage from "../../components/portfolio/ProjectPage";
 import { fetchProjectBySlug, fetchProjectGallery } from "../../wix/portfolio/portfolio";
 import type { GalleryItem, ProjectDetail } from "../../wix/portfolio/types";
 
@@ -24,6 +23,6 @@ if (!project) {
 }
 ---
 
-<SiteLayout title={project.title} description={project.description}>
-  <ProjectDetailView client:load slug={slug} initialProject={project} initialItems={items} />
+<SiteLayout title={`${project.title} · Universo Shunam`} description={project.description}>
+  <ProjectPage client:load slug={slug} initialProject={project} initialItems={items} />
 </SiteLayout>

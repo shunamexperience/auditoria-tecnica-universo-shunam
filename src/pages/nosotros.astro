@@ -1,0 +1,25 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import PendingNotice from '../components/ui/PendingNotice.astro';
+import UnitCard from '../components/ui/UnitCard.astro';
+import { UNITS } from '../data/units';
+---
+
+<SiteLayout>
+  <PageHero kicker="Quiénes somos" title="Nosotros" lead="Universo Shunam reúne seis unidades creativas bajo una misma marca" />
+  <section class="px-5 py-20 sm:px-8 lg:px-12">
+    <PendingNotice
+      title="Nuestra historia, muy pronto"
+      body="Estamos preparando la historia, la misión y el equipo de Universo Shunam."
+      actionLabel="Escríbenos"
+      actionHref="/contacto"
+    />
+  </section>
+  <section class="border-t border-border px-5 py-20 sm:px-8 lg:px-12" aria-labelledby="nosotros-unidades">
+    <h2 id="nosotros-unidades" class="text-5xl font-extrabold sm:text-6xl">Las unidades</h2>
+    <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {UNITS.map((u) => <UnitCard unit={u} />)}
+    </div>
+  </section>
+</SiteLayout>

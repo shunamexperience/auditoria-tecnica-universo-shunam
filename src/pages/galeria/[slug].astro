@@ -1,11 +1,9 @@
 ---
-// Collection page — header + its projects, resolved by slug SERVER-SIDE.
-// Portfolio has no documented Wix SEO item type, so this page carries plain
-// <title>/<meta description> from the DTO (no wixMetadata / <SEO.Tags> — unlike
-// storefront/bookings item pages). Keep the frontmatter; swap the island import to YOUR
-// collection-page component.
+// Página de colección — encabezado + proyectos, resuelta por slug EN SERVIDOR.
+// Portfolio no tiene tipo de elemento SEO en Wix: la página lleva <title>/<meta> del DTO.
+// Frontmatter del template oficial; la isla es la propia del portal.
 import SiteLayout from "../../layouts/SiteLayout.astro";
-import CollectionProjectsView from "../../components/portfolio/CollectionProjectsView";
+import CollectionPage from "../../components/portfolio/CollectionPage";
 import { fetchCollectionBySlug, fetchProjects } from "../../wix/portfolio/portfolio";
 import type { CollectionSummary, ProjectSummary } from "../../wix/portfolio/types";
 
@@ -25,6 +23,6 @@ if (!collection) {
 }
 ---
 
-<SiteLayout title={collection.title} description={collection.description}>
-  <CollectionProjectsView client:load slug={slug} initialCollection={collection} initialProjects={projects} />
+<SiteLayout title={`${collection.title} · Galería · Universo Shunam`} description={collection.description}>
+  <CollectionPage client:load slug={slug} initialCollection={collection} initialProjects={projects} />
 </SiteLayout>

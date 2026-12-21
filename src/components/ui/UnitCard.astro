@@ -1,0 +1,25 @@
+---
+// Tarjeta de unidad: adopta la identidad de la unidad con data-unit y enlaza a su página.
+import { unitHref, type Unit } from '../../data/units';
+
+interface Props {
+  unit: Unit;
+  headingLevel?: 'h2' | 'h3';
+}
+const { unit, headingLevel = 'h3' } = Astro.props;
+const Heading = headingLevel;
+---
+
+<a
+  href={unitHref(unit.slug)}
+  data-unit={unit.slug}
+  class="group relative flex min-h-56 flex-col justify-between overflow-hidden rounded-lg border border-border bg-secondary p-6 no-underline transition-colors hover:border-primary sm:p-8"
+>
+  <span aria-hidden="true" class="absolute -right-10 -top-10 size-40 rounded-full border border-primary/40 transition-transform duration-500 group-hover:scale-110"></span>
+  <span aria-hidden="true" class="absolute right-8 top-8 size-4 rounded-full bg-primary"></span>
+  <div class="relative">
+    <Heading class="text-4xl font-extrabold text-foreground sm:text-5xl">{unit.name}</Heading>
+    <p class="mt-3 max-w-xs text-muted-foreground">{unit.summary ?? 'Información de la unidad en preparación'}</p>
+  </div>
+  <span class="relative mt-8 font-semibold text-primary">Ver {unit.name}</span>
+</a>

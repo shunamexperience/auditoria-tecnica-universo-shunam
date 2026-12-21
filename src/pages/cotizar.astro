@@ -1,0 +1,36 @@
+---
+// Cotizar: centro único de cotizaciones. El formulario multi-unidad (validación, almacenamiento
+// en servidor y folio único) se construye en la fase del cotizador. Esta página ya recibe la
+// unidad de origen (?unidad=slug) desde la navegación secundaria y la valida.
+import SiteLayout from '../layouts/SiteLayout.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import PendingNotice from '../components/ui/PendingNotice.astro';
+import { UNITS, getUnit, isUnitSlug } from '../data/units';
+
+const requested = Astro.url.searchParams.get('unidad');
+const preselected = isUnitSlug(requested) ? getUnit(requested) : undefined;
+---
+
+<SiteLayout>
+  <PageHero kicker="Centro de cotizaciones" title="Cotizar" lead="Pide en una sola solicitud servicios de una o varias unidades">
+    {preselected && (
+      <p class="mt-8 inline-flex items-center gap-2.5 rounded-[var(--radius-control)] border border-border px-4 py-2" data-unit={preselected.slug}>
+        <span aria-hidden="true" class="size-2.5 rounded-full bg-primary"></span>
+        Vienes de {preselected.name}
+      </p>
+    )}
+  </PageHero>
+  <section class="px-5 py-20 sm:px-8 lg:px-12">
+    <PendingNotice
+      title="El formulario de cotización se publicará muy pronto"
+      body="Podrás elegir varias unidades y servicios, y recibirás un folio para dar seguimiento a tu solicitud."
+    />
+    <ul class="mt-10 flex flex-wrap gap-3" aria-label="Unidades disponibles">
+      {UNITS.map((u) => (
+        <li data-unit={u.slug} class="inline-flex items-center gap-2.5 rounded-[var(--radius-control)] border border-border px-4 py-2">
+          <span aria-hidden="true" class="size-2.5 rounded-full bg-primary"></span>{u.name}
+        </li>
+      ))}
+    </ul>
+  </section>
+</SiteLayout>

@@ -1,8 +1,51 @@
 ---
-import Hero from '../components/Hero.astro';
-import Layout from '../layouts/Layout.astro';
+// Portada del portal Universo Shunam.
+import SiteLayout from '../layouts/SiteLayout.astro';
+import OrbitHero from '../components/home/OrbitHero.astro';
+import UnitCard from '../components/ui/UnitCard.astro';
+import ProjectGrid from '../components/portfolio/ProjectTile';
+import { UNITS } from '../data/units';
+import { QUOTE_HREF } from '../data/navigation';
+import { fetchProjects } from '../wix/portfolio/portfolio';
+import type { ProjectSummary } from '../wix/portfolio/types';
+
+// Trabajos recientes de la galería (Wix Portfolio). Sin proyectos, la sección no se muestra.
+let featured: ProjectSummary[] = [];
+try {
+  featured = (await fetchProjects({ limit: 6 })).slice(0, 6);
+} catch {
+  // Guarded: un error de lectura no debe truncar la portada.
+}
 ---
 
-<Layout>
-	<Hero />
-</Layout>
+<SiteLayout>
+  <OrbitHero />
+
+  <section id="unidades" class="px-5 py-20 sm:px-8 sm:py-28 lg:px-12" aria-labelledby="unidades-titulo">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <h2 id="unidades-titulo" class="text-5xl font-extrabold sm:text-7xl">Seis unidades</h2>
+      <p class="max-w-md text-muted-foreground">Cada unidad tiene su especialidad y su propia identidad. Elige una para conocerla</p>
+    </div>
+    <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {UNITS.map((u) => <UnitCard unit={u} />)}
+    </div>
+  </section>
+
+  {featured.length > 0 && (
+    <section class="border-t border-border px-5 py-20 sm:px-8 sm:py-28 lg:px-12" aria-labelledby="trabajos-titulo">
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <h2 id="trabajos-titulo" class="text-5xl font-extrabold sm:text-7xl">Trabajos recientes</h2>
+        <a href="/galeria" class="btn-ghost">Ver galería completa</a>
+      </div>
+      <div class="mt-12">
+        <ProjectGrid projects={featured} />
+      </div>
+    </section>
+  )}
+
+  <section class="border-t border-border px-5 py-24 sm:px-8 sm:py-32 lg:px-12">
+    <h2 class="max-w-4xl text-5xl font-extrabold sm:text-7xl">Una sola cotización para todo tu proyecto</h2>
+    <p class="mt-6 max-w-2xl text-lg text-muted-foreground">Combina servicios de varias unidades en una misma solicitud y recibe un folio para darle seguimiento</p>
+    <a href={QUOTE_HREF} class="btn-primary mt-10">Cotizar proyecto</a>
+  </section>
+</SiteLayout>

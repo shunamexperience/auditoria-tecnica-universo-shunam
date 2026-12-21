@@ -33,3 +33,6 @@ npm-install.log
 .seed-exit
 seed.log
 *.zip
+
+# estado local de workerd/miniflare (astro dev)
+.wrangler/
