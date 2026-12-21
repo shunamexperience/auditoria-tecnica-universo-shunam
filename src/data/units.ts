@@ -24,6 +24,8 @@ export interface Unit {
   /** Servicios confirmados de la unidad (vacío = pendiente de confirmar). */
   services: string[];
   galleryCollectionSlug: string;
+  /** Imagen de portada (URL de Wix Media). Viene del CMS (colección Unidades); null en el respaldo. */
+  image?: string | null;
 }
 
 export const UNITS: readonly Unit[] = [
@@ -34,7 +36,7 @@ export const UNITS: readonly Unit[] = [
     summary: 'Fotografía y video profesional',
     description: null,
     services: [],
-    galleryCollectionSlug: 'foto-video',
+    galleryCollectionSlug: 'foto-y-video',
   },
   {
     slug: 'print',

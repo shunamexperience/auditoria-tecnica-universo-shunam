@@ -2,17 +2,23 @@
 // Detalle de proyecto — proyecto + galería de medios, resuelto por slug EN SERVIDOR.
 // Portfolio no tiene tipo de elemento SEO en Wix: la página lleva <title>/<meta> del DTO.
 // Frontmatter del template oficial; la isla es la propia del portal.
+import { findBySlug, routeSlug } from "../../lib/routing/slug";
 import SiteLayout from "../../layouts/SiteLayout.astro";
 import ProjectPage from "../../components/portfolio/ProjectPage";
 import { fetchProjectBySlug, fetchProjectGallery } from "../../wix/portfolio/portfolio";
 import type { GalleryItem, ProjectDetail } from "../../wix/portfolio/types";
 
-const slug = Astro.params.slug!;
+// Wix guarda los slugs con acentos en NFD: se prueba cada variante (ver lib/routing/slug.ts).
+let slug = routeSlug(Astro.params.slug);
 
 let project: ProjectDetail | null = null;
 let items: GalleryItem[] = [];
 try {
-  project = await fetchProjectBySlug(slug);
+  project = await findBySlug(Astro.params.slug, async (s) => {
+    const found = await fetchProjectBySlug(s);
+    if (found) slug = s;
+    return found;
+  });
   if (project) items = await fetchProjectGallery(project.id);
 } catch {
   // Guarded: an unhandled SSR throw truncates the response mid-stream.

@@ -4,12 +4,13 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import OrbitHero from '../components/home/OrbitHero.astro';
 import UnitCard from '../components/ui/UnitCard.astro';
 import ProjectGrid from '../components/portfolio/ProjectTile';
-import { UNITS } from '../data/units';
+import { fetchUnits } from '../lib/content/units';
 import { QUOTE_HREF } from '../data/navigation';
 import { fetchProjects } from '../wix/portfolio/portfolio';
 import type { ProjectSummary } from '../wix/portfolio/types';
 
 // Trabajos recientes de la galería (Wix Portfolio). Sin proyectos, la sección no se muestra.
+const units = await fetchUnits();
 let featured: ProjectSummary[] = [];
 try {
   featured = (await fetchProjects({ limit: 6 })).slice(0, 6);
@@ -27,7 +28,7 @@ try {
       <p class="max-w-md text-muted-foreground">Cada unidad tiene su especialidad y su propia identidad. Elige una para conocerla</p>
     </div>
     <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {UNITS.map((u) => <UnitCard unit={u} />)}
+      {units.map((u) => <UnitCard unit={u} />)}
     </div>
   </section>
 

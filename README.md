@@ -24,6 +24,8 @@ src/
     unit/            UnitPage (plantilla común de las 6 unidades)
     portfolio/       Islas propias de la galería sobre los hooks oficiales de Wix
     quote/           QuoteForm (isla del cotizador)
+  lib/content/     Contenido editable desde el CMS (Unidades, Textos, Servicios)
+  lib/routing/     Slugs con acentos (Wix los guarda en NFD)
   lib/quote/       Lógica del cotizador: schema.ts (validación compartida), folio.ts, services.ts
   pages/api/cotizaciones.ts  Endpoint POST que valida y guarda en el CMS con permisos elevados
   pages/           Una página por ruta (las 6 unidades son páginas propias para tener SEO propio)
@@ -50,8 +52,10 @@ docs/              Bitácora por fase
 
 ## Cómo cambiar contenido
 
-- **Datos de una unidad** (resumen, descripción, servicios): `src/data/units.ts`. Lo que esté
-  vacío se muestra como "en preparación"; nunca se inventa contenido.
+- **Textos e imágenes de una unidad**: panel de Wix → CMS → **Unidades** (no cambiar `slug`).
+  `src/data/units.ts` es solo el respaldo y la identidad fija (slug, paleta, menú).
+- **Página Nosotros**: panel de Wix → CMS → **Textos del sitio** (no cambiar `clave`).
+  Ver `docs/FASE-3.md`.
 - **Paleta de una unidad**: bloque `[data-unit='…']` en `src/styles/global.css`, luego
   `node scripts/check-contrast.mjs`.
 - **Galería**: en el panel de Wix → Portfolio. Una colección cuyo slug coincida con

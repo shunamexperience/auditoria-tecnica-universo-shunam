@@ -1,25 +1,72 @@
 ---
+// Nosotros: textos editables en el panel de Wix → CMS → Textos (claves "nosotros-…").
+// La fila "nosotros-historia" es la principal (título, texto e imagen); las demás se muestran
+// como bloques (misión, visión, valores…). Sin textos en el CMS se muestra un aviso honesto.
 import SiteLayout from '../layouts/SiteLayout.astro';
 import PageHero from '../components/ui/PageHero.astro';
 import PendingNotice from '../components/ui/PendingNotice.astro';
 import UnitCard from '../components/ui/UnitCard.astro';
-import { UNITS } from '../data/units';
+import { fetchUnits } from '../lib/content/units';
+import { fetchTexts } from '../lib/content/texts';
+import { imgSrc, imgSrcSet } from '../wix/media';
+
+const [units, texts] = await Promise.all([fetchUnits(), fetchTexts('nosotros-')]);
+const historia = texts.find((t) => t.clave === 'nosotros-historia');
+const bloques = texts.filter((t) => t.clave !== 'nosotros-historia');
+const RATIO = 768 / 1376;
 ---
 
 <SiteLayout>
   <PageHero kicker="Quiénes somos" title="Nosotros" lead="Universo Shunam reúne seis unidades creativas bajo una misma marca" />
-  <section class="px-5 py-20 sm:px-8 lg:px-12">
-    <PendingNotice
-      title="Nuestra historia, muy pronto"
-      body="Estamos preparando la historia, la misión y el equipo de Universo Shunam."
-      actionLabel="Escríbenos"
-      actionHref="/contacto"
-    />
-  </section>
+
+  {historia ? (
+    <section class="grid items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:px-12" aria-labelledby="historia-titulo">
+      <div>
+        <h2 id="historia-titulo" class="text-5xl font-extrabold sm:text-6xl">{historia.titulo}</h2>
+        {historia.parrafos.map((p) => <p class="mt-6 max-w-2xl text-lg text-muted-foreground">{p}</p>)}
+      </div>
+      {historia.imagen && (
+        <img
+          src={imgSrc(historia.imagen, 960, Math.round(960 * RATIO))}
+          srcset={imgSrcSet(historia.imagen, [480, 720, 960, 1376], RATIO)}
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          width="960"
+          height={Math.round(960 * RATIO)}
+          loading="lazy"
+          decoding="async"
+          alt=""
+          class="aspect-video w-full rounded-lg object-cover"
+        />
+      )}
+    </section>
+  ) : (
+    <section class="px-5 py-20 sm:px-8 lg:px-12">
+      <PendingNotice
+        title="Nuestra historia, muy pronto"
+        body="Estamos preparando la historia, la misión y el equipo de Universo Shunam."
+        actionLabel="Escríbenos"
+        actionHref="/contacto"
+      />
+    </section>
+  )}
+
+  {bloques.length > 0 && (
+    <section class="border-t border-border px-5 py-20 sm:px-8 lg:px-12" aria-label="Misión, visión y valores">
+      <div class="grid gap-px overflow-hidden rounded-lg border border-border bg-border md:grid-cols-3">
+        {bloques.map((b) => (
+          <div class="bg-background p-8">
+            <h2 class="text-3xl font-extrabold text-primary sm:text-4xl">{b.titulo}</h2>
+            {b.parrafos.map((p) => <p class="mt-4 text-muted-foreground">{p}</p>)}
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
   <section class="border-t border-border px-5 py-20 sm:px-8 lg:px-12" aria-labelledby="nosotros-unidades">
     <h2 id="nosotros-unidades" class="text-5xl font-extrabold sm:text-6xl">Las unidades</h2>
     <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {UNITS.map((u) => <UnitCard unit={u} />)}
+      {units.map((u) => <UnitCard unit={u} />)}
     </div>
   </section>
 </SiteLayout>
