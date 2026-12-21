@@ -33,6 +33,8 @@
 
   --font-sans: 'Hanken Grotesk', system-ui, sans-serif;
   --font-display: 'Big Shoulders Display', 'Hanken Grotesk', system-ui, sans-serif;
+  /* Títulos: Cinzel Decorative, la tipografía del manual de Ajaw Decórarte, en todo el sitio. */
+  --font-title: 'Cinzel Decorative', 'Big Shoulders Display', Georgia, serif;
 }
 
 /* ─── Identidad por unidad (sobrescribe los tokens anteriores) ───
@@ -122,16 +124,10 @@
   h1,
   h2,
   h3 {
-    font-family: var(--font-display);
+    font-family: var(--font-title);
     line-height: 1.02;
     letter-spacing: 0.005em;
     text-wrap: balance;
-  }
-  /* Tipografía de Ajaw Decórarte (manual de marca): solo en sus títulos. */
-  [data-unit='ajaw'] :is(h1, h2, h3) {
-    font-family: 'Cinzel Decorative', var(--font-display);
-    letter-spacing: 0;
-    line-height: 1.12;
   }
   a {
     color: inherit;
@@ -178,11 +174,26 @@
   }
 }
 
-/* Cinzel Decorative (Ajaw) es mucho más ancha que la tipografía del portal: su título
-   principal usa una escala menor para no tocar el borde en teléfonos. Fuera de @layer para
-   tener prioridad sobre la utilidad de tamaño del título. */
-[data-unit='ajaw'] main h1 {
-  font-size: clamp(2.5rem, 9vw, 7rem);
+/* Títulos con Cinzel Decorative (la tipografía de Ajaw) en todo el sitio. Es mucho más ancha que
+   Big Shoulders, así que dentro de h1–h3 la escala de tamaños de Tailwind se reduce y se ajusta al
+   ancho de la pantalla: las utilidades text-* leen estas variables, y así ningún título toca el
+   borde en un teléfono. Fuera de @layer para tener prioridad sobre las utilidades. */
+:is(h1, h2, h3),
+.font-title {
+  font-family: var(--font-title);
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.16;
+  --text-8xl: clamp(2.25rem, 8.5vw, 4.75rem);
+  --text-7xl: clamp(2rem, 7.5vw, 3.75rem);
+  --text-6xl: clamp(2rem, 7.5vw, 3rem);
+  --text-5xl: clamp(1.75rem, 6.5vw, 2.5rem);
+  --text-4xl: clamp(1.5rem, 5.5vw, 2rem);
+  --text-3xl: clamp(1.375rem, 4.8vw, 1.625rem);
+  --text-2xl: 1.3125rem;
+  --text-xl: 1.125rem;
+  --text-lg: 1rem;
+  overflow-wrap: break-word;
 }
 
 /* Modo edición del dueño (components/admin): deja espacio para la barra fija de abajo y oculta

@@ -188,7 +188,7 @@ export default function QuoteForm({ units, services, origin, minDate }: Props) {
               const list = servicesByUnit.get(u.slug) ?? [];
               return (
                 <fieldset key={u.slug} data-unit={u.slug} className="rounded-[var(--radius-lg)] border border-border bg-background/40 p-5 sm:p-6">
-                  <legend className="px-2 font-display text-xl font-bold text-primary">{u.name}</legend>
+                  <legend className="px-2 font-title text-xl font-bold text-primary">{u.name}</legend>
                   {list.length === 0 ? (
                     <p className="text-muted-foreground">Aún no publicamos el catálogo de esta unidad. Cuéntanos lo que necesitas en la descripción.</p>
                   ) : (

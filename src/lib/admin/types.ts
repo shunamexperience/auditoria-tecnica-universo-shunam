@@ -4,6 +4,8 @@ export interface AdminTexto {
   clave: string;
   titulo: string;
   cuerpo: string;
+  /** Vista previa de la imagen guardada ('' = sin imagen). */
+  imagen: string;
 }
 export interface AdminUnidad {
   id: string;
@@ -12,6 +14,8 @@ export interface AdminUnidad {
   titulo: string;
   resumen: string;
   descripcion: string;
+  /** Vista previa de la portada guardada ('' = sin imagen). */
+  imagen: string;
 }
 export interface AdminServicio {
   /** "" = nuevo, todavía sin guardar. */

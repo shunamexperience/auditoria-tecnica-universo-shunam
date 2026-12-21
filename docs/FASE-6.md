@@ -53,3 +53,35 @@ Parte 1 de 3 de la fase 6 (6.2: imágenes y galerías; 6.3: agregar, ocultar y b
    *Cotizaciones recibidas* → "Marcar como atendida".
 4. En otra ventana sin sesión: no debe verse ningún control de edición;
    `/api/admin/datos` responde 401.
+
+---
+
+# Fase 6.2 — Fotos editables y tipografía de títulos
+
+## Qué hace
+
+- **Pestaña «Fotos»** en el modo edición (`src/components/admin/PhotosTab.tsx`):
+  portadas de las seis unidades (`Unidades.imagen`), imagen de Inicio «El grupo» y de Nosotros
+  (`Textos.imagen`, claves `inicio-grupo` y `nosotros-historia`), y los álbumes de Wix Portfolio
+  de cada unidad (crear, renombrar, portada, agregar/cambiar/mover/borrar fotos, borrar álbum).
+  Cada cambio de foto se guarda al momento.
+- **Subida**: el navegador reduce la foto (≤ 2400 px, JPEG) → `POST /api/admin/subir-imagen`
+  (mismo origen + sesión de administrador, JPG/PNG/WebP, ≤ 8 MB) → el servidor pide una URL de
+  subida a Wix Media y le envía el archivo; devuelve la referencia `wix:image://`.
+- **Operaciones**: `GET/POST /api/admin/fotos`. Validación pura en `src/lib/admin/images.ts`
+  (probada en `tests/admin-images.test.ts`); el servidor (`src/lib/admin/photos-server.ts`)
+  solo toca álbumes que pertenecen a la colección de Portfolio de alguna unidad.
+- **Inicio**: la sección «El grupo» muestra su imagen cuando la tiene.
+- **Títulos**: todos los h1–h3 (y los títulos sueltos con la clase `font-title`) usan
+  **Cinzel Decorative**, la tipografía del manual de Ajaw. Como es mucho más ancha, dentro de
+  los títulos la escala `text-*` se reduce y se ajusta al ancho (`src/styles/global.css`).
+  Logotipo, menú, números y folios siguen con Big Shoulders.
+
+## Cómo probar
+
+1. Entra en `/acceso-administrador` con tu cuenta → **Editar** → pestaña **Fotos**.
+2. En una unidad, toca **Cambiar** en su portada, elige una foto y recarga: se ve la nueva.
+3. En **Galería de trabajos**, abre un álbum, **Agregar fotos**, muévelas con ← →, recarga la
+   página de la unidad y revisa el orden.
+4. Sin sesión, `/api/admin/fotos` y `/api/admin/subir-imagen` responden 401, y desde otro
+   origen 403.

@@ -22,6 +22,7 @@ import { UNITS_COLLECTION } from '../content/units';
 import { SERVICES_COLLECTION, QUOTES_COLLECTION } from '../quote/services';
 import { UNITS, type UnitSlug } from '../../data/units';
 import type { AdminData, ReceivedQuote } from './types';
+import { imgSrc } from '../../wix/media';
 
 export type { AdminData, ReceivedQuote };
 
@@ -102,11 +103,11 @@ export async function readAdminData(): Promise<AdminData> {
   return {
     textos: textos
       .filter((r) => s(r.clave).startsWith('inicio-') || s(r.clave).startsWith('nosotros-'))
-      .map((r) => ({ id: r._id, clave: s(r.clave), titulo: s(r.titulo), cuerpo: s(r.cuerpo) })),
+      .map((r) => ({ id: r._id, clave: s(r.clave), titulo: s(r.titulo), cuerpo: s(r.cuerpo), imagen: imgSrc(s(r.imagen), 480, 360) })),
     unidades: unidades
       .filter((r) => order.has(s(r.slug)))
       .sort((a, b) => order.get(s(a.slug))! - order.get(s(b.slug))!)
-      .map((r) => ({ id: r._id, slug: s(r.slug), nombre: s(r.nombre), titulo: s(r.titulo), resumen: s(r.resumen), descripcion: s(r.descripcion) })),
+      .map((r) => ({ id: r._id, slug: s(r.slug), nombre: s(r.nombre), titulo: s(r.titulo), resumen: s(r.resumen), descripcion: s(r.descripcion), imagen: imgSrc(s(r.imagen), 480, 360) })),
     servicios: servicios.map((r) => ({
       id: r._id,
       unidad: s(r.unidad),

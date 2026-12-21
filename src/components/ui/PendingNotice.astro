@@ -11,7 +11,7 @@ const { title, body, actionLabel, actionHref } = Astro.props;
 ---
 
 <div class="rounded-lg border border-dashed border-border px-6 py-10 sm:px-10">
-  <p class="font-display text-2xl font-bold">{title}</p>
+  <p class="font-title text-2xl font-bold">{title}</p>
   <p class="mt-2 max-w-xl text-muted-foreground">{body}</p>
   {actionLabel && actionHref && <a href={actionHref} class="btn-ghost mt-6">{actionLabel}</a>}
 </div>

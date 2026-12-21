@@ -73,9 +73,21 @@ para ocultar un servicio sin borrarlo.
 - El correo sale de la automatización "Aviso de nueva cotización". Desde **Automatizaciones**
   puedes cambiar su texto o pausarla.
 
-## 6. Galería
+## 6. Galería y fotos
 
-Panel → **Portfolio**. Crea proyectos y súbeles fotos. Una colección cuyo slug coincida con el
+**Lo más fácil: desde el sitio.** Entra en `/acceso-administrador`, toca **Editar** y abre la
+pestaña **Fotos**. Ahí puedes, desde el celular:
+
+- Cambiar o quitar la **portada de cada unidad**, la imagen de **Inicio («El grupo»)** y la de
+  **Nosotros**.
+- En **Galería de trabajos**: elegir la unidad, crear un álbum (nombre + portada), cambiarle
+  nombre o portada, agregar varias fotos a la vez (hasta 20 por tanda), cambiar una foto,
+  moverla (← →) o borrarla, y borrar un álbum completo (pide confirmación).
+
+Las fotos se guardan **al momento** (no hace falta «Guardar»). Tu teléfono las reduce a
+2400 px antes de subirlas a la biblioteca de medios de Wix.
+
+También puedes usar el panel de Wix → **Portfolio**. Crea proyectos y súbeles fotos. Una colección cuyo slug coincida con el
 `coleccionGaleria` de una unidad aparece sola en la página de esa unidad.
 
 ## Lo que sí requiere código

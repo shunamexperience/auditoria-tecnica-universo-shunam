@@ -23,6 +23,7 @@
     "@wix/data": "^1.0.512",
     "@wix/essentials": "^1.0.6",
     "@wix/forms": "^1.0.501",
+    "@wix/media": "^1.0.477",
     "@wix/members": "^1.0.639",
     "@wix/portfolio": "^1.0.229",
     "@wix/sdk": "^1.21.5",

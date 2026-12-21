@@ -18,7 +18,7 @@ export function ProjectTile({ project }: { project: ProjectSummary }) {
           <div className="flex h-full items-end p-5 text-sm text-muted-foreground">Sin portada</div>
         )}
       </div>
-      <h3 className="mt-4 break-words font-display text-2xl font-bold text-foreground group-hover:text-primary">
+      <h3 className="mt-4 break-words text-2xl font-bold text-foreground group-hover:text-primary">
         {project.title}
       </h3>
       {project.description && <p className="mt-1 line-clamp-2 text-muted-foreground">{project.description}</p>}

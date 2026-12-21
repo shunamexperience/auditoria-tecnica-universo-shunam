@@ -52,7 +52,7 @@ export default function Gallery(props: { initialCollections?: CollectionSummary[
   if (collections.length === 0) {
     return (
       <div className="rounded-lg border border-dashed border-border px-6 py-14 sm:px-10">
-        <p className="font-display text-3xl font-bold">La galería se está preparando</p>
+        <p className="font-title text-3xl font-bold">La galería se está preparando</p>
         <p className="mt-2 max-w-xl text-muted-foreground">
           Aquí aparecerán las colecciones de trabajos de cada unidad en cuanto se publiquen.
         </p>

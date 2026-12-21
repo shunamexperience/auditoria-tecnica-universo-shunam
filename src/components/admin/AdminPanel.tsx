@@ -7,10 +7,12 @@ import { UNITS } from '../../data/units';
 import { addService, buildOps, moveService, pageScope, removeService, servicesOf, updateService } from '../../lib/admin/draft';
 import type { AdminData, ReceivedQuote } from '../../lib/admin/types';
 import { clearEditFlag } from './flag';
+import PhotosTab from './PhotosTab';
 
-type Tab = 'pagina' | 'servicios' | 'contacto' | 'cotizaciones';
+type Tab = 'pagina' | 'fotos' | 'servicios' | 'contacto' | 'cotizaciones';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'pagina', label: 'Esta página' },
+  { id: 'fotos', label: 'Fotos' },
   { id: 'servicios', label: 'Servicios y precios' },
   { id: 'contacto', label: 'Contacto' },
   { id: 'cotizaciones', label: 'Cotizaciones recibidas' },
@@ -166,6 +168,18 @@ export default function AdminPanel() {
     setDraft((d) => (d ? fn(d) : d));
   };
 
+  // Las fotos se guardan al momento: se actualiza la vista previa en lo guardado y en el borrador.
+  const slotSaved = (kind: 'unidad' | 'texto', key: string, url: string) => {
+    const patch = (d: AdminData | null) =>
+      d && {
+        ...d,
+        unidades: kind === 'unidad' ? d.unidades.map((u) => (u.slug === key ? { ...u, imagen: url } : u)) : d.unidades,
+        textos: kind === 'texto' ? d.textos.map((t) => (t.clave === key ? { ...t, imagen: url } : t)) : d.textos,
+      };
+    setOriginal(patch);
+    setDraft(patch);
+  };
+
   return (
     <>
       {open && (
@@ -180,7 +194,7 @@ export default function AdminPanel() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-border px-5 py-4">
-              <p className="font-display text-xl font-bold">Modo edición</p>
+              <p className="font-title text-xl font-bold">Modo edición</p>
               <button type="button" className={small} onClick={() => setOpen(false)}>
                 Cerrar panel
               </button>
@@ -212,6 +226,7 @@ export default function AdminPanel() {
               )}
               {!draft && !loadError && <p className="mt-6 text-muted-foreground">Cargando…</p>}
               {draft && tab === 'pagina' && <PageTab draft={draft} scope={scope} set={set} />}
+              {draft && tab === 'fotos' && <PhotosTab data={draft} scope={scope} onSlotSaved={slotSaved} />}
               {draft && tab === 'servicios' && (
                 <ServicesTab draft={draft} unidad={servUnit} setUnidad={setServUnit} set={set} />
               )}
