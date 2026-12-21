@@ -1,0 +1,85 @@
+---
+// Botón flotante de WhatsApp. El número y el mensaje inicial salen de la colección "Ajustes" del
+// CMS (claves "whatsapp" y "whatsapp-mensaje"); sin número válido el botón no se muestra.
+import { whatsappHref } from '../../lib/content/settings';
+
+interface Props {
+  number: string | null;
+  message?: string;
+}
+const { number, message = '' } = Astro.props;
+---
+
+{number && (
+  <a
+    href={whatsappHref(number, message)}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="wa-fab"
+    aria-label="Escríbenos por WhatsApp (se abre en una pestaña nueva)"
+    data-whatsapp
+  >
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3.5 20.5l1.3-4.1A8.5 8.5 0 1 1 8 19.4z" />
+      <path d="M9.2 8.6c.2-.5.5-.6.8-.6h.5c.2 0 .4.1.5.4l.6 1.5c.1.2 0 .5-.1.6l-.5.6c.6 1.2 1.5 2.1 2.7 2.7l.6-.5c.2-.2.4-.2.6-.1l1.5.6c.3.1.4.3.4.5v.5c0 .3-.1.6-.6.8-.9.4-2.4.3-4.2-1.1a9 9 0 0 1-2.2-2.5c-.9-1.6-1-2.8-.6-3.4z" fill="currentColor" stroke="none" />
+    </svg>
+    <span class="wa-fab-label">WhatsApp</span>
+  </a>
+)}
+
+<style>
+  .wa-fab {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    /* Por encima de la etiqueta "Built on Wix Headless" que Wix fija abajo a la derecha
+       (ocupa de 20 a 64 px desde el borde inferior). */
+    bottom: calc(5rem + env(safe-area-inset-bottom));
+    z-index: 45;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 3.5rem;
+    min-width: 3.5rem;
+    justify-content: center;
+    padding: 0 0.9rem;
+    border-radius: 999px;
+    background: #25d366;
+    color: #06210f;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 10px 30px -8px rgb(0 0 0 / 0.55);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .wa-fab:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 34px -8px rgb(0 0 0 / 0.6);
+  }
+  .wa-fab:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 3px;
+  }
+  .wa-fab-label {
+    display: none;
+  }
+  @media (min-width: 768px) {
+    .wa-fab {
+      padding: 0 1.25rem 0 1rem;
+    }
+    .wa-fab-label {
+      display: inline;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wa-fab {
+      transition: none;
+    }
+    .wa-fab:hover {
+      transform: none;
+    }
+  }
+  @media print {
+    .wa-fab {
+      display: none;
+    }
+  }
+</style>

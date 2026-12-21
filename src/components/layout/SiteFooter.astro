@@ -1,10 +1,21 @@
 ---
+// Pie del portal. La columna "Contacto" sale de la colección "Ajustes" del CMS y solo muestra los
+// datos que el dueño haya llenado; si no hay ninguno, la columna no aparece.
 import { PRIMARY_NAV, UNIT_NAV, QUOTE_HREF } from '../../data/navigation';
+import { telHref, whatsappHref, type SiteSettings } from '../../lib/content/settings';
+
+interface Props {
+  settings: SiteSettings;
+}
+const { settings } = Astro.props;
 const year = new Date().getFullYear();
+const hasContact = Boolean(
+  settings.whatsapp || settings.telefono || settings.correo || settings.ubicacion || settings.horario || settings.redes.length,
+);
 ---
 
-<footer class="border-t border-border px-5 pb-10 pt-16 sm:px-8 lg:px-12">
-  <div class="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr]">
+<footer class="border-t border-border px-5 pb-36 pt-16 sm:px-8 md:pb-24 lg:px-12">
+  <div class:list={['grid gap-12', hasContact ? 'md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]' : 'md:grid-cols-[1.4fr_1fr_1fr]']}>
     <div>
       <p class="font-display text-4xl font-extrabold">Universo <span class="text-primary">Shunam</span></p>
       <p class="mt-3 max-w-sm text-muted-foreground">Seis unidades creativas y un solo punto para pedir tu cotización</p>
@@ -28,6 +39,27 @@ const year = new Date().getFullYear();
         ))}
       </ul>
     </nav>
+    {hasContact && (
+      <div data-footer-contact>
+        <p class="text-sm text-muted-foreground">Contacto</p>
+        <ul class="mt-3 space-y-2 break-words">
+          {settings.whatsapp && (
+            <li><a href={whatsappHref(settings.whatsapp, settings.whatsappMensaje)} target="_blank" rel="noopener noreferrer" class="no-underline hover:text-primary">WhatsApp</a></li>
+          )}
+          {settings.telefono && <li><a href={telHref(settings.telefono)} class="no-underline hover:text-primary">{settings.telefono}</a></li>}
+          {settings.correo && <li><a href={`mailto:${settings.correo}`} class="no-underline hover:text-primary">{settings.correo}</a></li>}
+          {settings.ubicacion && <li class="text-muted-foreground">{settings.ubicacion}</li>}
+          {settings.horario && <li class="text-muted-foreground">{settings.horario}</li>}
+        </ul>
+        {settings.redes.length > 0 && (
+          <ul class="mt-4 flex flex-wrap gap-x-4 gap-y-2" aria-label="Redes sociales">
+            {settings.redes.map((r) => (
+              <li><a href={r.url} target="_blank" rel="noopener noreferrer" class="no-underline hover:text-primary">{r.nombre}</a></li>
+            ))}
+          </ul>
+        )}
+      </div>
+    )}
   </div>
   <p class="mt-14 text-sm text-muted-foreground">© {year} Universo Shunam</p>
 </footer>

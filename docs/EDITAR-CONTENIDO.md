@@ -1,0 +1,80 @@
+# Cómo editar la información de Universo Shunam
+
+Todo el contenido que cambia seguido se edita en el **panel de Wix**, sin tocar código y sin
+volver a publicar el sitio: guardas en el panel y el cambio aparece al recargar la página.
+
+Entra a tu panel: <https://manage.wix.com/dashboard/7d82ea95-c739-4104-9673-0bf2571ac68e>
+
+> Regla de oro: en cada colección hay una columna **clave** o **slug**. **No la cambies**: el sitio
+> la usa para saber dónde va cada dato. Cambia libremente las demás columnas.
+
+## Accesos directos
+
+| Qué quieres cambiar | Dónde |
+|---|---|
+| WhatsApp, teléfono, correo, ubicación, horario, redes | [Ajustes del sitio](https://manage.wix.com/dashboard/7d82ea95-c739-4104-9673-0bf2571ac68e/wix-cms/data/Ajustes) |
+| Textos de Inicio y Nosotros | [Textos](https://manage.wix.com/dashboard/7d82ea95-c739-4104-9673-0bf2571ac68e/wix-cms/data/Textos) |
+| Nombre, resumen, descripción e imagen de cada unidad | [Unidades](https://manage.wix.com/dashboard/7d82ea95-c739-4104-9673-0bf2571ac68e/wix-cms/data/Unidades) |
+| Servicios que aparecen en el cotizador y en cada unidad | [Servicios](https://manage.wix.com/dashboard/7d82ea95-c739-4104-9673-0bf2571ac68e/wix-cms/data/Servicios) |
+| Ver y dar seguimiento a las cotizaciones recibidas | [Cotizaciones](https://manage.wix.com/dashboard/7d82ea95-c739-4104-9673-0bf2571ac68e/wix-cms/data/Cotizaciones) |
+| Fotos y proyectos de la galería | Panel → **Portfolio** |
+| Aviso por correo de cotizaciones | Panel → **Automatizaciones** → "Aviso de nueva cotización" |
+
+En el panel también lo encuentras en el menú **CMS** con el nombre de la colección.
+
+## 1. Ajustes del sitio (WhatsApp y contacto)
+
+Cada fila es un dato. Escribe en la columna **Valor**; la columna **Cómo llenarlo** te dice el
+formato. Si un valor está vacío, ese dato no se muestra en el sitio.
+
+| Dato (clave) | Dónde aparece | Formato |
+|---|---|---|
+| Número de WhatsApp (`whatsapp`) | Botón flotante en todas las páginas, pie y Contacto | Lada de país + número, solo dígitos: `529981234567` |
+| Mensaje inicial de WhatsApp (`whatsapp-mensaje`) | Texto ya escrito al abrir el chat | Texto libre |
+| Teléfono (`telefono`) | Pie y Contacto (se puede tocar para llamar) | Como quieras que se vea: `998 123 4567` |
+| Correo de contacto (`correo`) | Pie y Contacto | Un correo válido |
+| Ciudad o dirección (`ubicacion`) | Pie y Contacto | Texto libre |
+| Horario de atención (`horario`) | Pie y Contacto | Texto libre |
+| Instagram, Facebook, TikTok | Pie y Contacto | Enlace completo que empiece con `https://` del sitio de esa red |
+
+El **botón de WhatsApp no aparece hasta que llenes el número**. Un número con letras o muy
+corto se ignora, para que el botón nunca lleve a un chat equivocado.
+
+## 2. Textos de Inicio y Nosotros
+
+Colección **Textos**: `titulo`, `cuerpo` (separa párrafos con una línea en blanco) e `imagen`.
+
+- Inicio: `inicio-hero`, `inicio-grupo`, `inicio-filosofia`.
+- Nosotros: `nosotros-historia` (bloque principal) y las demás filas que empiezan con `nosotros-`.
+  El campo `orden` decide en qué orden salen.
+
+## 3. Unidades
+
+Colección **Unidades**, una fila por empresa (no cambies `slug`): `nombre` (corto, en el menú),
+`titulo` (nombre completo), `resumen` (tarjetas), `descripcion` (página de la unidad), `imagen`
+y `coleccionGaleria` (slug de la colección de Portfolio que se muestra en su página).
+
+## 4. Servicios
+
+Colección **Servicios**: `nombre`, `unidad` (exactamente uno de: `foto-video`, `print`, `ajaw`,
+`leemba`, `experience`, `montarte`), `descripcion`, `orden` y `activo`. Desmarca **activo**
+para ocultar un servicio sin borrarlo.
+
+## 5. Cotizaciones recibidas
+
+- Cada solicitud del cotizador se guarda en **Cotizaciones** con su folio (`US-AAMMDD-XXXXXX`).
+- **Te llega un correo** a la cuenta de dueño del sitio en Wix cada vez que entra una nueva,
+  con un botón que abre esta colección.
+- Cambia **estado** (`nueva` → `en-revision`, `cotizada`, `cerrada`) para darles seguimiento.
+- El correo sale de la automatización "Aviso de nueva cotización". Desde **Automatizaciones**
+  puedes cambiar su texto o pausarla.
+
+## 6. Galería
+
+Panel → **Portfolio**. Crea proyectos y súbeles fotos. Una colección cuyo slug coincida con el
+`coleccionGaleria` de una unidad aparece sola en la página de esa unidad.
+
+## Lo que sí requiere código
+
+Paletas de color, tipografías, el orden de las secciones y el menú principal. Pídeselo al equipo
+de desarrollo; están documentados en `README.md`.

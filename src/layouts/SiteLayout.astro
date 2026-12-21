@@ -10,6 +10,8 @@ import '../styles/global.css';
 import SiteHeader from '../components/layout/SiteHeader.astro';
 import SiteFooter from '../components/layout/SiteFooter.astro';
 import UnitNav from '../components/layout/UnitNav.astro';
+import WhatsAppButton from '../components/layout/WhatsAppButton.astro';
+import { fetchSettings } from '../lib/content/settings';
 import type { Unit } from '../data/units';
 
 interface Props {
@@ -19,6 +21,8 @@ interface Props {
   unit?: Unit;
 }
 const { title, description, unit } = Astro.props;
+// WhatsApp, teléfono, correo y redes: colección "Ajustes" del CMS (datos públicos, sin nada del visitante).
+const settings = await fetchSettings();
 ---
 
 <!doctype html>
@@ -49,7 +53,8 @@ const { title, description, unit } = Astro.props;
     <main id="contenido" class="flex-1">
       <slot />
     </main>
-    <SiteFooter />
+    <SiteFooter settings={settings} />
+    <WhatsAppButton number={settings.whatsapp} message={settings.whatsappMensaje} />
     <script>
       import { initMotion } from '../lib/motion/motion';
       (window as unknown as { __motionStarted?: boolean }).__motionStarted = true;

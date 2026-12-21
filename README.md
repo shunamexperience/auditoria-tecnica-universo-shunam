@@ -55,6 +55,11 @@ docs/              Bitácora por fase
 
 ## Cómo cambiar contenido
 
+Guía paso a paso para el dueño, con accesos directos al panel: **`docs/EDITAR-CONTENIDO.md`**.
+
+- **WhatsApp y datos de contacto**: panel de Wix → CMS → **Ajustes del sitio** (`Ajustes`;
+  no cambiar `clave`). Valor vacío = dato oculto. El botón flotante de WhatsApp aparece solo
+  con un número válido (`src/lib/content/settings.ts`, `WhatsAppButton.astro`).
 - **Textos e imágenes de una unidad**: panel de Wix → CMS → **Unidades** (no cambiar `slug`).
   `src/data/units.ts` es solo el respaldo y la identidad fija (slug, paleta, menú).
 - **Textos de Inicio y Nosotros**: panel de Wix → CMS → **Textos** (no cambiar `clave`).
@@ -75,6 +80,8 @@ docs/              Bitácora por fase
 - **Solicitudes recibidas**: panel de Wix → CMS → colección **Cotizaciones** (solo
   administradores). El folio (`US-AAMMDD-XXXXXX`) es también el ID del elemento. Cambia
   `estado` (`nueva` → p. ej. `en-revision`, `cotizada`, `cerrada`) para darles seguimiento.
+  Cada nueva cotización dispara la automatización de Wix **"Aviso de nueva cotización"**
+  (disparador CMS "Item added" filtrado a `Cotizaciones`), que envía un correo al dueño del sitio.
 
 ## Comandos
 
