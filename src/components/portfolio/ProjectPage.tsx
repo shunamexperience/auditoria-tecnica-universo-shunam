@@ -26,7 +26,7 @@ export default function ProjectPage(props: { slug: string; initialProject?: Proj
   return (
     <>
       <section className="grid gap-10 border-b border-border px-5 pb-14 pt-16 sm:px-8 sm:pt-24 lg:grid-cols-[1.3fr_1fr] lg:px-12">
-        <div>
+        <div className="min-w-0">
           <a href="/galeria" className="text-[0.9375rem] font-medium text-primary no-underline">Galería</a>
           <h1 className="mt-3 break-words text-6xl font-extrabold sm:text-7xl">{project.title}</h1>
           {project.description && <p className="mt-6 max-w-2xl text-lg text-muted-foreground">{project.description}</p>}

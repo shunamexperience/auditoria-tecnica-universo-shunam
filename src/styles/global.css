@@ -194,6 +194,7 @@
   --text-xl: 1.125rem;
   --text-lg: 1rem;
   overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 /* Modo edición del dueño (components/admin): deja espacio para la barra fija de abajo y oculta
