@@ -1,0 +1,59 @@
+---
+// Chrome de todo el portal: navegación corporativa fija, navegación secundaria opcional
+// (páginas de unidad) y pie. Conserva el <slot name="seo-tags" /> y el import de global.css.
+//
+// SEO: una página de dirección fija (inicio, Nosotros, una unidad…) NO pasa title/description:
+// Wix inyecta los que el dueño define en el panel (guides/seo.md). Una página de un elemento
+// (colección o proyecto de la galería) pasa los del elemento.
+import 'lenis/dist/lenis.css';
+import '../styles/global.css';
+import SiteHeader from '../components/layout/SiteHeader.astro';
+import SiteFooter from '../components/layout/SiteFooter.astro';
+import UnitNav from '../components/layout/UnitNav.astro';
+import type { Unit } from '../data/units';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Página de unidad: aplica su identidad visual y muestra su navegación secundaria. */
+  unit?: Unit;
+}
+const { title, description, unit } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es" data-unit={unit?.slug}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {title && <title>{title}</title>}
+    {description && <meta name="description" content={description} />}
+    <slot name="seo-tags" />
+    {/* Activa el estado inicial de las animaciones antes de pintar (sin parpadeo). Si el
+        módulo de movimiento no arranca en 4 s, el contenido se muestra de todos modos. */}
+    <script is:inline>
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('motion-ok');
+        setTimeout(function () {
+          if (!window.__motionStarted) document.documentElement.classList.remove('motion-ok');
+        }, 4000);
+      }
+    </script>
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    <a href="#contenido" class="sr-only z-[60] bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Saltar al contenido</a>
+    <SiteHeader />
+    <div class="h-16" aria-hidden="true"></div>
+    {unit && <UnitNav unit={unit} />}
+    <main id="contenido" class="flex-1">
+      <slot />
+    </main>
+    <SiteFooter />
+    <script>
+      import { initMotion } from '../lib/motion/motion';
+      (window as unknown as { __motionStarted?: boolean }).__motionStarted = true;
+      initMotion();
+    </script>
+  </body>
+</html>

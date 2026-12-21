@@ -1,0 +1,33 @@
+{
+  "skills": {
+    "frontend-design": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "wix-docs": {
+      "commit": "da873f1d428815903b4f59701fa9ea59737a173d",
+      "computedHash": "a1c9df0d598897668a70057d7a682263f23f728c488eaf51d7741d8cc9b913c4",
+      "skillPath": "skills/wix-docs/SKILL.md",
+      "source": "wix/skills",
+      "sourceType": "github"
+    },
+    "wix-headless-kit": {
+      "commit": "da873f1d428815903b4f59701fa9ea59737a173d",
+      "computedHash": "15f8e17036faf585a446731ae5c56a0b4504eaaa0a33277c93ee9a31d890dcd0",
+      "skillPath": "skills/wix-headless-kit/SKILL.md",
+      "source": "wix/skills",
+      "sourceType": "github"
+    },
+    "wix-manage": {
+      "commit": "da873f1d428815903b4f59701fa9ea59737a173d",
+      "computedHash": "bccc1c606b6c8455756ca8501a84701f29433e155e6d78c9fab5dc9385adae30",
+      "skillPath": "skills/wix-manage/SKILL.md",
+      "source": "wix/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

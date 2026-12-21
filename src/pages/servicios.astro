@@ -1,0 +1,46 @@
+---
+// Servicios: índice agrupado por unidad. Contenido editable en el panel de Wix:
+// CMS → Unidades (resumen) y CMS → Servicios (nombre, descripción, orden, activo).
+import SiteLayout from '../layouts/SiteLayout.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import { unitHref } from '../data/units';
+import { quoteHref } from '../data/navigation';
+import { fetchUnits, fetchServicesByUnit } from '../lib/content/units';
+
+const [units, servicesByUnit] = await Promise.all([fetchUnits(), fetchServicesByUnit()]);
+---
+
+<SiteLayout>
+  <PageHero kicker="Lo que hacemos" title="Servicios" lead="Encuentra los servicios de cada unidad y cotiza uno o varios a la vez" />
+  <div class="divide-y divide-border">
+    {units.map((u) => {
+      const services = servicesByUnit.get(u.slug) ?? [];
+      return (
+        <section data-unit={u.slug} data-reveal class="grid gap-8 px-5 py-14 sm:px-8 lg:grid-cols-[1fr_2fr] lg:px-12" aria-labelledby={`srv-${u.slug}`}>
+          <div>
+            <h2 id={`srv-${u.slug}`} class="flex items-center gap-3 text-4xl font-extrabold sm:text-5xl">
+              <span aria-hidden="true" class="size-3 rounded-full bg-primary"></span>{u.name}
+            </h2>
+            <p class="mt-3 text-muted-foreground">{u.summary ?? 'Información en preparación'}</p>
+            <div class="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+              <a href={unitHref(u.slug)} class="font-semibold text-primary no-underline hover:underline">Ver {u.name}</a>
+              <a href={quoteHref(u.slug)} class="font-semibold text-primary no-underline hover:underline">Cotizar</a>
+            </div>
+          </div>
+          {services.length > 0 ? (
+            <ul class="grid content-start gap-x-8 gap-y-5 sm:grid-cols-2">
+              {services.map((s) => (
+                <li class="border-b border-border pb-4">
+                  <h3 class="text-xl font-bold">{s.nombre}</h3>
+                  {s.descripcion && <p class="mt-1 text-muted-foreground">{s.descripcion}</p>}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p class="self-center text-muted-foreground">El catálogo de servicios de {u.name} se publicará pronto. Puedes pedir una cotización ahora mismo.</p>
+          )}
+        </section>
+      );
+    })}
+  </div>
+</SiteLayout>

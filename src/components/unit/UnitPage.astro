@@ -1,0 +1,120 @@
+---
+// Plantilla común de página de unidad: identidad visual propia (data-unit en <html>),
+// navegación secundaria, presentación, servicios y galería alimentada por Wix Portfolio.
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import PendingNotice from '../ui/PendingNotice.astro';
+import SplitText from '../reactbits/SplitText';
+import ProjectGrid from '../portfolio/ProjectTile';
+import { type UnitSlug } from '../../data/units';
+import { fetchUnit, fetchServicesByUnit } from '../../lib/content/units';
+import { imgSrc, imgSrcSet } from '../../wix/media';
+import { quoteHref } from '../../data/navigation';
+import { fetchCollectionBySlug, fetchProjects } from '../../wix/portfolio/portfolio';
+import type { ProjectSummary } from '../../wix/portfolio/types';
+
+interface Props {
+  slug: UnitSlug;
+}
+// Contenido editable desde el panel de Wix: CMS → Unidades y CMS → Servicios.
+const [unit, servicesByUnit] = await Promise.all([fetchUnit(Astro.props.slug), fetchServicesByUnit()]);
+const services = servicesByUnit.get(unit.slug) ?? [];
+const HERO_RATIO = 768 / 1376;
+
+// Galería de la unidad: la colección de Portfolio con el slug configurado en data/units.ts.
+let galleryState: 'ok' | 'missing' | 'error' = 'missing';
+let projects: ProjectSummary[] = [];
+try {
+  const collection = await fetchCollectionBySlug(unit.galleryCollectionSlug);
+  if (collection) {
+    projects = await fetchProjects({ collectionId: collection.id });
+    galleryState = 'ok';
+  }
+} catch {
+  galleryState = 'error';
+}
+---
+
+<SiteLayout unit={unit}>
+  <section id="presentacion" class="relative isolate overflow-hidden border-b border-border px-5 pb-16 pt-16 sm:px-8 sm:pt-24 lg:px-12">
+    <span aria-hidden="true" class="absolute -right-24 -top-24 -z-10 size-[28rem] rounded-full border border-primary/30 sm:size-[40rem]"></span>
+    <div class={unit.image ? 'grid items-center gap-12 lg:grid-cols-[1.1fr_1fr]' : ''}>
+      <div>
+        <p class="text-[0.9375rem] font-medium text-primary">Grupo Shunam · desde {unit.since}</p>
+        <SplitText
+          client:load
+          tag="h1"
+          text={unit.fullName}
+          className="mt-3 max-w-5xl text-[clamp(3.5rem,11vw,8.5rem)] font-extrabold leading-[0.9]"
+          splitType="words"
+          delay={90}
+          duration={1.1}
+          textAlign="left"
+          trigger="load"
+          effect="rise"
+        />
+        <p class="mt-10 max-w-2xl text-lg text-muted-foreground sm:text-xl">
+          {unit.summary ?? 'Estamos preparando la información de esta unidad'}
+        </p>
+        {unit.description && <p class="mt-6 max-w-2xl">{unit.description}</p>}
+        <a href={quoteHref(unit.slug)} class="btn-primary mt-10">Cotizar con {unit.name}</a>
+      </div>
+      {unit.image && (
+        <div class="relative">
+          <span aria-hidden="true" class="absolute -bottom-4 -left-4 size-full rounded-lg border border-primary/50"></span>
+          <img
+            src={imgSrc(unit.image, 960, Math.round(960 * HERO_RATIO))}
+            srcset={imgSrcSet(unit.image, [480, 720, 960, 1376], HERO_RATIO)}
+            sizes="(min-width: 1024px) 45vw, 100vw"
+            width="960"
+            height={Math.round(960 * HERO_RATIO)}
+            fetchpriority="high"
+            decoding="async"
+            alt=""
+            class="relative aspect-video w-full rounded-lg object-cover"
+          />
+        </div>
+      )}
+    </div>
+  </section>
+
+  <section id="servicios" class="px-5 py-20 sm:px-8 lg:px-12" aria-labelledby="servicios-titulo">
+    <h2 id="servicios-titulo" class="text-5xl font-extrabold sm:text-6xl" data-reveal>Servicios</h2>
+    <div class="mt-10">
+      {services.length > 0 ? (
+        <ul class="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-2" data-reveal-group>
+          {services.map((s) => (
+            <li class="bg-background p-6 sm:p-8">
+              <h3 class="text-2xl font-bold sm:text-3xl">{s.nombre}</h3>
+              {s.descripcion && <p class="mt-2 text-muted-foreground">{s.descripcion}</p>}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <PendingNotice
+          title="Catálogo de servicios en preparación"
+          body={`Mientras publicamos los servicios de ${unit.name}, cuéntanos qué necesitas y te enviamos una propuesta.`}
+          actionLabel="Pedir cotización"
+          actionHref={quoteHref(unit.slug)}
+        />
+      )}
+    </div>
+  </section>
+
+  <section id="galeria" class="border-t border-border px-5 py-20 sm:px-8 lg:px-12" aria-labelledby="galeria-titulo">
+    <h2 id="galeria-titulo" class="text-5xl font-extrabold sm:text-6xl" data-reveal>Galería</h2>
+    <div class="mt-10">
+      {galleryState === 'error' && (
+        <p role="alert" class="text-destructive">No pudimos cargar la galería de {unit.name}. Recarga la página en unos momentos.</p>
+      )}
+      {galleryState === 'ok' && projects.length > 0 && <ProjectGrid projects={projects} />}
+      {(galleryState === 'missing' || (galleryState === 'ok' && projects.length === 0)) && (
+        <PendingNotice
+          title="Trabajos en camino"
+          body={`Las piezas de ${unit.name} aparecerán aquí en cuanto se publiquen en la galería.`}
+          actionLabel="Ver la galería general"
+          actionHref="/galeria"
+        />
+      )}
+    </div>
+  </section>
+</SiteLayout>

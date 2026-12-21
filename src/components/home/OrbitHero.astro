@@ -1,0 +1,90 @@
+---
+// Hero de la portada: el "universo" de Shunam. Seis órbitas, una por unidad, cada planeta
+// con el color de su unidad. Es decorativo (aria-hidden); la navegación real a las unidades
+// está en la sección siguiente. Una sola animación orquestada, desactivada con
+// prefers-reduced-motion.
+import { UNITS } from '../../data/units';
+import { QUOTE_HREF } from '../../data/navigation';
+import SplitText from '../reactbits/SplitText';
+import ShinyText from '../reactbits/ShinyText';
+
+interface Props {
+  /** Texto corto sobre el título (CMS → Textos → inicio-hero → Título). */
+  eyebrow?: string | null;
+  /** Bajada del hero (CMS → Textos → inicio-hero → Texto). */
+  lead?: string | null;
+}
+const {
+  eyebrow = 'Grupo creativo',
+  lead = 'Convertimos ideas en experiencias, recuerdos y productos.',
+} = Astro.props;
+
+const orbits = UNITS.map((u, i) => ({
+  slug: u.slug,
+  r: 90 + i * 46,
+  duration: 60 + i * 22,
+  start: (i * 137) % 360,
+}));
+---
+
+<section class="relative isolate overflow-hidden border-b border-border">
+  <svg
+    aria-hidden="true"
+    viewBox="-400 -400 800 800"
+    class="orbits pointer-events-none absolute -right-[55vw] -top-[45vw] -z-10 h-[130vw] w-[130vw] opacity-60 sm:-right-[30vw] sm:-top-[30vw] lg:-right-[10vw] lg:top-1/2 lg:h-[62rem] lg:w-[62rem] lg:-translate-y-1/2 lg:opacity-90"
+  >
+    <circle r="34" class="fill-primary/90" />
+    <circle r="54" class="fill-none stroke-primary/25" stroke-width="1" />
+    {orbits.map((o) => (
+      <g data-unit={o.slug}>
+        <circle r={o.r} class="fill-none stroke-border" stroke-width="1" />
+        <g class="orbit" style={`--d:${o.duration}s; --start:${o.start}deg`}>
+          <circle cx={o.r} r="9" class="fill-primary" />
+        </g>
+      </g>
+    ))}
+  </svg>
+
+  <div class="flex min-h-[calc(100dvh-4rem)] flex-col justify-end px-5 pb-16 pt-24 sm:px-8 sm:pb-20 lg:px-12">
+    <p class="text-[0.9375rem] font-medium">
+      <ShinyText client:load text={eyebrow ?? ''} color="hsl(252, 92%, 78%)" shineColor="#ffffff" speed={3} delay={1.5} />
+    </p>
+    {/* React Bits · SplitText: el título entra letra por letra (estático con "reducir movimiento"). */}
+    <SplitText
+      client:load
+      tag="h1"
+      text="Universo Shunam"
+      className="mt-4 max-w-4xl text-[clamp(4.5rem,15vw,12rem)] font-extrabold leading-[0.88]"
+      splitType="chars"
+      delay={35}
+      duration={1.1}
+      textAlign="left"
+      trigger="load"
+      effect="rise"
+    />
+    {lead && <p class="mt-8 max-w-xl text-lg text-muted-foreground sm:text-xl" data-reveal>{lead}</p>}
+    <div class="mt-10 flex flex-wrap gap-3" data-reveal>
+      <a href={QUOTE_HREF} class="btn-primary">Cotizar proyecto</a>
+      <a href="#unidades" class="btn-ghost">Conocer las unidades</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .orbit {
+    transform: rotate(var(--start));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .orbit {
+      animation: orbit var(--d) linear infinite;
+    }
+  }
+  @keyframes orbit {
+    from {
+      transform: rotate(var(--start));
+    }
+    to {
+      transform: rotate(calc(var(--start) + 360deg));
+    }
+  }
+</style>

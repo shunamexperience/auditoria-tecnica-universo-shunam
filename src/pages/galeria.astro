@@ -1,0 +1,24 @@
+---
+// Galería — colecciones obtenidas EN SERVIDOR (SEO) y entregadas a la isla como DTO.
+// Frontmatter del template oficial (portfolio); la isla es la propia del portal.
+import SiteLayout from "../layouts/SiteLayout.astro";
+import PageHero from "../components/ui/PageHero.astro";
+import Gallery from "../components/portfolio/Gallery";
+import { fetchCollections } from "../wix/portfolio/portfolio";
+import type { CollectionSummary } from "../wix/portfolio/types";
+
+let collections: CollectionSummary[] = [];
+try {
+  collections = await fetchCollections();
+} catch {
+  // An unguarded SSR throw truncates the response mid-stream; the island renders the
+  // empty state instead.
+}
+---
+
+<SiteLayout>
+  <PageHero kicker="Trabajos de las seis unidades" title="Galería" lead="Explora trabajos de fotografía y video, decoración, impresión, efectos especiales, montaje y experiencias" />
+  <section class="px-5 py-16 sm:px-8 lg:px-12">
+    <Gallery client:load initialCollections={collections} />
+  </section>
+</SiteLayout>

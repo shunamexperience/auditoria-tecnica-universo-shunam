@@ -1,0 +1,186 @@
+@import url('https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;700;800&family=Cinzel+Decorative:wght@700&family=Hanken+Grotesk:wght@400;500;600&display=swap');
+@import 'tailwindcss';
+
+/* ─── Sistema de diseño de Universo Shunam ─────────────────────────────────────────────
+   Un solo bloque @theme: todo el sitio (componentes de Wix y propios) se estiliza desde
+   estos tokens con utilidades de Tailwind (bg-primary, text-muted-foreground, …).
+
+   Concepto "Universo": la marca corporativa es un cielo nocturno índigo con acento lavanda
+   (dominante 240°–252°, acento azul 212°). Cada unidad es un "planeta" con su propio color:
+   el atributo data-unit (en <html> para una página de unidad, o en cualquier elemento para
+   una tarjeta) sobrescribe los mismos tokens, de modo que el mismo marcado adopta la
+   identidad de la unidad sin hojas de estilo paralelas.
+
+   Las paletas de unidad siguen los colores oficiales del documento "Grupo Shunam".
+   Contraste: cada par fondo/texto cumple WCAG 4.5:1 (verificado con scripts/check-contrast.mjs). */
+@theme {
+  --color-background: hsl(240 33% 7%);
+  --color-foreground: hsl(235 40% 94%);
+  --color-primary: hsl(252 92% 78%);
+  --color-primary-foreground: hsl(245 45% 12%);
+  --color-secondary: hsl(240 28% 12%);
+  --color-secondary-foreground: hsl(235 40% 94%);
+  --color-accent: hsl(212 90% 72%);
+  --color-muted-foreground: hsl(236 16% 70%);
+  --color-border: hsl(240 20% 22%);
+  --color-destructive: hsl(0 85% 72%);
+
+  --radius-lg: 14px;
+  --radius-md: 10px;
+  --radius-sm: 6px;
+  /* Controles (botones, chips): píldora, como una lente. */
+  --radius-control: 9999px;
+
+  --font-sans: 'Hanken Grotesk', system-ui, sans-serif;
+  --font-display: 'Big Shoulders Display', 'Hanken Grotesk', system-ui, sans-serif;
+}
+
+/* ─── Identidad por unidad (sobrescribe los tokens anteriores) ───
+   Colores oficiales del documento "Grupo Shunam" (y del manual de Ajaw Decórarte). Sobre el
+   fondo oscuro del portal, el tono oficial se usa con la misma tonalidad y saturación, pero
+   aclarado lo necesario para leerse con contraste AA; el hex oficial queda anotado en cada bloque. */
+[data-unit='foto-video'] {
+  /* Dorado #CC9B43 — elegancia, lujo, momentos */
+  --color-background: hsl(36 22% 7%);
+  --color-primary: hsl(39 57% 56%);
+  --color-primary-foreground: hsl(36 40% 10%);
+  --color-secondary: hsl(36 18% 12%);
+  --color-accent: hsl(42 70% 70%);
+  --color-border: hsl(36 14% 22%);
+}
+[data-unit='print'] {
+  /* Verde #2E7D32 — producción, personalización, fabricación */
+  --color-background: hsl(125 20% 6%);
+  --color-primary: hsl(123 46% 56%);
+  --color-primary-foreground: hsl(125 45% 8%);
+  --color-secondary: hsl(125 16% 11%);
+  --color-accent: hsl(95 50% 64%);
+  --color-border: hsl(125 12% 21%);
+}
+[data-unit='ajaw'] {
+  /* Ajaw Decórarte: rosa #E87896 (manual de marca; rosa de grupo #E91E63) y verde salvia #698A58 */
+  --color-background: hsl(340 22% 7%);
+  --color-primary: hsl(344 71% 69%);
+  --color-primary-foreground: hsl(340 40% 11%);
+  --color-secondary: hsl(340 18% 12%);
+  --color-accent: hsl(100 28% 64%);
+  --color-border: hsl(340 14% 22%);
+}
+[data-unit='leemba'] {
+  /* Azul #1976D2 — tecnología, impacto, espectáculo */
+  --color-background: hsl(212 35% 7%);
+  --color-primary: hsl(210 79% 64%);
+  --color-primary-foreground: hsl(212 50% 10%);
+  --color-secondary: hsl(212 26% 12%);
+  --color-accent: hsl(190 80% 60%);
+  --color-border: hsl(212 18% 22%);
+}
+[data-unit='experience'] {
+  /* Morado #7B1FA2 — experiencias, entretenimiento, innovación */
+  --color-background: hsl(282 25% 7%);
+  --color-primary: hsl(282 62% 74%);
+  --color-primary-foreground: hsl(282 40% 11%);
+  --color-secondary: hsl(282 18% 12%);
+  --color-accent: hsl(305 65% 76%);
+  --color-border: hsl(282 14% 22%);
+}
+[data-unit='montarte'] {
+  /* Rojo #D32F2F — renta de mobiliario */
+  --color-background: hsl(0 22% 7%);
+  --color-primary: hsl(0 70% 67%);
+  --color-primary-foreground: hsl(0 40% 10%);
+  --color-secondary: hsl(0 18% 12%);
+  --color-accent: hsl(20 80% 68%);
+  --color-border: hsl(0 14% 22%);
+  /* El rojo de error se confundiría con el color de la unidad. */
+  --color-destructive: hsl(38 95% 64%);
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 8rem;
+    color-scheme: dark;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.lenis) {
+      scroll-behavior: smooth;
+    }
+  }
+  /* Estado inicial de los bloques animados (ver src/lib/motion/motion.ts). */
+  .motion-ok [data-reveal],
+  .motion-ok [data-reveal-group] > * {
+    visibility: hidden;
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    line-height: 1.02;
+    letter-spacing: 0.005em;
+    text-wrap: balance;
+  }
+  /* Tipografía de Ajaw Decórarte (manual de marca): solo en sus títulos. */
+  [data-unit='ajaw'] :is(h1, h2, h3) {
+    font-family: 'Cinzel Decorative', var(--font-display);
+    letter-spacing: 0;
+    line-height: 1.12;
+  }
+  a {
+    color: inherit;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 1.375rem;
+    border-radius: var(--radius-control);
+    background: var(--color-primary);
+    color: var(--color-primary-foreground);
+    font-weight: 600;
+    text-decoration: none;
+    transition: filter 150ms ease;
+  }
+  .btn-primary:hover {
+    filter: brightness(1.08);
+  }
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0.625rem 1.375rem;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--color-border);
+    color: var(--color-foreground);
+    font-weight: 500;
+    text-decoration: none;
+    transition: border-color 150ms ease;
+  }
+  .btn-ghost:hover {
+    border-color: var(--color-primary);
+  }
+}
+
+/* Cinzel Decorative (Ajaw) es mucho más ancha que la tipografía del portal: su título
+   principal usa una escala menor para no tocar el borde en teléfonos. Fuera de @layer para
+   tener prioridad sobre la utilidad de tamaño del título. */
+[data-unit='ajaw'] main h1 {
+  font-size: clamp(2.5rem, 9vw, 7rem);
+}

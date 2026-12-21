@@ -1,0 +1,28 @@
+---
+// Navegación secundaria de una unidad: fija bajo la corporativa, con desplazamiento
+// horizontal en móvil.
+import { unitSubnav } from '../../data/navigation';
+import type { Unit } from '../../data/units';
+
+interface Props {
+  unit: Unit;
+}
+const { unit } = Astro.props;
+const links = unitSubnav(unit);
+---
+
+<nav aria-label={`Navegación de ${unit.name}`} class="sticky top-16 z-40 border-b border-border bg-background/90 backdrop-blur-md">
+  <div class="flex h-14 items-center gap-6 overflow-x-auto px-5 sm:px-8 lg:px-12">
+    <span class="flex shrink-0 items-center gap-2.5 font-display text-xl font-bold">
+      <span aria-hidden="true" class="size-2.5 rounded-full bg-primary"></span>
+      {unit.name}
+    </span>
+    <ul class="flex shrink-0 items-center gap-5 text-[0.9375rem]">
+      {links.map((l) => (
+        <li>
+          <a href={l.href} class:list={['whitespace-nowrap no-underline transition-colors hover:text-primary', l.href.startsWith('#') ? 'text-muted-foreground' : 'font-semibold text-primary']}>{l.label}</a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</nav>

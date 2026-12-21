@@ -1,0 +1,20 @@
+---
+// Contacto: el formulario se conectará a Wix Forms (vertical "forms", ya desplegado en
+// src/wix/forms) en la fase de contacto, cuando exista el formulario en el sitio.
+import SiteLayout from '../layouts/SiteLayout.astro';
+import PageHero from '../components/ui/PageHero.astro';
+import PendingNotice from '../components/ui/PendingNotice.astro';
+import { QUOTE_HREF } from '../data/navigation';
+---
+
+<SiteLayout>
+  <PageHero kicker="Hablemos" title="Contacto" lead="Escríbenos para resolver dudas o empezar un proyecto con cualquiera de las unidades" />
+  <section class="px-5 py-20 sm:px-8 lg:px-12">
+    <PendingNotice
+      title="Canales de contacto en preparación"
+      body="Muy pronto encontrarás aquí el formulario de contacto y nuestros datos. Si ya tienes un proyecto en mente, consulta el centro de cotizaciones."
+      actionLabel="Ir a Cotizar"
+      actionHref={QUOTE_HREF}
+    />
+  </section>
+</SiteLayout>
