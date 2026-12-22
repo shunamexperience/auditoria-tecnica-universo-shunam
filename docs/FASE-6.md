@@ -130,3 +130,25 @@ Parte 1 de 3 de la fase 6 (6.2: imágenes y galerías; 6.3: agregar, ocultar y b
 1. Abre Inicio: el banner cambia solo; desliza con el dedo o usa las flechas.
 2. Con sesión de dueño: Editar → Fotos → Banner principal → cambia un título → «Guardar textos» → recarga Inicio.
 3. Cambia el precio de un servicio en el modo edición, guarda y recarga: el precio debe quedar.
+
+## Fase 7 · Dirección de arte «Enaltecemos el momento» (propuestas)
+
+Página de trabajo **/propuestas** (sin indexar ni enlazar desde el menú) para elegir la dirección antes de cambiar la portada:
+
+- **5 héroes** en `components/propuestas/`: Universo (`HeroOrbita`), Portada de revista (`HeroEditorial`), Función de estreno (`HeroCine`), Recuerdos suspendidos (`HeroMosaico`) y El diafragma (`HeroEnfoque`).
+  - Usan las fotos y los textos reales del CMS: Promociones, Unidades y Textos → inicio-hero.
+- **3 fondos** en `components/fx/`, con selector de paleta por unidad en `/propuestas/fondos`:
+  - `BgLiquid`: shader WebGL propio, unos 2 KB.
+  - `BgBokeh`: canvas 2D.
+  - `BgAurora`: solo CSS.
+- **Planetas con logos** (`fx/LogoOrbit.astro`):
+  - Cada planeta es un enlace a su unidad.
+  - Al pasar el cursor o enfocar con teclado, todas las órbitas se pausan, el planeta se acerca con el brillo de su color y los demás se desenfocan.
+- **Librerías:** no se agregó ninguna. Se usan GSAP + ScrollTrigger y Lenis, que ya estaban instalados.
+  - Three.js, Vanta y tsParticles quedaron fuera por peso: Vanta depende de una versión antigua de Three.js.
+  - Se volverán a evaluar solo si la dirección elegida necesita una escena 3D real.
+- **Accesibilidad y rendimiento:**
+  - Sin WebGL queda un degradado estático.
+  - Con «reducir movimiento» no hay animación automática, y las órbitas quedan fijas.
+  - Las animaciones se pausan fuera de pantalla y con la pestaña oculta.
+  - La resolución del shader está limitada en celular.

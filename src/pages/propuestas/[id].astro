@@ -1,0 +1,30 @@
+---
+// Prototipos del hero (página de trabajo, sin indexar ni enlazar desde el sitio).
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import UnitCard from '../../components/ui/UnitCard.astro';
+import HeroOrbita from '../../components/propuestas/HeroOrbita.astro';
+import HeroEditorial from '../../components/propuestas/HeroEditorial.astro';
+import HeroCine from '../../components/propuestas/HeroCine.astro';
+import HeroMosaico from '../../components/propuestas/HeroMosaico.astro';
+import HeroEnfoque from '../../components/propuestas/HeroEnfoque.astro';
+import Switcher from '../../components/propuestas/Switcher.astro';
+import { PROTOTYPES, loadHeroData } from '../../components/propuestas/data';
+
+const id = Astro.params.id;
+const proto = PROTOTYPES.find((p) => p.id === id);
+if (!proto) return Astro.redirect('/propuestas');
+const { units, photos, lead, groupLogo } = await loadHeroData();
+---
+<SiteLayout title={`Propuesta ${proto.n} · ${proto.name}`}>
+  <meta slot="seo-tags" name="robots" content="noindex, nofollow" />
+  {id === 'universo' && <HeroOrbita units={units} lead={lead} groupLogo={groupLogo} />}
+  {id === 'revista' && <HeroEditorial photos={photos} lead={lead} />}
+  {id === 'estreno' && <HeroCine photos={photos} />}
+  {id === 'recuerdos' && <HeroMosaico photos={photos} lead={lead} />}
+  {id === 'diafragma' && <HeroEnfoque photos={photos} lead={lead} />}
+  <section id="unidades" class="px-5 py-20 sm:px-8 lg:px-12">
+    <p class="text-sm text-muted-foreground">Así continúa la página (contenido actual):</p>
+    <div class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{units.map((u) => <UnitCard unit={u} />)}</div>
+  </section>
+  <Switcher current={proto.id} />
+</SiteLayout>

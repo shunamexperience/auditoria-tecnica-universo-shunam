@@ -1,0 +1,106 @@
+---
+// Fondo B · "Luces de pista": desenfoque de lente (bokeh) como en las fotos de una fiesta de noche.
+// Tres capas de profundidad: las cercanas son grandes y borrosas, las lejanas nítidas y lentas.
+// Las luces se apartan y se encienden al pasar el cursor o el dedo. Canvas 2D, sin librerías.
+import { paletteOf, type PaletteKey } from '../../data/palettes';
+interface Props { palette?: PaletteKey }
+const { palette = 'grupo' } = Astro.props;
+const [c0, c1, c2] = paletteOf(palette);
+---
+<div class="fx-bg fx-bokeh" data-colors={JSON.stringify([c0, c1, c2])} aria-hidden="true" style={`--c0:${c0};--c1:${c1};--c2:${c2}`}>
+  <canvas></canvas>
+</div>
+<style>
+  .fx-bokeh {
+    position: absolute; inset: 0; z-index: -1; overflow: hidden;
+    background:
+      radial-gradient(circle at 18% 30%, color-mix(in srgb, var(--c1) 35%, transparent) 0 3.5rem, transparent 3.6rem),
+      radial-gradient(circle at 78% 22%, color-mix(in srgb, var(--c2) 25%, transparent) 0 2rem, transparent 2.1rem),
+      radial-gradient(circle at 62% 78%, color-mix(in srgb, var(--c1) 20%, transparent) 0 5rem, transparent 5.1rem),
+      radial-gradient(80% 70% at 50% 100%, color-mix(in srgb, var(--c0) 60%, transparent), transparent),
+      #07070d;
+  }
+  .fx-bokeh canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+</style>
+<script>
+  import { hexToRgb } from './shader';
+  type P = { x: number; y: number; z: number; r: number; c: number; ph: number; vx: number; vy: number; glow: number };
+  for (const el of document.querySelectorAll<HTMLElement>('.fx-bokeh')) {
+    const canvas = el.querySelector('canvas')!;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) continue;
+    el.style.background = '#07070d';
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    let colors: string[] = JSON.parse(el.dataset.colors!);
+    let sprites: HTMLCanvasElement[] = [];
+    // Un "sprite" por color: círculo suave con borde de lente; se dibuja escalado (barato).
+    const makeSprites = () => {
+      sprites = colors.map((hex) => {
+        const [r, g, b] = hexToRgb(hex).map((v) => Math.round(v * 255));
+        const s = document.createElement('canvas');
+        s.width = s.height = 128;
+        const g2 = s.getContext('2d')!;
+        const grd = g2.createRadialGradient(64, 64, 0, 64, 64, 64);
+        grd.addColorStop(0, `rgba(${r},${g},${b},0.55)`);
+        grd.addColorStop(0.72, `rgba(${r},${g},${b},0.38)`);
+        grd.addColorStop(0.86, `rgba(${r},${g},${b},0.5)`);
+        grd.addColorStop(1, `rgba(${r},${g},${b},0)`);
+        g2.fillStyle = grd;
+        g2.fillRect(0, 0, 128, 128);
+        return s;
+      });
+    };
+    makeSprites();
+    let W = 0, H = 0, raf = 0, visible = true;
+    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+    const mouse = { x: -999, y: -999 };
+    const count = innerWidth < 768 ? 26 : 54;
+    const parts: P[] = Array.from({ length: count }, (_, i) => {
+      const z = Math.random();
+      return { x: Math.random(), y: Math.random(), z, r: 6 + z * z * 70, c: i % 3, ph: Math.random() * 6.28, vx: 0, vy: 0, glow: 0 };
+    }).sort((a, b) => a.z - b.z);
+    const resize = () => {
+      const r = el.getBoundingClientRect();
+      W = r.width; H = r.height;
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw(0);
+    };
+    const draw = (t: number) => {
+      ctx.clearRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'lighter';
+      for (const p of parts) {
+        if (t) {
+          p.y -= (0.00004 + p.z * 0.00018);
+          p.x += Math.sin(t * 0.0003 + p.ph) * 0.00012;
+          if (p.y < -0.15) { p.y = 1.15; p.x = Math.random(); }
+          const dx = p.x * W - mouse.x, dy = p.y * H - mouse.y, d = Math.hypot(dx, dy), R = 160;
+          if (d < R) { const f = (1 - d / R) * 0.6 * (0.4 + p.z); p.vx += (dx / (d || 1)) * f; p.vy += (dy / (d || 1)) * f; p.glow = Math.min(1, p.glow + 0.08); }
+          p.vx *= 0.92; p.vy *= 0.92; p.glow *= 0.97;
+          p.x += p.vx / W; p.y += p.vy / H;
+        }
+        const size = p.r * 2 * (1 + p.glow * 0.35);
+        ctx.globalAlpha = (0.25 + p.z * 0.45) * (0.7 + p.glow * 0.6) * (0.75 + 0.25 * Math.sin(t * 0.001 + p.ph));
+        ctx.drawImage(sprites[p.c], p.x * W - size / 2, p.y * H - size / 2, size, size);
+      }
+      ctx.globalAlpha = 1;
+    };
+    const loop = (t: number) => { draw(t); raf = requestAnimationFrame(loop); };
+    const play = () => {
+      cancelAnimationFrame(raf);
+      if (still.matches) draw(0);
+      else if (visible && !document.hidden) raf = requestAnimationFrame(loop);
+    };
+    addEventListener('pointermove', (e) => { const r = el.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; }, { passive: true });
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; play(); }).observe(el);
+    new ResizeObserver(resize).observe(el);
+    document.addEventListener('visibilitychange', play);
+    still.addEventListener('change', play);
+    document.addEventListener('shunam:palette', (e) => {
+      colors = (e as CustomEvent<string[]>).detail;
+      makeSprites();
+      if (still.matches) draw(0);
+    });
+    play();
+  }
+</script>

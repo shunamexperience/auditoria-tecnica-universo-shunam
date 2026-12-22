@@ -1,0 +1,46 @@
+---
+// Las 3 propuestas de fondo animado, con selector de paleta por unidad (sin indexar).
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import BgLiquid from '../../components/fx/BgLiquid.astro';
+import BgBokeh from '../../components/fx/BgBokeh.astro';
+import BgAurora from '../../components/fx/BgAurora.astro';
+import Switcher from '../../components/propuestas/Switcher.astro';
+import { UNITS } from '../../data/units';
+import { PALETTES } from '../../data/palettes';
+const options = [{ key: 'grupo', name: 'Grupo' }, ...UNITS.map((u) => ({ key: u.slug, name: u.name }))].map((o) => ({ ...o, colors: PALETTES[o.key as keyof typeof PALETTES] }));
+const BGS = [
+  { id: 'A', name: 'Seda de luz', what: 'Gradiente líquido en WebGL. La luz fluye como tela y el cursor la empuja. Sin WebGL: degradado fijo.', weight: '≈ 2 KB · usa la tarjeta gráfica' },
+  { id: 'B', name: 'Luces de pista', what: 'Bokeh de fiesta de noche en tres planos de profundidad. Las luces se apartan y brillan con el cursor o el dedo.', weight: '≈ 2 KB · canvas 2D' },
+  { id: 'C', name: 'Luz de película', what: 'Fugas de luz y grano de película, como un rollo expuesto al sol. Solo CSS: lo más ligero en celular.', weight: '≈ 1 KB · solo CSS' },
+];
+---
+<SiteLayout title="Propuestas de fondos animados">
+  <meta slot="seo-tags" name="robots" content="noindex, nofollow" />
+  <div class="sticky top-16 z-40 flex gap-2 overflow-x-auto border-b border-border bg-background/85 px-5 py-3 backdrop-blur sm:px-8" role="group" aria-label="Paleta de la unidad">
+    {options.map((o, i) => (
+      <button type="button" class="pal flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-border px-4 text-sm aria-pressed:border-primary aria-pressed:bg-secondary" aria-pressed={i === 0 ? 'true' : 'false'} data-colors={JSON.stringify(o.colors)}>
+        <span class="h-3 w-3 rounded-full" style={`background:${o.colors[1]}`}></span>{o.name}
+      </button>
+    ))}
+  </div>
+  {BGS.map((b) => (
+    <section class="relative isolate flex min-h-[85svh] items-end overflow-hidden px-5 py-16 sm:px-12">
+      {b.id === 'A' && <BgLiquid />}{b.id === 'B' && <BgBokeh />}{b.id === 'C' && <BgAurora />}
+      <div class="max-w-xl">
+        <p class="text-sm font-semibold tracking-[0.3em] text-primary uppercase">Fondo {b.id}</p>
+        <h2 class="font-title mt-3 text-5xl font-extrabold sm:text-7xl">{b.name}</h2>
+        <p class="mt-4 text-lg text-foreground/85">{b.what}</p>
+        <p class="mt-2 text-sm text-muted-foreground">{b.weight}</p>
+      </div>
+    </section>
+  ))}
+  <Switcher current="fondos" />
+</SiteLayout>
+<script>
+  // Cambia la paleta de los tres fondos a la vez (fondo distinto para cada unidad).
+  const btns = document.querySelectorAll<HTMLButtonElement>('.pal');
+  btns.forEach((b) => b.addEventListener('click', () => {
+    btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    document.dispatchEvent(new CustomEvent('shunam:palette', { detail: JSON.parse(b.dataset.colors!) }));
+  }));
+</script>

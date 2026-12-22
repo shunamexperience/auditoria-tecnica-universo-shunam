@@ -1,0 +1,68 @@
+---
+// Universo de logos: el emblema del grupo al centro y cada unidad como un planeta con su logo.
+// Al pasar el cursor (o enfocar con teclado) "se detiene el tiempo": todas las órbitas se pausan,
+// el planeta se acerca con el brillo de su color, los demás se desenfocan y aparece su nombre.
+// Cada planeta es un enlace real a su unidad. Con "reducir movimiento" las órbitas quedan fijas.
+import type { Unit } from '../../data/units';
+import { PALETTES } from '../../data/palettes';
+import { logoSrc } from '../../wix/media';
+import { GROUP_LOGO_DEFAULT } from '../../data/brand';
+interface Props { units: readonly Unit[]; groupLogo?: string | null; class?: string }
+const { units, groupLogo, class: cls = '' } = Astro.props;
+const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+const planets = units.map((u, i) => ({
+  u,
+  k: 0.36 + i * 0.128,
+  d: 46 + i * 14,
+  start: (i * 137) % 360,
+  color: PALETTES[u.slug][1],
+  logo: u.logo ? logoSrc(u.logo, 160, 160) : null,
+}));
+---
+<div class={`logo-orbit ${cls}`}>
+  <div class="sun"><img src={logoSrc(groupLogo || GROUP_LOGO_DEFAULT, 200, 200)} alt="" width="200" height="200" /></div>
+  {planets.map((p) => (
+    <div class="ring" style={`--k:${p.k};--d:${p.d}s;--start:${p.start}deg;--c:${p.color}`}>
+      <a class="planet" href={`/${p.u.slug}`} aria-label={p.u.fullName}>
+        <span class="face">
+          {p.logo ? <img src={p.logo} alt="" width="160" height="160" loading="lazy" /> : <b>{initials(p.u.name)}</b>}
+          <span class="name">{p.u.name}</span>
+        </span>
+      </a>
+    </div>
+  ))}
+</div>
+<style>
+  .logo-orbit { --pl: clamp(2.75rem, 7.2vmin, 5.25rem); position: relative; aspect-ratio: 1; container-type: inline-size; }
+  .sun { position: absolute; inset: 0; margin: auto; width: 17%; aspect-ratio: 1; border-radius: 50%; overflow: hidden;
+    box-shadow: 0 0 0 1px hsl(39 57% 56% / 0.4), 0 0 60px hsl(39 57% 56% / 0.35); transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s; }
+  .sun img { width: 100%; height: 100%; object-fit: cover; }
+  .ring { position: absolute; inset: 0; margin: auto; width: calc(var(--k) * 100%); aspect-ratio: 1; border-radius: 50%;
+    border: 1px solid hsl(240 30% 80% / 0.07); transform: rotate(var(--start)); pointer-events: none; transition: border-color 0.4s; }
+  .planet { position: absolute; left: 100%; top: 50%; width: var(--pl); aspect-ratio: 1; margin: calc(var(--pl) / -2) 0 0 calc(var(--pl) / -2);
+    pointer-events: auto; border-radius: 50%; outline-offset: 6px; }
+  .face { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; position: relative;
+    background: hsl(240 30% 8% / 0.85); box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 55%, transparent), 0 0 18px color-mix(in srgb, var(--c) 30%, transparent);
+    transform: rotate(calc(var(--start) * -1)); backdrop-filter: blur(6px);
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s, filter 0.4s, opacity 0.4s; }
+  .face img { width: 78%; height: 78%; object-fit: contain; }
+  .face b { font: 700 calc(var(--pl) * 0.32) / 1 var(--font-display); color: var(--c); letter-spacing: 0.04em; }
+  .name { position: absolute; top: calc(100% + 0.6rem); left: 50%; translate: -50% 0; white-space: nowrap; font-size: 0.8125rem; font-weight: 600;
+    color: #fff; background: color-mix(in srgb, var(--c) 30%, hsl(240 30% 8%)); padding: 0.25rem 0.65rem; border-radius: 999px;
+    opacity: 0; transform: translateY(-4px); transition: opacity 0.3s, transform 0.3s; pointer-events: none; }
+  /* El momento se detiene: pausa de todas las órbitas, foco en el planeta, el resto se desenfoca. */
+  .logo-orbit:has(.planet:is(:hover, :focus-visible)) .ring,
+  .logo-orbit:has(.planet:is(:hover, :focus-visible)) .face { animation-play-state: paused; }
+  .logo-orbit:has(.planet:is(:hover, :focus-visible)) .face { filter: blur(2px) saturate(0.6); opacity: 0.55; }
+  .logo-orbit:has(.planet:is(:hover, :focus-visible)) .sun { filter: blur(2px) brightness(0.7); transform: scale(0.94); }
+  .ring:has(.planet:is(:hover, :focus-visible)) { border-color: color-mix(in srgb, var(--c) 60%, transparent); }
+  .logo-orbit .planet:is(:hover, :focus-visible) .face { filter: none; opacity: 1; transform: rotate(calc(var(--start) * -1)) scale(1.45);
+    box-shadow: 0 0 0 2px var(--c), 0 0 40px 6px color-mix(in srgb, var(--c) 65%, transparent), 0 0 120px 10px color-mix(in srgb, var(--c) 30%, transparent); }
+  .planet:is(:hover, :focus-visible) .name { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ring { animation: spin var(--d) linear infinite; }
+    .face { animation: unspin var(--d) linear infinite; }
+  }
+  @keyframes spin { from { transform: rotate(var(--start)); } to { transform: rotate(calc(var(--start) + 360deg)); } }
+  @keyframes unspin { from { rotate: 0deg; } to { rotate: -360deg; } }
+</style>

@@ -1,0 +1,47 @@
+---
+// Fondo C · "Luz de película": fugas de luz (light leaks) y grano de película, como un rollo
+// expuesto al sol. Solo CSS: transform y opacity, cero WebGL, casi gratis en el celular.
+// El cursor desplaza las luces en profundidad (parallax suave).
+import { paletteOf, type PaletteKey } from '../../data/palettes';
+interface Props { palette?: PaletteKey }
+const { palette = 'grupo' } = Astro.props;
+const [c0, c1, c2] = paletteOf(palette);
+---
+<div class="fx-bg fx-aurora" aria-hidden="true" style={`--c0:${c0};--c1:${c1};--c2:${c2}`}>
+  <span class="leak l1"></span><span class="leak l2"></span><span class="leak l3"></span>
+  <span class="grain"></span>
+</div>
+<style>
+  .fx-aurora { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: #07070c; --mx: 0; --my: 0; }
+  .leak { position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0.55; will-change: transform; transition: background 0.8s; }
+  .l1 { width: 70vmax; height: 45vmax; left: -15vmax; top: -10vmax; background: radial-gradient(closest-side, var(--c1), transparent); translate: calc(var(--mx) * -30px) calc(var(--my) * -20px); }
+  .l2 { width: 55vmax; height: 55vmax; right: -20vmax; top: 10%; background: radial-gradient(closest-side, var(--c0), transparent); opacity: 0.8; translate: calc(var(--mx) * 50px) calc(var(--my) * 35px); }
+  .l3 { width: 40vmax; height: 30vmax; left: 30%; bottom: -12vmax; background: radial-gradient(closest-side, var(--c2), transparent); opacity: 0.35; translate: calc(var(--mx) * 80px) calc(var(--my) * 50px); }
+  .grain {
+    position: absolute; inset: -50%; opacity: 0.09; mix-blend-mode: overlay; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .l1 { animation: leak1 22s ease-in-out infinite alternate; }
+    .l2 { animation: leak2 28s ease-in-out infinite alternate; }
+    .l3 { animation: leak3 18s ease-in-out infinite alternate; }
+    .grain { animation: grain 0.9s steps(4) infinite; }
+  }
+  @keyframes leak1 { to { transform: translate(18vw, 10vh) scale(1.15) rotate(12deg); } }
+  @keyframes leak2 { to { transform: translate(-14vw, -8vh) scale(0.9); } }
+  @keyframes leak3 { to { transform: translate(-20vw, -6vh) scale(1.3); opacity: 0.55; } }
+  @keyframes grain { 25% { transform: translate(-3%, 2%); } 50% { transform: translate(2%, -3%); } 75% { transform: translate(-1%, -2%); } }
+</style>
+<script>
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && matchMedia('(pointer: fine)').matches) {
+    const els = document.querySelectorAll<HTMLElement>('.fx-aurora');
+    addEventListener('pointermove', (e) => {
+      const mx = (e.clientX / innerWidth - 0.5).toFixed(3), my = (e.clientY / innerHeight - 0.5).toFixed(3);
+      els.forEach((el) => { el.style.setProperty('--mx', mx); el.style.setProperty('--my', my); });
+    }, { passive: true });
+  }
+  document.addEventListener('shunam:palette', (e) => {
+    const colors = (e as CustomEvent<string[]>).detail;
+    document.querySelectorAll<HTMLElement>('.fx-aurora').forEach((el) => ['--c0', '--c1', '--c2'].forEach((v, i) => el.style.setProperty(v, colors[i])));
+  });
+</script>

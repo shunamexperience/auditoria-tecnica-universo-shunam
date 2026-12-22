@@ -1,0 +1,68 @@
+---
+// Prototipo 3 · "Función de estreno": producción cinematográfica. Las barras de cinemascope
+// se abren, aparece "Grupo Shunam presenta" como un crédito y el título se enfoca (de borroso
+// a nítido). Las escenas son tus fotos con movimiento lento de cámara; el subtítulo dice qué es
+// cada una. Al bajar, las barras se cierran como al final de la escena.
+import { QUOTE_HREF } from '../../data/navigation';
+import type { HeroPhoto } from './types';
+import HeroTitle from './HeroTitle.astro';
+interface Props { photos: HeroPhoto[] }
+const { photos } = Astro.props;
+const scenes = photos.slice(0, 5);
+---
+<section class="hero-cine relative isolate h-[calc(100svh-4rem)] min-h-[34rem] overflow-hidden bg-black" data-hero>
+  <div class="scenes absolute inset-0 -z-10" aria-hidden="true">
+    {scenes.map((p, i) => (
+      <div class="scene absolute inset-0" style={`opacity:${i === 0 ? 1 : 0}`}>
+        <img src={p.src} srcset={p.srcSet} sizes="100vw" alt="" class="h-full w-full object-cover" loading={i === 0 ? 'eager' : 'lazy'} />
+      </div>
+    ))}
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(0,0,0,.75))]"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/40"></div>
+  </div>
+  <div class="bar top-0" aria-hidden="true"></div><div class="bar bottom-0" aria-hidden="true"></div>
+  <div class="relative flex h-full flex-col items-center justify-center px-6 text-center">
+    <p class="credit text-xs tracking-[0.5em] text-white/80 uppercase sm:text-sm">Grupo Shunam presenta</p>
+    <HeroTitle lines={["Enaltecemos", "el momento"]} class="mt-6 text-white text-[clamp(1.85rem,9.2vw,7.5rem)] leading-[1.04]" center />
+    <a href={QUOTE_HREF} class="btn-primary cta mt-10">Cotizar mi evento</a>
+  </div>
+  <p class="subtitle absolute inset-x-0 bottom-[calc(var(--bar)+1.25rem)] text-center text-base text-white/90 sm:text-lg" aria-live="off">
+    <span class="rounded bg-black/50 px-3 py-1">{scenes[0]?.caption}</span>
+  </p>
+  <div hidden data-captions={JSON.stringify(scenes.map((s) => s.caption))}></div>
+</section>
+<style>
+  .hero-cine { --bar: clamp(2.5rem, 9vh, 6rem); }
+  .bar { position: absolute; inset-inline: 0; height: var(--bar); background: #000; z-index: 5; }
+</style>
+<script>
+  import { gsap, reduced } from './anim';
+  for (const root of document.querySelectorAll<HTMLElement>('.hero-cine')) {
+    const scenes = [...root.querySelectorAll<HTMLElement>('.scene')];
+    const caps: string[] = JSON.parse(root.querySelector<HTMLElement>('[data-captions]')!.dataset.captions!);
+    const sub = root.querySelector('.subtitle span')!;
+    if (reduced()) continue;
+    const barPx = root.querySelector<HTMLElement>('.bar')!.offsetHeight, half = root.offsetHeight / 2;
+    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    tl.fromTo(root, { '--bar': half + 'px' }, { '--bar': barPx + 'px', duration: 1.6, ease: 'expo.inOut' })
+      .from(root.querySelector('.credit'), { opacity: 0, letterSpacing: '1.2em', duration: 1.4 }, 0.9)
+      .from(root.querySelector('[data-title]'), { opacity: 0, filter: 'blur(18px)', scale: 1.06, duration: 1.8 }, 1.4)
+      .from(root.querySelectorAll('.cta, .subtitle'), { opacity: 0, y: 16, duration: 0.8 }, 2.4);
+    // Escenas: movimiento lento de cámara y fundido cada 5 s (pausa fuera de pantalla).
+    let i = 0;
+    const kb = (el: HTMLElement) => gsap.fromTo(el.querySelector('img'), { scale: 1.15, xPercent: i % 2 ? -3 : 3 }, { scale: 1, xPercent: 0, duration: 7, ease: 'none' });
+    kb(scenes[0]);
+    const timer = gsap.delayedCall(5, function next() {
+      if (scenes.length < 2) return;
+      const prev = scenes[i];
+      i = (i + 1) % scenes.length;
+      gsap.to(prev, { opacity: 0, duration: 1.4 });
+      gsap.to(scenes[i], { opacity: 1, duration: 1.4 });
+      kb(scenes[i]);
+      gsap.to(sub, { opacity: 0, duration: 0.3, onComplete: () => { sub.textContent = caps[i]; gsap.to(sub, { opacity: 1, duration: 0.5 }); } });
+      timer.restart(true);
+    });
+    new IntersectionObserver(([e]) => (e.isIntersecting ? timer.resume() : timer.pause())).observe(root);
+    gsap.fromTo(root, { '--bar': barPx + 'px' }, { '--bar': half + 'px', immediateRender: false, ease: 'none', scrollTrigger: { trigger: root, start: 'top top', end: 'bottom top', scrub: true } });
+  }
+</script>

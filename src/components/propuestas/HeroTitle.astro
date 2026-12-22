@@ -1,0 +1,19 @@
+---
+// Título del hero partido en líneas y palabras desde el servidor: cada palabra va en una máscara
+// para que GSAP la haga "subir desde la línea". Lectores de pantalla leen el texto completo.
+// Sin guiones automáticos (los títulos no se cortan a media palabra).
+interface Props { lines: string[]; class?: string; center?: boolean }
+const { lines, class: cls = '', center = false } = Astro.props;
+---
+<h1 class={`hero-title font-title font-extrabold ${cls}`} aria-label={lines.join(' ')} data-title>
+  {lines.map((l) => (
+    <span class={`block ${center ? 'text-center' : ''}`} aria-hidden="true">
+      {l.split(' ').map((w, i) => <>{i > 0 && ' '}<span class="w"><span>{w}</span></span></>)}
+    </span>
+  ))}
+</h1>
+<style>
+  .hero-title { hyphens: manual; overflow-wrap: normal; word-break: keep-all; }
+  .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+  .w > span { display: inline-block; }
+</style>

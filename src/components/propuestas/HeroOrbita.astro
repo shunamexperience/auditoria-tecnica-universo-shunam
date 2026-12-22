@@ -1,0 +1,40 @@
+---
+// Prototipo 1 · "Universo": el grupo como sistema solar. Los planetas son los logos de las
+// unidades; al pasar el cursor el tiempo se detiene en uno. Fondo de seda de luz (WebGL).
+// Al bajar, el universo se acerca y se abre: entramos a las unidades.
+import type { Unit } from '../../data/units';
+import { QUOTE_HREF } from '../../data/navigation';
+import LogoOrbit from '../fx/LogoOrbit.astro';
+import BgLiquid from '../fx/BgLiquid.astro';
+import HeroTitle from './HeroTitle.astro';
+interface Props { units: readonly Unit[]; lead?: string | null; groupLogo?: string | null }
+const { units, lead, groupLogo } = Astro.props;
+---
+<section class="hero-orbita relative isolate overflow-hidden" data-hero>
+  <BgLiquid dim={0.55} />
+  <div class="mx-auto grid min-h-[calc(100svh-4rem)] max-w-[90rem] items-center gap-6 px-5 pb-14 pt-6 lg:pt-10 sm:px-8 lg:grid-cols-[1fr_1.05fr] lg:px-12">
+    <div class="relative z-10 order-2 lg:order-1">
+      <p class="text-sm font-semibold tracking-[0.3em] text-primary uppercase" data-in>Grupo Shunam</p>
+      <HeroTitle lines={["Enaltecemos", "el momento"]} class="mt-5 text-[clamp(1.85rem,9.2vw,6.5rem)] leading-[1.04]" />
+      {lead && <p class="mt-6 max-w-lg text-lg text-muted-foreground sm:text-xl" data-in>{lead}</p>}
+      <div class="mt-9 flex flex-wrap gap-3" data-in>
+        <a href={QUOTE_HREF} class="btn-primary">Cotizar mi evento</a>
+        <a href="#unidades" class="btn-ghost">Explorar el universo</a>
+      </div>
+    </div>
+    <div class="orbit-wrap relative order-1 mx-auto w-[min(78%,22rem)] sm:w-[min(100%,30rem)] lg:order-2 lg:w-[min(100%,46rem)]">
+      <LogoOrbit units={units} groupLogo={groupLogo} />
+    </div>
+  </div>
+</section>
+<script>
+  import { gsap, titleIn, restIn, reduced } from './anim';
+  for (const root of document.querySelectorAll<HTMLElement>('.hero-orbita')) {
+    titleIn(root.querySelector('[data-title]')!, 0.3);
+    restIn(root, 0.9);
+    if (reduced()) continue;
+    const wrap = root.querySelector('.orbit-wrap')!;
+    gsap.from(wrap, { scale: 0.6, opacity: 0, rotate: -25, duration: 2, ease: 'expo.out' });
+    gsap.to(wrap, { scale: 1.6, opacity: 0, ease: 'none', scrollTrigger: { trigger: root, start: 'top top', end: 'bottom top', scrub: true } });
+  }
+</script>

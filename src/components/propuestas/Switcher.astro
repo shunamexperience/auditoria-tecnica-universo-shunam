@@ -1,0 +1,15 @@
+---
+// Barra fija para comparar: anterior / siguiente propuesta y volver a la galería.
+import { PROTOTYPES } from './data';
+interface Props { current: string }
+const { current } = Astro.props;
+const ids = [...PROTOTYPES.map((p) => p.id), 'fondos'];
+const i = ids.indexOf(current);
+const label = (id: string) => (id === 'fondos' ? 'Fondos animados' : `${PROTOTYPES.find((p) => p.id === id)!.n}. ${PROTOTYPES.find((p) => p.id === id)!.name}`);
+const prev = ids[(i - 1 + ids.length) % ids.length], next = ids[(i + 1) % ids.length];
+---
+<nav aria-label="Comparar propuestas" class="fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-1 rounded-full border border-white/15 bg-black/70 p-1 text-sm text-white shadow-2xl backdrop-blur-md">
+  <a href={`/propuestas/${prev}`} class="grid h-11 w-11 place-items-center rounded-full hover:bg-white/10" aria-label={`Anterior: ${label(prev)}`}>←</a>
+  <a href="/propuestas" class="rounded-full px-3 py-2.5 font-semibold whitespace-nowrap hover:bg-white/10">{label(current)}</a>
+  <a href={`/propuestas/${next}`} class="grid h-11 w-11 place-items-center rounded-full hover:bg-white/10" aria-label={`Siguiente: ${label(next)}`}>→</a>
+</nav>

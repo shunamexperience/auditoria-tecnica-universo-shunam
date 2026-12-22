@@ -1,0 +1,70 @@
+---
+// Prototipo 4 · "Recuerdos suspendidos": tus fotos flotan en tres planos de profundidad alrededor
+// del título. Las lejanas están desenfocadas (profundidad de campo); el cursor mueve cada plano a
+// distinta velocidad y la foto que señalas se enfoca. Al bajar, los recuerdos se dispersan.
+// Fondo: luces de pista (bokeh).
+import { QUOTE_HREF } from '../../data/navigation';
+import BgBokeh from '../fx/BgBokeh.astro';
+import type { HeroPhoto } from './types';
+import HeroTitle from './HeroTitle.astro';
+interface Props { photos: HeroPhoto[]; lead?: string | null }
+const { photos, lead } = Astro.props;
+// Posición (%), ancho (vw en escritorio), plano (0 lejos · 2 cerca). En celular se ocultan las 3 últimas.
+const SLOTS = [
+  { x: 6, y: 10, w: 15, z: 1 }, { x: 74, y: 6, w: 17, z: 2 }, { x: 80, y: 58, w: 13, z: 0 },
+  { x: 2, y: 62, w: 14, z: 2 }, { x: 40, y: 78, w: 11, z: 0 }, { x: 30, y: 2, w: 10, z: 0 }, { x: 60, y: 76, w: 12, z: 1 },
+];
+const tiles = SLOTS.map((s, i) => ({ ...s, p: photos[i % photos.length], mobileHide: i >= 4 })).filter((t) => t.p);
+---
+<section class="hero-mosaico relative isolate h-[calc(100svh-4rem)] min-h-[36rem] overflow-hidden" data-hero>
+  <BgBokeh palette="grupo" />
+  <div class="tiles absolute inset-0" aria-hidden="true">
+    {tiles.map((t) => (
+      <figure class={`tile absolute overflow-hidden rounded-2xl shadow-2xl ${t.mobileHide ? 'max-sm:hidden' : ''}`} data-z={t.z}
+        style={`left:${t.x}%;top:${t.y}%;width:max(${t.w}vw, ${7 + t.z * 2.5}rem)`}>
+        <img src={t.p.src} srcset={t.p.srcSet} sizes="20vw" alt="" class="aspect-[4/5] w-full object-cover" />
+      </figure>
+    ))}
+  </div>
+  <div class="pointer-events-none absolute inset-0 z-[5] bg-[radial-gradient(ellipse_55%_45%_at_50%_50%,rgba(7,7,13,.85),transparent)]" aria-hidden="true"></div>
+  <div class="pointer-events-none relative z-10 flex h-full flex-col items-center justify-center px-6 text-center">
+    <p class="text-xs font-semibold tracking-[0.4em] text-primary uppercase" data-in>Grupo Shunam</p>
+    <HeroTitle lines={["Enaltecemos", "el momento"]} class="mt-5 [text-shadow:0_4px_40px_rgba(0,0,0,.7)] text-[clamp(1.85rem,9.2vw,7.5rem)] leading-[1.04]" center />
+    {lead && <p class="mt-6 max-w-xl text-lg text-foreground/85 max-sm:hidden [text-shadow:0_2px_20px_rgba(0,0,0,.8)]" data-in>{lead}</p>}
+    <a href={QUOTE_HREF} class="btn-primary pointer-events-auto mt-9" data-in>Cotizar mi evento</a>
+  </div>
+</section>
+<style>
+  .tile { transition: filter 0.5s, transform 0.5s; }
+  .tile[data-z='0'] { filter: blur(3px) brightness(0.55); }
+  .tile[data-z='1'] { filter: blur(1px) brightness(0.75); }
+  .tile[data-z='2'] { filter: brightness(0.9); }
+  @media (pointer: fine) { .tile:hover { filter: none !important; z-index: 2; } }
+</style>
+<script>
+  import { gsap, titleIn, restIn, reduced } from './anim';
+  for (const root of document.querySelectorAll<HTMLElement>('.hero-mosaico')) {
+    titleIn(root.querySelector('[data-title]')!, 0.5);
+    restIn(root, 1.1);
+    if (reduced()) continue;
+    const tiles = [...root.querySelectorAll<HTMLElement>('.tile')];
+    gsap.from(tiles, { opacity: 0, scale: 0.7, y: 60, duration: 1.6, ease: 'expo.out', stagger: 0.07 });
+    // Parallax de profundidad con el cursor: el plano cercano se mueve más.
+    const movers = tiles.map((t) => {
+      const z = Number(t.dataset.z);
+      return { k: (z + 1) * 14, x: gsap.quickTo(t, 'x', { duration: 1.2, ease: 'power3' }), y: gsap.quickTo(t, 'y', { duration: 1.2, ease: 'power3' }) };
+    });
+    addEventListener('pointermove', (e) => {
+      const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
+      movers.forEach((m) => { m.x(-nx * m.k); m.y(-ny * m.k); });
+    }, { passive: true });
+    // Al bajar: cada recuerdo se aleja desde el centro según su plano.
+    tiles.forEach((t) => {
+      const r = t.getBoundingClientRect();
+      const dx = r.left + r.width / 2 - innerWidth / 2, dy = r.top + r.height / 2 - innerHeight / 2;
+      const z = Number(t.dataset.z) + 1;
+      gsap.to(t, { xPercent: dx * 0.15 * z, yPercent: dy * 0.12 * z, rotate: dx > 0 ? 6 : -6, opacity: 0, ease: 'none',
+        scrollTrigger: { trigger: root, start: 'top top', end: 'bottom top', scrub: true } });
+    });
+  }
+</script>
