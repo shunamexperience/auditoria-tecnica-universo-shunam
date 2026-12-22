@@ -100,11 +100,11 @@ export const UNITS: readonly Unit[] = [
     since: 2026,
   },
   {
-    // Antes "Montarte" (renta de mobiliario); el dueño la cambió por Danzarte (Fase 7.8).
+    // Antes "Montarte" (renta de mobiliario); el dueño la cambió por Danzarte, escuela de baile (Fase 7.8). Color: rojo.
     slug: 'danzarte',
     name: 'Danzarte',
     fullName: 'Danzarte',
-    summary: 'Academia de coreografías y baile',
+    summary: 'Escuela de baile y coreografías',
     description: null,
     services: [],
     galleryCollectionSlug: 'danzarte',

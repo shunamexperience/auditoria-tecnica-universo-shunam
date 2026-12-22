@@ -256,10 +256,10 @@ Página de trabajo **/propuestas** (sin indexar ni enlazar desde el menú) para 
   - En el CMS se vaciaron `Unidades.logo` y `Ajustes.logo-grupo` para que se vean estos logos. Los PNG que el dueño había subido siguen en su biblioteca de medios.
   - Si el dueño sube otro logo desde el panel, ese se usa en todas partes, incluido el planeta.
   - Experience y Danzarte siguen sin logo y muestran su inicial.
-- **Danzarte** (antes Montarte, «academia de coreografías y baile»):
+- **Danzarte** (antes Montarte, «escuela de baile» (rojo)):
   - En el código: slug `danzarte`, página `/danzarte` y redirección 301 desde `/montarte`.
   - Conserva el color rojo #d32f2f.
-  - En el universo, su anillo dice «Academia • Coreografías • Baile».
+  - En el universo, su anillo dice «Escuela • Baile • Coreografías».
   - En el CMS, la fila de Unidades se renombró: resumen nuevo, sin descripción, sin portada y con galería `danzarte` (todavía no existe).
   - La onda de fondo de Danzarte se quedó sin foto, porque la escenografía era de Montarte.
 - **Contenido de Montarte que se ocultó pero sigue guardado:**

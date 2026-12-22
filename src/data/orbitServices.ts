@@ -8,8 +8,8 @@ export const ORBIT_SERVICES: Record<UnitSlug, readonly string[]> = {
   ajaw: ['Decoración', 'Temáticas', 'Ambientación'],
   leemba: ['Chispas frías', 'Humo bajo', 'Confeti'],
   experience: ['Cabina 360', 'Cabina de fotos', 'Espejo mágico'],
-  // Danzarte: academia de coreografías y baile (palabras del dueño).
-  danzarte: ['Academia', 'Coreografías', 'Baile'],
+  // Danzarte: escuela de baile y coreografías (palabras del dueño).
+  danzarte: ['Escuela', 'Baile', 'Coreografías'],
 };
 
 export const servicesLine = (list: readonly string[]) => list.join(' • ');
