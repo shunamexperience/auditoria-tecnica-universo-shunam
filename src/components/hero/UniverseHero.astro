@@ -22,16 +22,20 @@ const atOrbit = explore === 'orbit';
       <p class="text-sm font-semibold tracking-[0.3em] text-primary uppercase" data-in>{eyebrow || 'Grupo Shunam'}</p>
       <HeroTitle lines={["Enaltecemos", "el momento"]} class="mt-5 text-[clamp(1.85rem,9.2vw,6.5rem)] leading-[1.04]" />
       {lead && <p class="mt-6 max-w-lg text-lg text-muted-foreground sm:text-xl" data-in>{lead}</p>}
-      <div class="mt-9 flex flex-wrap gap-3" data-in>
-        <a href={QUOTE_HREF} class="btn-primary">Cotizar mi evento</a>
-        {!atOrbit && <a href="#unidades" class="btn-ghost">Explorar el universo</a>}
-      </div>
+      {/* Con 'orbit' (portada) aquí no hay botones: solo "Explorar el universo", centrado antes de los logos. */}
+      {!atOrbit && (
+        <div class="mt-9 flex flex-wrap gap-3" data-in>
+          <a href={QUOTE_HREF} class="btn-primary">Cotizar mi evento</a>
+          <a href="#unidades" class="btn-ghost">Explorar el universo</a>
+        </div>
+      )}
     </div>
     {atOrbit ? (
       /* "Explorar el universo" va justo antes de la órbita y baja suavemente hasta ella. */
-      <div class="relative z-10 flex flex-col items-start gap-6 lg:items-center">
+      <div class="relative z-10 flex flex-col items-center gap-6">
         <a href="#universo" class="btn-ghost" data-in data-to-orbit>Explorar el universo</a>
-        <div id="universo" class="orbit-wrap relative mx-auto w-[min(78%,22rem)] sm:w-[min(100%,30rem)] lg:w-[min(100%,46rem)]" data-orbit-late>
+        {/* En celular el universo usa todo el ancho: anillos más separados para que se lean los servicios. */}
+        <div id="universo" class="orbit-wrap relative mx-auto w-[min(100%,26rem)] sm:w-[min(100%,32rem)] lg:w-[min(100%,46rem)]" data-orbit-late>
           <LogoOrbit units={units} groupLogo={groupLogo} />
         </div>
       </div>

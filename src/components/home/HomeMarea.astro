@@ -107,10 +107,7 @@ const float = (i: number, color: string) =>
 
   {featured.length > 0 && (
     <section class="px-5 py-20 sm:px-8 sm:py-28 lg:px-12" aria-labelledby="trabajos-titulo">
-      <div class="flex flex-wrap items-end justify-between gap-6">
-        <h2 id="trabajos-titulo" class="text-5xl font-extrabold sm:text-7xl" data-tide-fade>Trabajos recientes</h2>
-        <a href="/galeria" class="btn-ghost" data-tide-fade>Ver galería completa</a>
-      </div>
+      <h2 id="trabajos-titulo" class="text-5xl font-extrabold sm:text-7xl" data-tide-fade>Trabajos recientes</h2>
       <div class="mt-12 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
         {featured.map((p, i) => (
           <div class="tide-float" style={float(i + 6, glowOf(projectUnit[p.id]))} data-tide-fade>
@@ -120,6 +117,9 @@ const float = (i: number, color: string) =>
           </div>
         ))}
       </div>
+      <div class="mt-14 flex justify-center">
+        <a href="/galeria" class="btn-ghost" data-tide-fade>Ver galería completa</a>
+      </div>
     </section>
   )}
 
@@ -127,7 +127,9 @@ const float = (i: number, color: string) =>
     <div>
     <h2 class="max-w-4xl text-5xl font-extrabold sm:text-7xl" data-tide-fade>Una sola cotización para todo tu proyecto</h2>
     <p class="mt-6 max-w-2xl text-lg text-muted-foreground" data-tide-fade>Combina servicios de varias unidades en una misma solicitud y recibe un folio para darle seguimiento</p>
-    <a href={QUOTE_HREF} class="btn-primary mt-10" data-tide-fade>Cotizar proyecto</a>
+    <div class="mt-10 flex justify-center">
+      <a href={QUOTE_HREF} class="btn-primary" data-tide-fade>Cotizar proyecto</a>
+    </div>
     </div>
   </section>
 </div>

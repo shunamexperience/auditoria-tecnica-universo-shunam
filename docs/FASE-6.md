@@ -227,3 +227,21 @@ Página de trabajo **/propuestas** (sin indexar ni enlazar desde el menú) para 
 - A pedido del dueño se borraron `src/pages/propuestas/` (índice, `[id]`, fondos y marea) y `src/components/propuestas/`.
 - La portada Marea vive en `pages/index.astro` y no dependía de esas páginas.
 - Los fondos `fx/BgBokeh` y `fx/BgAurora` se conservan, aunque ya no los usa ninguna página.
+
+### Fase 7.7 · Servicios en los anillos, botones centrados y universo sin «Cotizar»
+
+- **Anillos con servicios** (`fx/LogoOrbit.astro`):
+  - Los servicios de cada unidad salen de `data/orbitServices.ts` y la geometría de `lib/orbit/ringText.ts`, con pruebas en `tests/orbit-ring-text.test.ts`.
+  - El texto va en curva (SVG `textPath`) por dentro de la línea del anillo y gira con su logo. Deja libre el espacio del logo a cada lado.
+  - La línea va en el color de la unidad y el texto en una versión clara de ese color.
+  - La letra mide de 12px (celular) a 15px. Si los servicios no caben en el anillo, se muestra solo el primero.
+  - Los anillos se separaron (0.32 a 1.0) y en celular el universo usa todo el ancho.
+- **Tarjeta de unidad:**
+  - Al tocar un logo o su anillo, el giro se detiene y se abre un `<dialog>` modal con el nombre, los servicios en texto grande y «Ver unidad».
+  - Se cierra con la X, con Esc o tocando fuera. Con teclado se abre con Enter sobre el logo y, al cerrarse, el foco vuelve al logo.
+  - El `aria-label` del logo incluye sus servicios. Sin JS, el logo es un enlace normal a su unidad.
+- **Botones centrados:**
+  - En el carrusel, el par de botones va centrado. En celular van uno debajo del otro, con el mismo ancho (máximo 20rem).
+  - «Ver galería completa» quedó centrado debajo de los trabajos y «Cotizar proyecto» va centrado.
+  - El menú, WhatsApp y los controles del carrusel no se movieron.
+- **Universo sin «Cotizar»:** con `explore="orbit"`, el héroe ya no lleva «Cotizar mi evento». Solo queda «Explorar el universo», centrado antes de los logos.

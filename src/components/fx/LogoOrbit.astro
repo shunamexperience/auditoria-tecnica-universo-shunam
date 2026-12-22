@@ -1,29 +1,61 @@
 ---
 // Universo de logos: el emblema del grupo al centro y cada unidad como un planeta con su logo.
-// Al pasar el cursor (o enfocar con teclado) "se detiene el tiempo": todas las órbitas se pausan,
-// el planeta se acerca con el brillo de su color, los demás se desenfocan y aparece su nombre.
-// Cada planeta es un enlace real a su unidad. Con "reducir movimiento" las órbitas quedan fijas.
+// - Cada anillo lleva el color de su unidad y sus servicios escritos en curva sobre la línea
+//   (data/orbitServices.ts). El texto gira con el logo y deja libre el espacio alrededor de él.
+// - Al pasar el cursor (o enfocar con teclado) "se detiene el tiempo": las órbitas se pausan y el
+//   planeta se acerca con el brillo de su color.
+// - Al tocar un logo o su anillo, el giro se detiene y se abre una tarjeta con el nombre de la
+//   unidad, sus servicios y "Ver unidad". Se cierra con la X, con Esc o tocando fuera.
+// - Sin JS, cada logo es un enlace normal a su unidad. Con "reducir movimiento" las órbitas quedan fijas.
 import type { Unit } from '../../data/units';
 import { PALETTES } from '../../data/palettes';
+import { ORBIT_SERVICES, servicesLine } from '../../data/orbitServices';
+import { ringFontSize, ringGeometry } from '../../lib/orbit/ringText';
 import { logoSrc } from '../../wix/media';
 import { GROUP_LOGO_DEFAULT } from '../../data/brand';
 interface Props { units: readonly Unit[]; groupLogo?: string | null; class?: string }
 const { units, groupLogo, class: cls = '' } = Astro.props;
 const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
-const planets = units.map((u, i) => ({
-  u,
-  k: 0.36 + i * 0.128,
-  d: 46 + i * 14,
-  start: (i * 137) % 360,
-  color: PALETTES[u.slug][1],
-  logo: u.logo ? logoSrc(u.logo, 160, 160) : null,
-}));
+// Anillos más separados (de 0.32 a 1.0 del ancho) para que los textos de anillos vecinos no se encimen.
+// Tamaño supuesto para la primera pintura (escritorio); el navegador lo recalcula con el real.
+const ASSUMED = 736;
+const planets = units.map((u, i) => {
+  const k = 0.32 + i * 0.136;
+  const services = ORBIT_SERVICES[u.slug] ?? [];
+  return {
+    u,
+    k,
+    d: 46 + i * 14,
+    start: (i * 137) % 360,
+    color: PALETTES[u.slug][1],
+    logo: u.logo ? logoSrc(u.logo, 160, 160) : null,
+    services,
+    line: servicesLine(services),
+    geo: ringGeometry(k * ASSUMED, ringFontSize(ASSUMED), 84),
+  };
+});
 ---
-<div class={`logo-orbit ${cls}`}>
+<div class={`logo-orbit ${cls}`} data-logo-orbit>
   <div class="sun"><img src={logoSrc(groupLogo || GROUP_LOGO_DEFAULT, 200, 200)} alt="" width="200" height="200" /></div>
   {planets.map((p) => (
-    <div class="ring" style={`--k:${p.k};--d:${p.d}s;--start:${p.start}deg;--c:${p.color}`}>
-      <a class="planet" href={`/${p.u.slug}`} aria-label={p.u.fullName}>
+    <div class="ring" data-ring style={`--k:${p.k};--d:${p.d}s;--start:${p.start}deg;--c:${p.color}`}>
+      {p.services.length > 0 && (
+        <svg class="ring-text" viewBox={`0 0 ${p.geo.size} ${p.geo.size}`} aria-hidden="true" focusable="false">
+          <path id={`orbita-${p.u.slug}`} d={p.geo.d} fill="none" />
+          {/* Banda invisible sobre la línea: tocar el anillo abre la misma tarjeta que el logo. */}
+          <circle class="ring-hit" cx={p.geo.size / 2} cy={p.geo.size / 2} r={p.geo.size / 2 - p.geo.fontSize * 0.4} stroke-width={p.geo.fontSize * 2.2} data-open={p.u.slug} />
+          <text font-size={p.geo.fontSize}>
+            <textPath href={`#orbita-${p.u.slug}`} startOffset={p.geo.gap} data-full={p.line} data-first={p.services[0]}>{p.line}</textPath>
+          </text>
+        </svg>
+      )}
+      <a
+        class="planet"
+        href={`/${p.u.slug}`}
+        data-open={p.u.slug}
+        aria-haspopup="dialog"
+        aria-label={p.services.length ? `${p.u.fullName}: ${p.services.join(', ')}` : p.u.fullName}
+      >
         <span class="face">
           {p.logo ? <img src={p.logo} alt="" width="160" height="160" loading="lazy" /> : <b>{initials(p.u.name)}</b>}
           <span class="name">{p.u.name}</span>
@@ -31,16 +63,41 @@ const planets = units.map((u, i) => ({
       </a>
     </div>
   ))}
+
+  {/* Tarjeta de la unidad: una plantilla por unidad, se copia a la ventana al abrirla. */}
+  {planets.map((p) => (
+    <template data-card={p.u.slug}>
+      <div class="card-body" style={`--c:${p.color}`}>
+        <p class="card-kicker">Unidad</p>
+        <h3 class="card-title" id={`tarjeta-${p.u.slug}`}>{p.u.name}</h3>
+        <ul class="card-list">
+          {p.services.map((s) => <li>{s}</li>)}
+        </ul>
+        <a class="btn-primary card-link" href={`/${p.u.slug}`}>Ver unidad</a>
+      </div>
+    </template>
+  ))}
+  <dialog class="orbit-card" data-orbit-card>
+    <button type="button" class="card-close" data-close aria-label="Cerrar">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+    </button>
+    <div data-card-slot></div>
+  </dialog>
 </div>
 <style>
   .logo-orbit { --pl: clamp(2.75rem, 7.2vmin, 5.25rem); position: relative; aspect-ratio: 1; container-type: inline-size; }
   .sun { position: absolute; inset: 0; margin: auto; width: 17%; aspect-ratio: 1; border-radius: 50%; overflow: hidden;
     box-shadow: 0 0 0 1px hsl(39 57% 56% / 0.4), 0 0 60px hsl(39 57% 56% / 0.35); transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s; }
   .sun img { width: 100%; height: 100%; object-fit: cover; }
+  /* La línea del anillo lleva el color de su unidad. */
   .ring { position: absolute; inset: 0; margin: auto; width: calc(var(--k) * 100%); aspect-ratio: 1; border-radius: 50%;
-    border: 1px solid hsl(240 30% 80% / 0.07); transform: rotate(var(--start)); pointer-events: none; transition: border-color 0.4s; }
+    border: 1px solid color-mix(in srgb, var(--c) 75%, transparent); transform: rotate(var(--start)); pointer-events: none; transition: border-color 0.4s; }
+  .ring-text { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); overflow: visible; }
+  /* Texto en una versión clara del color de la unidad, para leerse sobre el fondo oscuro. */
+  .ring-text text { fill: color-mix(in srgb, var(--c) 42%, #fff); font-family: var(--font-sans, inherit); font-weight: 600; letter-spacing: 0.03em; }
+  .ring-hit { fill: none; stroke: transparent; pointer-events: stroke; cursor: pointer; }
   .planet { position: absolute; left: 100%; top: 50%; width: var(--pl); aspect-ratio: 1; margin: calc(var(--pl) / -2) 0 0 calc(var(--pl) / -2);
-    pointer-events: auto; border-radius: 50%; outline-offset: 6px; }
+    pointer-events: auto; border-radius: 50%; outline-offset: 6px; z-index: 1; }
   .face { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; position: relative;
     background: hsl(240 30% 8% / 0.85); box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 55%, transparent), 0 0 18px color-mix(in srgb, var(--c) 30%, transparent);
     transform: rotate(calc(var(--start) * -1)); backdrop-filter: blur(6px);
@@ -51,11 +108,10 @@ const planets = units.map((u, i) => ({
     color: #fff; background: color-mix(in srgb, var(--c) 30%, hsl(240 30% 8%)); padding: 0.25rem 0.65rem; border-radius: 999px;
     opacity: 0; transform: translateY(-4px); transition: opacity 0.3s, transform 0.3s; pointer-events: none; }
   /* El momento se detiene: pausa de todas las órbitas, foco en el planeta, el resto se desenfoca. */
-  .logo-orbit:has(.planet:is(:hover, :focus-visible)) .ring,
-  .logo-orbit:has(.planet:is(:hover, :focus-visible)) .face { animation-play-state: paused; }
+  .logo-orbit:is(:has(.planet:is(:hover, :focus-visible)), .is-held) :is(.ring, .face) { animation-play-state: paused; }
   .logo-orbit:has(.planet:is(:hover, :focus-visible)) .face { filter: blur(2px) saturate(0.6); opacity: 0.55; }
   .logo-orbit:has(.planet:is(:hover, :focus-visible)) .sun { filter: blur(2px) brightness(0.7); transform: scale(0.94); }
-  .ring:has(.planet:is(:hover, :focus-visible)) { border-color: color-mix(in srgb, var(--c) 60%, transparent); }
+  .ring:is(:has(.planet:is(:hover, :focus-visible)), .is-active) { border-color: var(--c); }
   .logo-orbit .planet:is(:hover, :focus-visible) .face { filter: none; opacity: 1; transform: rotate(calc(var(--start) * -1)) scale(1.45);
     box-shadow: 0 0 0 2px var(--c), 0 0 40px 6px color-mix(in srgb, var(--c) 65%, transparent), 0 0 120px 10px color-mix(in srgb, var(--c) 30%, transparent); }
   .planet:is(:hover, :focus-visible) .name { opacity: 1; transform: none; }
@@ -65,4 +121,90 @@ const planets = units.map((u, i) => ({
   }
   @keyframes spin { from { transform: rotate(var(--start)); } to { transform: rotate(calc(var(--start) + 360deg)); } }
   @keyframes unspin { from { rotate: 0deg; } to { rotate: -360deg; } }
+
+  /* Tarjeta de la unidad (ventana nativa: foco atrapado, Esc la cierra, el lector la anuncia). */
+  .orbit-card { width: min(92vw, 26rem); margin: auto; padding: 0; border: 0; border-radius: 28px; color: #fff;
+    background: rgb(16 16 26 / 0.97); box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.9); overflow: visible; }
+  .orbit-card::backdrop { background: rgb(4 4 10 / 0.72); }
+  .orbit-card[open] { animation: card-in 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+  @media (prefers-reduced-motion: reduce) { .orbit-card[open] { animation: none; } }
+  @keyframes card-in { from { opacity: 0; transform: translateY(12px) scale(0.97); } }
+  .card-close { position: absolute; top: 0.75rem; right: 0.75rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem;
+    border-radius: 999px; color: #fff; background: rgb(255 255 255 / 0.08); }
+  .card-close:hover { background: rgb(255 255 255 / 0.16); }
+  :global(.orbit-card .card-body) { padding: 2rem 1.75rem 1.75rem; border-radius: 28px;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent), 0 0 60px -10px color-mix(in srgb, var(--c) 55%, transparent); }
+  :global(.orbit-card .card-kicker) { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.3em; text-transform: uppercase; color: color-mix(in srgb, var(--c) 42%, #fff); }
+  :global(.orbit-card .card-title) { margin-top: 0.4rem; font: 800 2.25rem / 1.1 var(--font-display); }
+  :global(.orbit-card .card-list) { margin-top: 1.25rem; display: grid; gap: 0.5rem; font-size: 1.375rem; font-weight: 600; }
+  :global(.orbit-card .card-list li) { display: flex; align-items: center; gap: 0.75rem; }
+  :global(.orbit-card .card-list li)::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--c); flex: none; }
+  :global(.orbit-card .card-link) { margin-top: 1.75rem; width: 100%; }
 </style>
+<script>
+  import { ringFontSize, ringGeometry } from '../../lib/orbit/ringText';
+
+  // Recalcula el texto curvo con el tamaño real. Si los tres servicios no caben en el anillo sin
+  // acercarse al logo, deja solo el primero (la lista completa sigue en la tarjeta).
+  function layout(orbit: HTMLElement) {
+    const width = orbit.clientWidth;
+    if (!width) return;
+    const fs = ringFontSize(width);
+    for (const ring of orbit.querySelectorAll<HTMLElement>('[data-ring]')) {
+      const svg = ring.querySelector<SVGSVGElement>('.ring-text');
+      const planet = ring.querySelector<HTMLElement>('.planet');
+      if (!svg || !planet) continue;
+      const g = ringGeometry(ring.clientWidth, fs, planet.offsetWidth);
+      svg.setAttribute('viewBox', `0 0 ${g.size} ${g.size}`);
+      svg.querySelector('path')!.setAttribute('d', g.d);
+      const hit = svg.querySelector('circle')!;
+      hit.setAttribute('cx', String(g.size / 2));
+      hit.setAttribute('cy', String(g.size / 2));
+      hit.setAttribute('r', String(g.size / 2 - fs * 0.4));
+      hit.setAttribute('stroke-width', String(fs * 2.2));
+      const text = svg.querySelector('text')!;
+      text.setAttribute('font-size', String(fs));
+      const tp = svg.querySelector<SVGTextPathElement>('textPath')!;
+      tp.setAttribute('startOffset', String(g.gap));
+      tp.textContent = tp.dataset.full ?? '';
+      if (text.getComputedTextLength() > g.available) tp.textContent = tp.dataset.first ?? '';
+    }
+  }
+
+  for (const orbit of document.querySelectorAll<HTMLElement>('[data-logo-orbit]')) {
+    const dialog = orbit.querySelector<HTMLDialogElement>('[data-orbit-card]')!;
+    const slot = dialog.querySelector<HTMLElement>('[data-card-slot]')!;
+    let active: HTMLElement | null = null;
+
+    const open = (slug: string) => {
+      const tpl = orbit.querySelector<HTMLTemplateElement>(`template[data-card="${slug}"]`);
+      if (!tpl) return false;
+      slot.replaceChildren(tpl.content.cloneNode(true));
+      dialog.setAttribute('aria-labelledby', `tarjeta-${slug}`);
+      active = orbit.querySelector<HTMLElement>(`.planet[data-open="${slug}"]`)?.closest('[data-ring]') ?? null;
+      active?.classList.add('is-active');
+      orbit.classList.add('is-held'); // el giro se detiene mientras la tarjeta está abierta
+      dialog.showModal();
+      return true;
+    };
+    dialog.addEventListener('close', () => {
+      orbit.classList.remove('is-held');
+      active?.classList.remove('is-active');
+      active = null;
+    });
+    dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
+    // Tocar fuera de la tarjeta (en el fondo oscurecido) la cierra.
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+
+    for (const el of orbit.querySelectorAll<Element>('[data-open]')) {
+      el.addEventListener('click', (e) => {
+        const slug = (el as HTMLElement | SVGElement).dataset.open!;
+        if (open(slug)) e.preventDefault();
+      });
+    }
+
+    layout(orbit);
+    new ResizeObserver(() => layout(orbit)).observe(orbit);
+    document.fonts?.ready.then(() => layout(orbit));
+  }
+</script>
