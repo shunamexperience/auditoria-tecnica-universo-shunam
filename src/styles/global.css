@@ -86,8 +86,8 @@
   --color-accent: hsl(305 65% 76%);
   --color-border: hsl(282 14% 22%);
 }
-[data-unit='montarte'] {
-  /* Rojo #D32F2F — renta de mobiliario */
+[data-unit='danzarte'] {
+  /* Rojo #D32F2F — Danzarte (antes Montarte), academia de coreografías y baile */
   --color-background: hsl(0 22% 7%);
   --color-primary: hsl(0 70% 67%);
   --color-primary-foreground: hsl(0 40% 10%);

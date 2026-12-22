@@ -61,7 +61,7 @@ y `coleccionGaleria` (slug de la colección de Portfolio que se muestra en su p�
 ## 4. Servicios
 
 Colección **Servicios**: `nombre`, `unidad` (exactamente uno de: `foto-video`, `print`, `ajaw`,
-`leemba`, `experience`, `montarte`), `descripcion`, `orden` y `activo`. Desmarca **activo**
+`leemba`, `experience`, `danzarte`), `descripcion`, `orden` y `activo`. Desmarca **activo**
 para ocultar un servicio sin borrarlo.
 
 ## 5. Cotizaciones recibidas

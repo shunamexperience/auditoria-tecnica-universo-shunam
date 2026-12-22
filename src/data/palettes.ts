@@ -12,7 +12,7 @@ export const PALETTES: Record<PaletteKey, Palette> = {
   ajaw: ['#4a1424', '#e87896', '#9bbf86'],
   leemba: ['#0a2a55', '#1976d2', '#4ec9e6'],
   experience: ['#2c0a3d', '#7b1fa2', '#e08ee8'],
-  montarte: ['#4a0d0d', '#d32f2f', '#f08a5d'],
+  danzarte: ['#4a0d0d', '#d32f2f', '#f08a5d'],
 };
 
 export function paletteOf(key: string | null | undefined): Palette {

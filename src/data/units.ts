@@ -8,7 +8,11 @@
 // galleryCollectionSlug: el slug de la colección de Wix Portfolio que alimenta la galería de
 // la unidad. Si la colección no existe todavía, la sección muestra un estado vacío honesto.
 
-export const UNIT_SLUGS = ['foto-video', 'print', 'ajaw', 'leemba', 'experience', 'montarte'] as const;
+export const UNIT_SLUGS = ['foto-video', 'print', 'ajaw', 'leemba', 'experience', 'danzarte'] as const;
+
+/** Colecciones de Portfolio de unidades que ya no existen: no se muestran en la galería, pero
+ *  sus álbumes siguen intactos en el panel de Wix (Montarte pasó a ser Danzarte, Fase 7.8). */
+export const RETIRED_GALLERY_COLLECTIONS: readonly string[] = ['montarte'];
 
 export type UnitSlug = (typeof UNIT_SLUGS)[number];
 
@@ -31,12 +35,16 @@ export interface Unit {
   image?: string | null;
   /** Logo de la unidad: archivo de public/marca o, si el dueño lo cambió, la imagen del CMS. */
   logo?: string | null;
+  /** Isotipo para el planeta del universo de la portada (brandboard). Si el dueño sube su propio
+   *  logo en el panel, el planeta usa ese. */
+  icon?: string | null;
 }
 
 export const UNITS: readonly Unit[] = [
   {
     slug: 'foto-video',
-    logo: '/marca/logo-shunam-foto-video.png',
+    logo: '/marca/foto-video-logo.svg',
+    icon: '/marca/foto-video-isotipo.svg',
     name: 'Foto y Video',
     fullName: 'Shunam Fotografía y Video',
     summary: 'Fotografía y video para bodas, XV años y eventos',
@@ -47,7 +55,8 @@ export const UNITS: readonly Unit[] = [
   },
   {
     slug: 'print',
-    logo: '/marca/logo-shunam-print.png',
+    logo: '/marca/print-logo.svg',
+    icon: '/marca/print-isotipo.svg',
     name: 'Print',
     fullName: 'Shunam Print',
     summary: 'Producción, personalización y fabricación',
@@ -58,7 +67,8 @@ export const UNITS: readonly Unit[] = [
   },
   {
     slug: 'ajaw',
-    logo: '/marca/logo-ajaw.png',
+    logo: '/marca/ajaw-logo.svg',
+    icon: '/marca/ajaw-isotipo.svg',
     name: 'Ajaw',
     fullName: 'Ajaw Decórarte',
     summary: 'Decoración, ambientación y renta de mobiliario',
@@ -69,7 +79,8 @@ export const UNITS: readonly Unit[] = [
   },
   {
     slug: 'leemba',
-    logo: '/marca/logo-leemba.png',
+    logo: '/marca/leemba-logo.svg',
+    icon: '/marca/leemba-isotipo.svg',
     name: 'Leemba',
     fullName: 'Leemba Efectos Especiales',
     summary: 'Efectos especiales para eventos',
@@ -89,13 +100,14 @@ export const UNITS: readonly Unit[] = [
     since: 2026,
   },
   {
-    slug: 'montarte',
-    name: 'Montarte',
-    fullName: 'Shunam Montarte',
-    summary: 'Renta de mobiliario y montaje',
+    // Antes "Montarte" (renta de mobiliario); el dueño la cambió por Danzarte (Fase 7.8).
+    slug: 'danzarte',
+    name: 'Danzarte',
+    fullName: 'Danzarte',
+    summary: 'Academia de coreografías y baile',
     description: null,
     services: [],
-    galleryCollectionSlug: 'montarte',
+    galleryCollectionSlug: 'danzarte',
     since: 2026,
   },
 ];

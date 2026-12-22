@@ -39,12 +39,15 @@ export async function loadHome() {
   // Unidad de cada trabajo (por la colección de su galería), para el color de su resplandor.
   const projectUnit: Record<string, UnitSlug | null> = {};
   try {
-    const [projects, collections] = await Promise.all([fetchProjects({ limit: 6 }), fetchCollections().catch(() => [])]);
-    featured = projects.slice(0, 6);
+    const [projects, collections] = await Promise.all([fetchProjects({ limit: 24 }), fetchCollections().catch(() => [])]);
     const unitOfCollection = new Map(
       collections.map((c) => [c.id, units.find((u) => u.galleryCollectionSlug === c.slug)?.slug ?? null] as const),
     );
-    for (const p of featured) projectUnit[p.id] = p.collectionIds.map((id) => unitOfCollection.get(id)).find(Boolean) ?? null;
+    const unitOf = (p: ProjectSummary) => p.collectionIds.map((id) => unitOfCollection.get(id)).find(Boolean) ?? null;
+    // Solo trabajos de las unidades actuales (p. ej., los de la antigua Montarte ya no salen).
+    // Si no se pudieron leer las colecciones, se muestran los más recientes sin filtrar.
+    featured = (collections.length ? projects.filter((p) => unitOf(p)) : projects).slice(0, 6);
+    for (const p of featured) projectUnit[p.id] = unitOf(p);
   } catch {
     // Guarded: un error de lectura no debe truncar la portada.
   }

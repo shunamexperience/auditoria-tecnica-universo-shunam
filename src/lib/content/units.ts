@@ -21,6 +21,8 @@ export function mergeUnit(base: Unit, row: Record<string, unknown> | undefined):
     galleryCollectionSlug: text(row.coleccionGaleria) ?? base.galleryCollectionSlug,
     image: text(row.imagen) ?? base.image ?? null,
     logo: text(row.logo) ?? base.logo ?? null,
+    // Si el dueño subió su logo, el planeta usa ese; si no, el isotipo de la marca.
+    icon: text(row.logo) ?? base.icon ?? base.logo ?? null,
   };
 }
 

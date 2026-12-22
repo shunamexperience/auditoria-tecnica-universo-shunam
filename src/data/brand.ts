@@ -3,7 +3,7 @@
 import { UNITS } from './units';
 
 /** Emblema de Shunam (marca madre): encabezado, pie e icono. */
-export const GROUP_LOGO_DEFAULT = '/marca/logo-shunam-emblema.jpg';
+export const GROUP_LOGO_DEFAULT = '/marca/shunam-isotipo.svg';
 
 /** Logo original de cada unidad (las que no tienen uno muestran solo su nombre). */
 export const UNIT_LOGOS: Record<string, string> = Object.fromEntries(UNITS.filter((u) => u.logo).map((u) => [u.slug, u.logo as string]));

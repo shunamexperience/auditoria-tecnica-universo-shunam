@@ -5,11 +5,12 @@ import SiteLayout from "../layouts/SiteLayout.astro";
 import PageHero from "../components/ui/PageHero.astro";
 import Gallery from "../components/portfolio/Gallery";
 import { fetchCollections } from "../wix/portfolio/portfolio";
+import { RETIRED_GALLERY_COLLECTIONS } from "../data/units";
 import type { CollectionSummary } from "../wix/portfolio/types";
 
 let collections: CollectionSummary[] = [];
 try {
-  collections = await fetchCollections();
+  collections = (await fetchCollections()).filter((c) => !RETIRED_GALLERY_COLLECTIONS.includes(c.slug));
 } catch {
   // An unguarded SSR throw truncates the response mid-stream; the island renders the
   // empty state instead.
