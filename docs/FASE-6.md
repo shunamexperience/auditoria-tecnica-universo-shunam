@@ -152,3 +152,20 @@ Página de trabajo **/propuestas** (sin indexar ni enlazar desde el menú) para 
   - Con «reducir movimiento» no hay animación automática, y las órbitas quedan fijas.
   - Las animaciones se pausan fuera de pantalla y con la pestaña oculta.
   - La resolución del shader está limitada en celular.
+
+### Fase 7.1 · Dirección elegida: Universo + luz líquida
+
+- **Portada** (`pages/index.astro`): `hero/UniverseHero.astro` reemplaza a `home/OrbitHero.astro`.
+  - El archivo anterior se conserva, pero ya no se usa.
+  - El banner de promociones sigue arriba.
+  - Textos: el título pequeño de arriba y la bajada salen de CMS → Textos → inicio-hero. El lema «Enaltecemos el momento» está en el código.
+- **Fondos por unidad:** el encabezado de cada página de unidad (`unit/UnitPage.astro`) usa `BgLiquid` con la paleta de esa unidad (`data/palettes.ts`).
+- **Transición entre páginas:** se usan las transiciones nativas del navegador entre documentos (`@view-transition` en `global.css`).
+  - La página sale desenfocándose y entra enfocándose.
+  - El encabezado se queda fijo.
+  - No usa JavaScript, y se desactiva con «reducir movimiento».
+- **Ubicación del código:** `UniverseHero`, `HeroTitle` y `anim.ts` se movieron a `components/hero/`. La página `/propuestas` sigue disponible para consulta.
+- **Revisión en el sitio publicado** (iPhone SE y escritorio 1366 px):
+  - 10 páginas sin desbordes ni imágenes rotas.
+  - WebGL activo en la portada y en las 6 unidades.
+  - Hover de los planetas comprobado: la órbita se detiene y el planeta enlaza a su unidad.

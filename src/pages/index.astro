@@ -1,7 +1,8 @@
 ---
 // Portada del portal Universo Shunam.
 import SiteLayout from '../layouts/SiteLayout.astro';
-import OrbitHero from '../components/home/OrbitHero.astro';
+import UniverseHero from '../components/hero/UniverseHero.astro';
+import { fetchSettings } from '../lib/content/settings';
 import PromoBanner, { type BannerSlide } from '../components/home/PromoBanner';
 import { fetchPromos } from '../lib/content/promos';
 import UnitCard from '../components/ui/UnitCard.astro';
@@ -16,7 +17,7 @@ import type { ProjectSummary } from '../wix/portfolio/types';
 
 // Trabajos recientes de la galería (Wix Portfolio). Sin proyectos, la sección no se muestra.
 // Textos editables: CMS → Textos, claves "inicio-hero", "inicio-grupo" e "inicio-filosofia".
-const [units, texts, promos] = await Promise.all([fetchUnits(), fetchTexts('inicio-'), fetchPromos()]);
+const [units, texts, promos, settings] = await Promise.all([fetchUnits(), fetchTexts('inicio-'), fetchPromos(), fetchSettings()]);
 // Banner principal (CMS → Promociones): foto horizontal en pantallas grandes y vertical en teléfonos.
 const sized = (ref: string, widths: number[], ratio: number) => ({
   src: imgSrc(ref, widths[1], Math.round(widths[1] * ratio)),
@@ -46,7 +47,7 @@ try {
 
 <SiteLayout>
   {slides.length > 0 && <PromoBanner client:load slides={slides} />}
-  <OrbitHero eyebrow={hero?.titulo} lead={hero?.parrafos.join(' ')} />
+  <UniverseHero units={units} eyebrow={hero?.titulo} lead={hero?.parrafos.join(' ')} groupLogo={settings.logo} />
 
   {grupo && (
     <section class="grid gap-10 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-[1fr_1.4fr] lg:px-12" aria-labelledby="grupo-titulo">

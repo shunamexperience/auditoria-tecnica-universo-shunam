@@ -4,7 +4,7 @@
 // enfoque recorre la foto solo). Marcas de visor en las esquinas. Al bajar, el diafragma se cierra.
 import { QUOTE_HREF } from '../../data/navigation';
 import type { HeroPhoto } from './types';
-import HeroTitle from './HeroTitle.astro';
+import HeroTitle from '../hero/HeroTitle.astro';
 interface Props { photos: HeroPhoto[]; lead?: string | null }
 const { photos, lead } = Astro.props;
 const p = photos[0];
@@ -38,7 +38,7 @@ const p = photos[0];
   @media (prefers-reduced-motion: reduce) { .sharp { -webkit-mask-image: none; mask-image: none; } .focus { display: none; } }
 </style>
 <script>
-  import { gsap, titleIn, restIn, reduced } from './anim';
+  import { gsap, titleIn, restIn, reduced } from '../hero/anim';
   for (const root of document.querySelectorAll<HTMLElement>('.hero-enfoque')) {
     titleIn(root.querySelector('[data-title]')!, 1.1);
     restIn(root, 1.6);

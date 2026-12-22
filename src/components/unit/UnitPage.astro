@@ -4,6 +4,7 @@
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import PendingNotice from '../ui/PendingNotice.astro';
 import SplitText from '../reactbits/SplitText';
+import BgLiquid from '../fx/BgLiquid.astro';
 import ProjectGrid from '../portfolio/ProjectTile';
 import { type UnitSlug } from '../../data/units';
 import { fetchUnit, fetchServicesByUnit } from '../../lib/content/units';
@@ -36,6 +37,8 @@ try {
 
 <SiteLayout unit={unit}>
   <section id="presentacion" class="relative isolate overflow-hidden border-b border-border px-5 pb-16 pt-16 sm:px-8 sm:pt-24 lg:px-12">
+    {/* Fondo de luz líquida con los colores de esta unidad (estático sin WebGL / con reducir movimiento). */}
+    <BgLiquid palette={unit.slug} dim={0.42} />
     <span aria-hidden="true" class="absolute -right-24 -top-24 -z-10 size-[28rem] rounded-full border border-primary/30 sm:size-[40rem]"></span>
     <div class={unit.image ? 'grid items-center gap-12 lg:grid-cols-[1.1fr_1fr]' : ''}>
       <div class="min-w-0">

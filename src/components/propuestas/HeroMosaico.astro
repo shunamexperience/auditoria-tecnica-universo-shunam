@@ -6,7 +6,7 @@
 import { QUOTE_HREF } from '../../data/navigation';
 import BgBokeh from '../fx/BgBokeh.astro';
 import type { HeroPhoto } from './types';
-import HeroTitle from './HeroTitle.astro';
+import HeroTitle from '../hero/HeroTitle.astro';
 interface Props { photos: HeroPhoto[]; lead?: string | null }
 const { photos, lead } = Astro.props;
 // Posición (%), ancho (vw en escritorio), plano (0 lejos · 2 cerca). En celular se ocultan las 3 últimas.
@@ -42,7 +42,7 @@ const tiles = SLOTS.map((s, i) => ({ ...s, p: photos[i % photos.length], mobileH
   @media (pointer: fine) { .tile:hover { filter: none !important; z-index: 2; } }
 </style>
 <script>
-  import { gsap, titleIn, restIn, reduced } from './anim';
+  import { gsap, titleIn, restIn, reduced } from '../hero/anim';
   for (const root of document.querySelectorAll<HTMLElement>('.hero-mosaico')) {
     titleIn(root.querySelector('[data-title]')!, 0.5);
     restIn(root, 1.1);

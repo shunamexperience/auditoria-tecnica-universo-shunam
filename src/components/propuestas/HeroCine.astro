@@ -5,7 +5,7 @@
 // cada una. Al bajar, las barras se cierran como al final de la escena.
 import { QUOTE_HREF } from '../../data/navigation';
 import type { HeroPhoto } from './types';
-import HeroTitle from './HeroTitle.astro';
+import HeroTitle from '../hero/HeroTitle.astro';
 interface Props { photos: HeroPhoto[] }
 const { photos } = Astro.props;
 const scenes = photos.slice(0, 5);
@@ -36,7 +36,7 @@ const scenes = photos.slice(0, 5);
   .bar { position: absolute; inset-inline: 0; height: var(--bar); background: #000; z-index: 5; }
 </style>
 <script>
-  import { gsap, reduced } from './anim';
+  import { gsap, reduced } from '../hero/anim';
   for (const root of document.querySelectorAll<HTMLElement>('.hero-cine')) {
     const scenes = [...root.querySelectorAll<HTMLElement>('.scene')];
     const caps: string[] = JSON.parse(root.querySelector<HTMLElement>('[data-captions]')!.dataset.captions!);

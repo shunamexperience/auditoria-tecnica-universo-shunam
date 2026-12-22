@@ -229,3 +229,18 @@ html.admin-edit [data-whatsapp] {
   .promo-zoom,
   .promo-progress { animation: none; }
 }
+
+/* ─── Transición entre páginas (Fase 7) ───
+   Transiciones nativas del navegador entre documentos: la página sale y entra como un cambio de
+   enfoque de cámara (desenfoque → nitidez). El encabezado no se mueve. Sin JavaScript; los
+   navegadores que no la soportan simplemente cambian de página. Desactivada con reducir movimiento. */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) { animation: vt-out 0.32s cubic-bezier(0.4, 0, 1, 1) both; }
+  ::view-transition-new(root) { animation: vt-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+@keyframes vt-out { to { opacity: 0; filter: blur(8px); transform: scale(0.985); } }
+@keyframes vt-in { from { opacity: 0; filter: blur(10px); transform: scale(1.015); } }

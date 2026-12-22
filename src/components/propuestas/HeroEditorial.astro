@@ -39,7 +39,7 @@ const [main, inline] = [photos[0], photos[1] ?? photos[0]];
   </div>
 </section>
 <script>
-  import { gsap, reduced } from './anim';
+  import { gsap, reduced } from '../hero/anim';
   for (const root of document.querySelectorAll<HTMLElement>('.hero-editorial')) {
     if (reduced()) continue;
     const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
