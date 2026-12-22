@@ -18,7 +18,7 @@ const atOrbit = explore === 'orbit';
 <section class="hero-orbita relative isolate overflow-hidden" data-hero>
   {background && <BgLiquid dim={0.55} />}
   <div class="mx-auto grid min-h-[calc(100svh-4rem)] max-w-[90rem] items-center gap-6 px-5 pb-14 pt-6 lg:pt-10 sm:px-8 lg:grid-cols-[1fr_1.05fr] lg:px-12">
-    <div class:list={['relative z-10', atOrbit ? 'tide-ink' : 'order-2 lg:order-1']}>
+    <div class:list={['relative z-10', !atOrbit && 'order-2 lg:order-1']}>
       <p class="text-sm font-semibold tracking-[0.3em] text-primary uppercase" data-in>{eyebrow || 'Grupo Shunam'}</p>
       <HeroTitle lines={["Enaltecemos", "el momento"]} class="mt-5 text-[clamp(1.85rem,9.2vw,6.5rem)] leading-[1.04]" />
       {lead && <p class="mt-6 max-w-lg text-lg text-muted-foreground sm:text-xl" data-in>{lead}</p>}

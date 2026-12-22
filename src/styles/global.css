@@ -258,22 +258,38 @@ html:has(.tide-home) body {
   hyphens: manual;
   -webkit-hyphens: manual;
 }
-/* Velo de lectura: oscurece suavemente la zona detrás de los textos que van sobre las ondas. */
+/* Sin velos: el fondo es lo bastante oscuro para que el texto blanco se lea solo. */
 .tide-home {
   overflow-x: clip;
 }
-.tide-ink {
-  position: relative;
-  isolation: isolate;
+/* Botones flotantes de la portada: vaivén suave (propiedad translate) y crecen al pasar el cursor o
+   tocarlos (propiedad scale). Solo transform; con "reducir movimiento" quedan quietos. */
+.tide-home :is(.btn-primary, .btn-ghost, [data-float-btn]) {
+  box-shadow: 0 14px 30px -12px rgb(0 0 0 / 0.8), 0 0 24px -8px color-mix(in srgb, var(--color-primary) 55%, transparent);
+  transition: scale 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
 }
-.tide-ink::before {
-  content: '';
-  position: absolute;
-  inset: -2.5rem -3rem;
-  z-index: -1;
-  border-radius: 3rem;
-  background: radial-gradient(closest-side, rgb(8 8 15 / 0.78), rgb(8 8 15 / 0.55) 65%, transparent);
-  pointer-events: none;
+@media (prefers-reduced-motion: no-preference) {
+  .tide-home :is(.btn-primary, .btn-ghost, [data-float-btn]) {
+    animation: btn-float 4.6s ease-in-out infinite;
+  }
+  .tide-home :is(.btn-ghost, [data-float-btn]) {
+    animation-delay: -2.3s;
+  }
+  .tide-home :is(.btn-primary, .btn-ghost, [data-float-btn]):is(:hover, :focus-visible) {
+    scale: 1.06;
+  }
+  .tide-home :is(.btn-primary, .btn-ghost, [data-float-btn]):active {
+    scale: 0.97;
+  }
+}
+@keyframes btn-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -5px;
+  }
 }
 /* Sin líneas divisorias: el pie de página continúa el mismo universo. */
 html:has(.tide-home) footer {

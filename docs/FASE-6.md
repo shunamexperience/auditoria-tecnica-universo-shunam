@@ -203,3 +203,9 @@ Página de trabajo **/propuestas** (sin indexar ni enlazar desde el menú) para 
 - **Héroe:** `UniverseHero explore="orbit"` pone «Explorar el universo» justo antes de la órbita. El orden en celular es título, texto, botones y universo. El botón baja suavemente hasta dejar la órbita centrada.
 - **Carrusel:** `PromoBanner secondary` agrega «Nuestros servicios» (/servicios) en las seis promociones, en el mismo lugar. En celular va debajo del botón principal.
 - **Portada actual:** `/` todavía usa las opciones de antes; todo esto se ve en `/propuestas/marea`.
+
+### Fase 7.4 · Fondo oscuro, color por unidad y botones flotantes (vista previa)
+
+- **Fondo oscuro:** fuera de las unidades las ondas quedan al 0.14, así que se quitaron los velos detrás de los textos (`.tide-ink`).
+- **Color por unidad:** al llegar a una unidad, todo el fondo toma solo su color. Aparece el tinte de la unidad (`[data-tint]`, su tono profundo de `data/palettes.ts`) junto con su onda y su foto, y las otras cinco desaparecen. El cambio sigue al scroll y solo anima opacity y transform.
+- **Botones flotantes:** en la portada Marea, `.btn-primary`, `.btn-ghost` y «Nuestros servicios» (`[data-float-btn]`) tienen sombra con brillo y un vaivén suave (propiedad `translate`). Crecen al pasar el cursor o al tocarlos (propiedad `scale`). Con «reducir movimiento» quedan quietos.

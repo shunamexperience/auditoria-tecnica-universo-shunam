@@ -14,6 +14,9 @@ export function initTide() {
   const waves = new Map(
     Array.from(document.querySelectorAll<HTMLElement>('.tide-bg [data-wave]')).map((w) => [w.dataset.wave!, w] as const),
   );
+  const tints = new Map(
+    Array.from(document.querySelectorAll<HTMLElement>('.tide-bg [data-tint]')).map((t) => [t.dataset.tint!, t] as const),
+  );
   const header = document.querySelector<HTMLElement>('body > header, header.fixed');
 
   // Escribe el estilo solo si cambió (evita trabajo del navegador en cada fotograma).
@@ -63,13 +66,14 @@ export function initTide() {
     }
     for (const [slug, w] of waves) {
       const f = focus.get(slug) ?? 0;
-      // Fuera de las unidades: las seis parejas (0.6). En una unidad, la suya conserva esa misma
-      // intensidad y se distingue por el tamaño; las demás se atenúan. Todo sigue al scroll, sin saltos.
-      const op = 0.6 - 0.48 * max * (1 - f / Math.max(max, 0.001));
-      // La onda activa sube hacia el centro y crece (escala uniforme: la foto no se deforma).
+      // Fuera de las unidades: fondo casi negro (ondas al 0.14). En una unidad, el fondo pasa a ser
+      // solo de su color: su tinte y su onda con foto aparecen, y las demás desaparecen. Sigue al scroll.
+      const op = 0.14 * (1 - max) + 0.62 * f;
       const lift = f * (vh * 0.24 - w.offsetTop);
-      set(w, 'opacity', clamp(op, 0.12, 0.6).toFixed(3));
+      set(w, 'opacity', clamp(op, 0, 0.62).toFixed(3));
       set(w, 'transform', `translate3d(0, ${lift.toFixed(1)}px, 0) scale(${(1 + 0.4 * f).toFixed(3)})`);
+      const t = tints.get(slug);
+      if (t) set(t, 'opacity', f.toFixed(3));
     }
   }
   function schedule() {

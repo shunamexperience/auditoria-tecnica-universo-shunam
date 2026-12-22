@@ -6,6 +6,7 @@
 // El estilo Marea (home/tide.ts) agranda la onda de la unidad en pantalla y atenúa las demás.
 // Con "reducir movimiento" quedan quietas; con la pestaña oculta se pausan.
 import { imgSrc } from '../../wix/media';
+import { PALETTES } from '../../data/palettes';
 
 interface Props {
   /** Referencia de la foto de cada unidad (wix:image://…), o null si no tiene. */
@@ -48,6 +49,12 @@ const photoSet = (ref: string) => ({
 });
 ---
 <div class="tide-bg" aria-hidden="true">
+  {/* Tinte de cada unidad: al llegar a ella, todo el fondo toma su color (tono profundo, para que el
+      texto blanco se lea sin velos). Solo cambia su opacidad. */}
+  {WAVES.map((w) => {
+    const [deep] = PALETTES[w.slug as keyof typeof PALETTES];
+    return <div class="tint" data-tint={w.slug} style={`background:radial-gradient(120% 90% at 50% 45%, ${deep}, #08080f 85%)`}></div>;
+  })}
   {WAVES.map((w) => {
     const ref = photos[w.slug];
     const set = ref ? photoSet(ref) : null;
@@ -68,7 +75,8 @@ const photoSet = (ref: string) => ({
 </div>
 <style>
   .tide-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: #08080f; contain: strict; }
-  .wave { position: absolute; left: 0; width: 100%; height: 62vh; opacity: 0.6; transform-origin: 50% 35%; will-change: transform, opacity; }
+  .wave { position: absolute; left: 0; width: 100%; height: 62vh; opacity: 0.14; transform-origin: 50% 35%; will-change: transform, opacity; }
+  .tint { position: absolute; inset: 0; opacity: 0; will-change: opacity; }
   .wave-inner {
     position: absolute; inset: 0 -15%;
     /* El color domina: capa del color de la unidad; la foto va encima al 30 %. */

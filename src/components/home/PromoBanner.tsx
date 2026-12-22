@@ -149,6 +149,7 @@ export default function PromoBanner({
                       )}
                       {secondary && (
                         <a
+                          data-float-btn
                           href={secondary.href}
                           className="inline-flex min-h-11 items-center justify-center rounded-[var(--radius-control)] border border-white/70 bg-white/10 px-[1.375rem] py-2.5 font-semibold text-white no-underline transition-colors hover:bg-white/20"
                           tabIndex={active ? 0 : -1}
