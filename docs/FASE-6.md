@@ -85,3 +85,17 @@ Parte 1 de 3 de la fase 6 (6.2: imágenes y galerías; 6.3: agregar, ocultar y b
    página de la unidad y revisa el orden.
 4. Sin sesión, `/api/admin/fotos` y `/api/admin/subir-imagen` responden 401, y desde otro
    origen 403.
+
+## Fase 6.3 · Logos de Shunam y de las unidades
+
+**Qué hace**
+- El emblema de Shunam aparece en el encabezado (junto a «Universo Shunam»), en el pie y como icono de la pestaña del navegador (`public/favicon-32.png`, `public/apple-touch-icon.png`).
+- Foto y Video, Print, Ajaw y Leemba muestran su logo en tres lugares: arriba del título de su página, en la barra de su unidad (en lugar del punto de color) y en su tarjeta de Inicio y Nosotros. Experience y Montarte siguen mostrando su nombre porque aún no tienen logo.
+- Los archivos originales están en `public/marca/`, recortados. El de Leemba conserva el fondo transparente.
+- Modo edición → Fotos → «Logos»: hay un espacio para el emblema y uno por unidad. «Cambiar» sube un PNG que conserva la transparencia. «Volver al original» regresa al logo que trae el sitio.
+- Dónde se guarda: el logo de cada unidad va en el campo de imagen `logo` de la colección Unidades del CMS (creado con Create Data Collection Field). El emblema va en la fila `logo-grupo` de Ajustes.
+
+**Cómo probar**
+1. Abre /leemba en el celular: el logo aparece arriba del título y en la barra de la unidad.
+2. En Inicio, baja a las unidades: las tarjetas de Foto y Video, Print, Ajaw y Leemba llevan logo.
+3. Con sesión de dueño: Editar → Fotos → Logos → «Cambiar» en una unidad, sube un PNG y recarga la página. Después usa «Volver al original».

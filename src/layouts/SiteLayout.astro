@@ -31,7 +31,8 @@ const settings = await fetchSettings();
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {title && <title>{title}</title>}
     {description && <meta name="description" content={description} />}
     <slot name="seo-tags" />
@@ -48,7 +49,7 @@ const settings = await fetchSettings();
   </head>
   <body class="flex min-h-dvh flex-col">
     <a href="#contenido" class="sr-only z-[60] bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Saltar al contenido</a>
-    <SiteHeader />
+    <SiteHeader logo={settings.logo} />
     <div class="h-16" aria-hidden="true"></div>
     {unit && <UnitNav unit={unit} />}
     <main id="contenido" class="flex-1">

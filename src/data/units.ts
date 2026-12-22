@@ -29,11 +29,14 @@ export interface Unit {
   since: number;
   /** Imagen de portada (URL de Wix Media). Viene del CMS (colección Unidades); null en el respaldo. */
   image?: string | null;
+  /** Logo de la unidad: archivo de public/marca o, si el dueño lo cambió, la imagen del CMS. */
+  logo?: string | null;
 }
 
 export const UNITS: readonly Unit[] = [
   {
     slug: 'foto-video',
+    logo: '/marca/logo-shunam-foto-video.png',
     name: 'Foto y Video',
     fullName: 'Shunam Fotografía y Video',
     summary: 'Fotografía y video para bodas, XV años y eventos',
@@ -44,6 +47,7 @@ export const UNITS: readonly Unit[] = [
   },
   {
     slug: 'print',
+    logo: '/marca/logo-shunam-print.png',
     name: 'Print',
     fullName: 'Shunam Print',
     summary: 'Producción, personalización y fabricación',
@@ -54,6 +58,7 @@ export const UNITS: readonly Unit[] = [
   },
   {
     slug: 'ajaw',
+    logo: '/marca/logo-ajaw.png',
     name: 'Ajaw',
     fullName: 'Ajaw Decórarte',
     summary: 'Decoración, ambientación y renta de mobiliario',
@@ -64,6 +69,7 @@ export const UNITS: readonly Unit[] = [
   },
   {
     slug: 'leemba',
+    logo: '/marca/logo-leemba.png',
     name: 'Leemba',
     fullName: 'Leemba Efectos Especiales',
     summary: 'Efectos especiales para eventos',

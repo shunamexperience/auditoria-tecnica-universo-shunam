@@ -16,6 +16,10 @@ export interface AdminUnidad {
   descripcion: string;
   /** Vista previa de la portada guardada ('' = sin imagen). */
   imagen: string;
+  /** Vista previa del logo que se ve en el sitio ('' = sin logo). */
+  logo: string;
+  /** true si el dueño subió su propio logo (se puede volver al original). */
+  logoPropio: boolean;
 }
 export interface AdminServicio {
   /** "" = nuevo, todavía sin guardar. */
@@ -31,6 +35,8 @@ export interface AdminData {
   unidades: AdminUnidad[];
   servicios: AdminServicio[];
   ajustes: Record<string, string>;
+  /** Emblema de Shunam que se ve en el encabezado y el pie. */
+  logoGrupo: { url: string; propio: boolean };
 }
 export interface ReceivedQuote {
   folio: string;

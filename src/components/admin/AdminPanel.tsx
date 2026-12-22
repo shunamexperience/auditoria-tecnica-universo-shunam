@@ -4,10 +4,11 @@
 // sesión en cada guardado. Al guardar, la página se recarga y muestra el contenido nuevo.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { UNITS } from '../../data/units';
+import { GROUP_LOGO_DEFAULT, UNIT_LOGOS } from '../../data/brand';
 import { addService, buildOps, moveService, pageScope, removeService, servicesOf, updateService } from '../../lib/admin/draft';
 import type { AdminData, ReceivedQuote } from '../../lib/admin/types';
 import { clearEditFlag } from './flag';
-import PhotosTab from './PhotosTab';
+import PhotosTab, { type SlotKind } from './PhotosTab';
 
 type Tab = 'pagina' | 'fotos' | 'servicios' | 'contacto' | 'cotizaciones';
 const TABS: { id: Tab; label: string }[] = [
@@ -169,11 +170,17 @@ export default function AdminPanel() {
   };
 
   // Las fotos se guardan al momento: se actualiza la vista previa en lo guardado y en el borrador.
-  const slotSaved = (kind: 'unidad' | 'texto', key: string, url: string) => {
+  const slotSaved = (kind: SlotKind, key: string, url: string) => {
     const patch = (d: AdminData | null) =>
       d && {
         ...d,
-        unidades: kind === 'unidad' ? d.unidades.map((u) => (u.slug === key ? { ...u, imagen: url } : u)) : d.unidades,
+        unidades:
+          kind === 'unidad'
+            ? d.unidades.map((u) => (u.slug === key ? { ...u, imagen: url } : u))
+            : kind === 'logo'
+              ? d.unidades.map((u) => (u.slug === key ? { ...u, logo: url || (UNIT_LOGOS[key] ?? ''), logoPropio: Boolean(url) } : u))
+              : d.unidades,
+        logoGrupo: kind === 'grupo' ? { url: url || GROUP_LOGO_DEFAULT, propio: Boolean(url) } : d.logoGrupo,
         textos: kind === 'texto' ? d.textos.map((t) => (t.clave === key ? { ...t, imagen: url } : t)) : d.textos,
       };
     setOriginal(patch);

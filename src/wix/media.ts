@@ -23,6 +23,18 @@ function rawOf(value: MediaLike): string {
   return (typeof value.image === "string" ? value.image : null) ?? value.url ?? value.id ?? "";
 }
 
+/**
+ * Logo or any image that must never be cropped: scaled to fit inside width×height.
+ * Accepts a wix:image:// value (uploaded from edit mode) or a site path such as /marca/logo.png.
+ */
+export function logoSrc(value: MediaLike, width = 480, height = 240): string {
+  const v = rawOf(value);
+  if (!v) return "";
+  if (v.startsWith("wix:image://")) return media.getScaledToFitImageUrl(v, width, height, {});
+  if (v.startsWith("/")) return v;
+  return imgSrc(value, width, height);
+}
+
 /** Resolve any Wix media value to a browser-loadable URL ("" when absent). */
 export function imgSrc(value: MediaLike, width = 600, height = 600): string {
   const v = rawOf(value);

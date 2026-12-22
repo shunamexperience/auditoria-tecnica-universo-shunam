@@ -7,7 +7,7 @@ import SplitText from '../reactbits/SplitText';
 import ProjectGrid from '../portfolio/ProjectTile';
 import { type UnitSlug } from '../../data/units';
 import { fetchUnit, fetchServicesByUnit } from '../../lib/content/units';
-import { imgSrc, imgSrcSet } from '../../wix/media';
+import { imgSrc, imgSrcSet, logoSrc } from '../../wix/media';
 import { quoteHref } from '../../data/navigation';
 import { fetchCollectionBySlug, fetchProjects } from '../../wix/portfolio/portfolio';
 import type { ProjectSummary } from '../../wix/portfolio/types';
@@ -39,6 +39,13 @@ try {
     <span aria-hidden="true" class="absolute -right-24 -top-24 -z-10 size-[28rem] rounded-full border border-primary/30 sm:size-[40rem]"></span>
     <div class={unit.image ? 'grid items-center gap-12 lg:grid-cols-[1.1fr_1fr]' : ''}>
       <div class="min-w-0">
+        {unit.logo && (
+          <img
+            src={logoSrc(unit.logo, 640, 320)}
+            alt={`Logotipo de ${unit.fullName}`}
+            class="mb-8 h-24 w-auto max-w-[17rem] rounded-lg object-contain sm:h-28 sm:max-w-[22rem]"
+          />
+        )}
         <p class="text-[0.9375rem] font-medium text-primary">Grupo Shunam · desde {unit.since}</p>
         <SplitText
           client:load

@@ -94,3 +94,7 @@ También puedes usar el panel de Wix → **Portfolio**. Crea proyectos y súbele
 
 Paletas de color, tipografías, el orden de las secciones y el menú principal. Pídeselo al equipo
 de desarrollo; están documentados en `README.md`.
+
+### Logos
+
+En la pestaña **Fotos** del modo edición está la sección **Logos**: el emblema de Shunam, que se ve en el encabezado y el pie, y el logo de cada unidad. Usa un PNG con fondo transparente. «Volver al original» regresa al logo que trae el sitio.

@@ -16,13 +16,13 @@ import { members } from '@wix/members';
 import { secrets } from '@wix/secrets';
 import { ADMIN_SECRET_NAME, isAdminMember, parseAdminEmails } from './access';
 import type { AdminOp, QuoteStatus, ServiciosOp } from './edit';
-import { SETTINGS_COLLECTION } from '../content/settings';
+import { GROUP_LOGO_DEFAULT, GROUP_LOGO_KEY, SETTINGS_COLLECTION } from '../content/settings';
 import { TEXTS_COLLECTION } from '../content/texts';
 import { UNITS_COLLECTION } from '../content/units';
 import { SERVICES_COLLECTION, QUOTES_COLLECTION } from '../quote/services';
 import { UNITS, type UnitSlug } from '../../data/units';
 import type { AdminData, ReceivedQuote } from './types';
-import { imgSrc } from '../../wix/media';
+import { imgSrc, logoSrc } from '../../wix/media';
 
 export type { AdminData, ReceivedQuote };
 
@@ -92,6 +92,13 @@ export class AdminError extends Error {}
 
 const s = (v: unknown) => (typeof v === 'string' ? v : '');
 
+/** Logo de la unidad para el panel: el subido por el dueño o el original del sitio. */
+function unitLogo(r: Record<string, unknown>): { logo: string; logoPropio: boolean } {
+  const propio = s(r.logo);
+  const original = UNITS.find((u) => u.slug === s(r.slug))?.logo ?? '';
+  return { logo: logoSrc(propio || original, 480, 240), logoPropio: Boolean(propio) };
+}
+
 export async function readAdminData(): Promise<AdminData> {
   const [textos, unidades, servicios, ajustes] = await Promise.all([
     queryAll(TEXTS_COLLECTION, {}, [{ fieldName: 'orden', order: 'ASC' }]),
@@ -107,7 +114,7 @@ export async function readAdminData(): Promise<AdminData> {
     unidades: unidades
       .filter((r) => order.has(s(r.slug)))
       .sort((a, b) => order.get(s(a.slug))! - order.get(s(b.slug))!)
-      .map((r) => ({ id: r._id, slug: s(r.slug), nombre: s(r.nombre), titulo: s(r.titulo), resumen: s(r.resumen), descripcion: s(r.descripcion), imagen: imgSrc(s(r.imagen), 480, 360) })),
+      .map((r) => ({ id: r._id, slug: s(r.slug), nombre: s(r.nombre), titulo: s(r.titulo), resumen: s(r.resumen), descripcion: s(r.descripcion), imagen: imgSrc(s(r.imagen), 480, 360), ...unitLogo(r) })),
     servicios: servicios.map((r) => ({
       id: r._id,
       unidad: s(r.unidad),
@@ -116,7 +123,11 @@ export async function readAdminData(): Promise<AdminData> {
       precio: s(r.precio),
       orden: typeof r.orden === 'number' ? r.orden : 0,
     })),
-    ajustes: Object.fromEntries(ajustes.map((r) => [s(r.clave), s(r.valor)])),
+    ajustes: Object.fromEntries(ajustes.filter((r) => s(r.clave) !== GROUP_LOGO_KEY).map((r) => [s(r.clave), s(r.valor)])),
+    logoGrupo: (() => {
+      const propio = s(ajustes.find((r) => s(r.clave) === GROUP_LOGO_KEY)?.valor);
+      return { url: logoSrc(propio || GROUP_LOGO_DEFAULT, 320, 320), propio: Boolean(propio) };
+    })(),
   };
 }
 

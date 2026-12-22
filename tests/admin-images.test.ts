@@ -49,3 +49,18 @@ describe('operaciones de fotos', () => {
     expect(moveId(['a', 'b', 'c'], 2, -2)).toEqual(['c', 'a', 'b']);
   });
 });
+
+describe('logos', () => {
+  const ref = 'wix:image://v1/2de5ac_abc~mv2.png/logo.png#originWidth=800&originHeight=400';
+  it('acepta el logo de una unidad y el emblema del grupo', () => {
+    expect(validateFotoOp({ tipo: 'logo-unidad', unidad: 'leemba', ref })).toEqual({ ok: true, op: { tipo: 'logo-unidad', unidad: 'leemba', ref } });
+    expect(validateFotoOp({ tipo: 'logo-grupo', ref })).toEqual({ ok: true, op: { tipo: 'logo-grupo', ref } });
+  });
+  it('ref vacío = volver al logo original', () => {
+    expect(validateFotoOp({ tipo: 'logo-grupo', ref: '' }).ok).toBe(true);
+  });
+  it('rechaza unidades o imágenes que no son de Wix', () => {
+    expect(validateFotoOp({ tipo: 'logo-unidad', unidad: 'otra', ref }).ok).toBe(false);
+    expect(validateFotoOp({ tipo: 'logo-grupo', ref: 'https://ejemplo.com/x.png' }).ok).toBe(false);
+  });
+});

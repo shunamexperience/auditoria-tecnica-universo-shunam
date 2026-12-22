@@ -32,6 +32,8 @@ export function imageRefFromFile(file: { id?: string; width?: number; height?: n
 
 export type FotoOp =
   | { tipo: 'portada-unidad'; unidad: string; ref: string }
+  | { tipo: 'logo-unidad'; unidad: string; ref: string }
+  | { tipo: 'logo-grupo'; ref: string }
   | { tipo: 'imagen-texto'; clave: string; ref: string }
   | { tipo: 'foto-agregar'; projectId: string; refs: string[] }
   | { tipo: 'foto-cambiar'; projectId: string; itemId: string; ref: string }
@@ -47,7 +49,8 @@ const cleanTitle = (v: unknown): string =>
 
 type Result = { ok: true; op: FotoOp } | { ok: false; error: string };
 
-/** Valida una operación de fotos. "ref" vacío en portadas e imágenes de texto = quitar la imagen. */
+/** Valida una operación de fotos. "ref" vacío en portadas e imágenes de texto = quitar la imagen;
+ *  en logos = volver al logo original del sitio. */
 export function validateFotoOp(payload: unknown): Result {
   const o = (payload && typeof payload === 'object' ? payload : {}) as Record<string, unknown>;
   const fail = (error: string): Result => ({ ok: false, error });
@@ -58,6 +61,13 @@ export function validateFotoOp(payload: unknown): Result {
       if (typeof o.unidad !== 'string' || !UNIT_SLUGS.includes(o.unidad)) return fail('Unidad no válida.');
       if (!refOrEmpty(o.ref)) return fail('La imagen no es válida.');
       return { ok: true, op: { tipo: 'portada-unidad', unidad: o.unidad, ref: o.ref as string } };
+    case 'logo-unidad':
+      if (typeof o.unidad !== 'string' || !UNIT_SLUGS.includes(o.unidad)) return fail('Unidad no válida.');
+      if (!refOrEmpty(o.ref)) return fail('La imagen no es válida.');
+      return { ok: true, op: { tipo: 'logo-unidad', unidad: o.unidad, ref: o.ref as string } };
+    case 'logo-grupo':
+      if (!refOrEmpty(o.ref)) return fail('La imagen no es válida.');
+      return { ok: true, op: { tipo: 'logo-grupo', ref: o.ref as string } };
     case 'imagen-texto':
       if (typeof o.clave !== 'string' || !/^(inicio|nosotros)-[a-z0-9-]{1,40}$/.test(o.clave)) return fail('Ese texto no se puede editar.');
       if (!refOrEmpty(o.ref)) return fail('La imagen no es válida.');

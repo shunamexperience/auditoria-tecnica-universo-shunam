@@ -4,7 +4,7 @@
 // (/api/admin/subir-imagen) y la operación se aplica en /api/admin/fotos.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { UNITS } from '../../data/units';
-import { MAX_PHOTOS_PER_ADD, UPLOAD_MAX_SIDE, moveId } from '../../lib/admin/images';
+import { MAX_PHOTOS_PER_ADD, MAX_UPLOAD_BYTES, UPLOAD_MAX_SIDE, moveId } from '../../lib/admin/images';
 import type { AdminData } from '../../lib/admin/types';
 import type { pageScope } from '../../lib/admin/draft';
 
@@ -20,31 +20,37 @@ interface Album {
 
 // ---------------------------------------------------------------- red
 
-/** Reduce la foto a UPLOAD_MAX_SIDE px de lado mayor y la convierte a JPEG. */
-async function shrink(file: File): Promise<Blob> {
+/** Lado mayor de un logo al subirlo (se guarda en PNG para conservar el fondo transparente). */
+const LOGO_MAX_SIDE = 1600;
+
+/** Reduce la foto a UPLOAD_MAX_SIDE px de lado mayor y la convierte a JPEG (o a PNG transparente si es logo). */
+async function shrink(file: File, logo = false): Promise<Blob> {
   const bitmap = await createImageBitmap(file).catch(() => null);
   if (!bitmap) throw new Error(`No pudimos abrir "${file.name}". Usa una foto JPG, PNG o WebP.`);
-  const scale = Math.min(1, UPLOAD_MAX_SIDE / Math.max(bitmap.width, bitmap.height));
+  const scale = Math.min(1, (logo ? LOGO_MAX_SIDE : UPLOAD_MAX_SIDE) / Math.max(bitmap.width, bitmap.height));
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Tu navegador no pudo preparar la foto.');
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  if (!logo) {
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
   ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
-  const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, 'image/jpeg', 0.86));
+  const blob = await new Promise<Blob | null>((ok) => (logo ? canvas.toBlob(ok, 'image/png') : canvas.toBlob(ok, 'image/jpeg', 0.86)));
   if (!blob) throw new Error('Tu navegador no pudo preparar la foto.');
   return blob;
 }
 
-async function upload(file: File): Promise<{ ref: string; url: string }> {
-  const body = await shrink(file);
+async function upload(file: File, logo = false): Promise<{ ref: string; url: string }> {
+  const body = await shrink(file, logo);
+  if (body.size > MAX_UPLOAD_BYTES) throw new Error('El archivo sigue siendo muy pesado; usa una imagen más pequeña.');
   const r = await fetch('/api/admin/subir-imagen', {
     method: 'POST',
     credentials: 'same-origin',
-    headers: { 'Content-Type': 'image/jpeg', 'X-File-Name': encodeURIComponent(file.name).slice(0, 120) },
+    headers: { 'Content-Type': logo ? 'image/png' : 'image/jpeg', 'X-File-Name': encodeURIComponent(file.name).slice(0, 120) },
     body,
   });
   const data = await r.json().catch(() => ({}));
@@ -87,9 +93,14 @@ function PickButton(props: { label: string; multiple?: boolean; disabled?: boole
   );
 }
 
-function Thumb({ src, alt, wide }: { src: string; alt: string; wide?: boolean }) {
+function Thumb({ src, alt, wide, fit }: { src: string; alt: string; wide?: boolean; fit?: boolean }) {
   return src ? (
-    <img src={src} alt={alt} loading="lazy" className={`${wide ? 'aspect-video' : 'aspect-square'} w-full rounded-md bg-muted object-cover`} />
+    <img
+      src={src}
+      alt={alt}
+      loading="lazy"
+      className={`${wide ? 'aspect-video' : 'aspect-square'} w-full rounded-md ${fit ? 'bg-neutral-800 object-contain p-3' : 'bg-muted object-cover'}`}
+    />
   ) : (
     <div className={`${wide ? 'aspect-video' : 'aspect-square'} grid w-full place-items-center rounded-md border border-dashed border-border text-sm text-muted-foreground`}>
       Sin imagen
@@ -99,13 +110,24 @@ function Thumb({ src, alt, wide }: { src: string; alt: string; wide?: boolean })
 
 // ---------------------------------------------------------------- pestaña
 
-type Slot = { key: string; label: string; current: string; op: (ref: string) => Record<string, unknown> };
+type Slot = {
+  key: string;
+  label: string;
+  current: string;
+  op: (ref: string) => Record<string, unknown>;
+  /** Logo: se sube en PNG y "Quitar" vuelve al logo original. */
+  logo?: boolean;
+  /** Solo logos: el dueño ya subió uno propio. */
+  propio?: boolean;
+};
+
+export type SlotKind = 'unidad' | 'texto' | 'logo' | 'grupo';
 
 export default function PhotosTab(props: {
   data: AdminData;
   scope: ReturnType<typeof pageScope>;
-  /** Actualiza la vista previa guardada de una portada o imagen de texto. */
-  onSlotSaved: (kind: 'unidad' | 'texto', key: string, url: string) => void;
+  /** Actualiza la vista previa guardada de una portada, imagen de texto o logo. */
+  onSlotSaved: (kind: SlotKind, key: string, url: string) => void;
 }) {
   const { data, scope, onSlotSaved } = props;
   const [busy, setBusy] = useState('');
@@ -135,24 +157,66 @@ export default function PhotosTab(props: {
     const t = texto(clave);
     return t ? { key: `texto:${clave}`, label, current: t.imagen, op: (ref) => ({ tipo: 'imagen-texto', clave, ref }) } : null;
   };
+  const logoSlot = (slug: string): Slot | null => {
+    const u = data.unidades.find((x) => x.slug === slug);
+    return u
+      ? { key: `logo:${slug}`, label: `Logo de ${u.nombre}`, current: u.logo, logo: true, propio: u.logoPropio, op: (ref) => ({ tipo: 'logo-unidad', unidad: slug, ref }) }
+      : null;
+  };
   const all = [
     textSlot('inicio-grupo', 'Inicio · imagen de "El grupo"'),
     textSlot('nosotros-historia', 'Nosotros · imagen de la historia'),
     ...data.unidades.map((u) => unitSlot(u.slug)),
   ].filter((s): s is Slot => Boolean(s));
+  const logos = [
+    { key: 'grupo:shunam', label: 'Emblema de Shunam (encabezado y pie)', current: data.logoGrupo.url, logo: true, propio: data.logoGrupo.propio, op: (ref: string) => ({ tipo: 'logo-grupo', ref }) },
+    ...data.unidades.map((u) => logoSlot(u.slug)),
+  ].filter((s): s is Slot => Boolean(s));
   const here =
     scope.kind === 'unidad' ? `unidad:${scope.slug}` : scope.kind === 'inicio' ? 'texto:inicio-grupo' : scope.kind === 'nosotros' ? 'texto:nosotros-historia' : '';
+  const hereLogo = scope.kind === 'unidad' ? `logo:${scope.slug}` : 'grupo:shunam';
   slots.push(...all.filter((s) => s.key === here), ...all.filter((s) => s.key !== here));
+  const logoSlots = [...logos.filter((s) => s.key === hereLogo), ...logos.filter((s) => s.key !== hereLogo)];
 
   function saveSlot(slot: Slot, file: File | null) {
-    run(file ? 'Subiendo la foto' : 'Quitando la imagen', async () => {
-      const up = file ? await upload(file) : { ref: '', url: '' };
+    run(file ? 'Subiendo la foto' : slot.logo ? 'Volviendo al logo original' : 'Quitando la imagen', async () => {
+      const up = file ? await upload(file, slot.logo) : { ref: '', url: '' };
       await fotoOp(slot.op(up.ref));
-      const [kind, key] = slot.key.split(':') as ['unidad' | 'texto', string];
+      const [kind, key] = slot.key.split(':') as [SlotKind, string];
       onSlotSaved(kind, key, up.url);
+      if (slot.logo) return file ? `${slot.label}: guardado. Recarga la página para verlo.` : `${slot.label}: vuelve el original. Recarga la página para verlo.`;
       return file ? `${slot.label}: guardada. Recarga la página para verla.` : `${slot.label}: quitada.`;
     });
   }
+
+  const slotList = (list: Slot[], marked: string) => (
+    <ul className="mt-3 grid gap-4 sm:grid-cols-2">
+      {list.map((slot) => (
+        <li key={slot.key} className="rounded-md border border-border p-3">
+          <p className="mb-2 text-sm font-medium">
+            {slot.label}
+            {slot.key === marked && <span className="ml-2 text-primary">· esta página</span>}
+          </p>
+          <Thumb src={slot.current} alt={slot.label} wide fit={slot.logo} />
+          <div className="mt-2 flex flex-wrap gap-2">
+            <PickButton label={slot.current ? 'Cambiar' : 'Poner foto'} disabled={!!busy} onPick={(f) => saveSlot(slot, f[0])} />
+            {(slot.logo ? slot.propio : slot.current) && (
+              <button
+                type="button"
+                className={danger}
+                disabled={!!busy}
+                onClick={() =>
+                  window.confirm(slot.logo ? `¿Volver al logo original en "${slot.label}"?` : `¿Quitar la imagen de "${slot.label}"?`) && saveSlot(slot, null)
+                }
+              >
+                {slot.logo ? 'Volver al original' : 'Quitar'}
+              </button>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
 
   return (
     <div className="space-y-8 py-4">
@@ -165,30 +229,13 @@ export default function PhotosTab(props: {
 
       <section>
         <h3 className="text-lg font-bold">Portadas e imágenes</h3>
-        <ul className="mt-3 grid gap-4 sm:grid-cols-2">
-          {slots.map((slot) => (
-            <li key={slot.key} className="rounded-md border border-border p-3">
-              <p className="mb-2 text-sm font-medium">
-                {slot.label}
-                {slot.key === here && <span className="ml-2 text-primary">· esta página</span>}
-              </p>
-              <Thumb src={slot.current} alt={slot.label} wide />
-              <div className="mt-2 flex flex-wrap gap-2">
-                <PickButton label={slot.current ? 'Cambiar' : 'Poner foto'} disabled={!!busy} onPick={(f) => saveSlot(slot, f[0])} />
-                {slot.current && (
-                  <button
-                    type="button"
-                    className={danger}
-                    disabled={!!busy}
-                    onClick={() => window.confirm(`¿Quitar la imagen de "${slot.label}"?`) && saveSlot(slot, null)}
-                  >
-                    Quitar
-                  </button>
-                )}
-              </div>
-            </li>
-          ))}
-        </ul>
+        {slotList(slots, here)}
+      </section>
+
+      <section>
+        <h3 className="text-lg font-bold">Logos</h3>
+        <p className="mt-1 text-sm text-muted-foreground">Usa un PNG con fondo transparente para que se vea limpio sobre el fondo oscuro.</p>
+        {slotList(logoSlots, hereLogo)}
       </section>
 
       <Galleries unidad={unidad} setUnidad={setUnidad} busy={busy} run={run} />

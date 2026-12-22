@@ -4,6 +4,10 @@
 import { queryItems } from '../../wix/cms/items';
 
 export const SETTINGS_COLLECTION = 'Ajustes';
+/** Clave de la fila de Ajustes con el emblema de Shunam (valor: referencia wix:image://). */
+export const GROUP_LOGO_KEY = 'logo-grupo';
+export { GROUP_LOGO_DEFAULT } from '../../data/brand';
+import { GROUP_LOGO_DEFAULT } from '../../data/brand';
 
 export interface SiteSettings {
   /** Solo dígitos con lada de país (p. ej. 529981234567), o null si no es válido. */
@@ -14,6 +18,8 @@ export interface SiteSettings {
   ubicacion: string | null;
   horario: string | null;
   redes: { nombre: 'Instagram' | 'Facebook' | 'TikTok'; url: string }[];
+  /** Emblema de Shunam (marca madre): imagen del CMS o el archivo de public/marca. */
+  logo: string;
 }
 
 export const EMPTY_SETTINGS: SiteSettings = {
@@ -24,6 +30,7 @@ export const EMPTY_SETTINGS: SiteSettings = {
   ubicacion: null,
   horario: null,
   redes: [],
+  logo: GROUP_LOGO_DEFAULT,
 };
 
 function text(value: unknown): string | null {
@@ -86,6 +93,7 @@ export function toSettings(rows: Record<string, unknown>[]): SiteSettings {
     ubicacion: text(byKey.get('ubicacion')),
     horario: text(byKey.get('horario')),
     redes,
+    logo: text(byKey.get(GROUP_LOGO_KEY)) ?? GROUP_LOGO_DEFAULT,
   };
 }
 

@@ -3,6 +3,7 @@
 // horizontal en móvil.
 import { unitSubnav } from '../../data/navigation';
 import type { Unit } from '../../data/units';
+import { logoSrc } from '../../wix/media';
 
 interface Props {
   unit: Unit;
@@ -14,7 +15,11 @@ const links = unitSubnav(unit);
 <nav aria-label={`Navegación de ${unit.name}`} class="sticky top-16 z-40 border-b border-border bg-background/90 backdrop-blur-md">
   <div class="flex h-14 items-center gap-6 overflow-x-auto px-5 sm:px-8 lg:px-12">
     <span class="flex shrink-0 items-center gap-2.5 font-display text-xl font-bold">
-      <span aria-hidden="true" class="size-2.5 rounded-full bg-primary"></span>
+      {unit.logo ? (
+        <img src={logoSrc(unit.logo, 200, 72)} alt="" height="32" class="h-8 w-auto max-w-24 rounded object-contain" />
+      ) : (
+        <span aria-hidden="true" class="size-2.5 rounded-full bg-primary"></span>
+      )}
       {unit.name}
     </span>
     <ul class="flex shrink-0 items-center gap-5 text-[0.9375rem]">

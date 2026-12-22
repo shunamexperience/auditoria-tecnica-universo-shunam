@@ -20,6 +20,7 @@ export function mergeUnit(base: Unit, row: Record<string, unknown> | undefined):
     description: text(row.descripcion) ?? base.description,
     galleryCollectionSlug: text(row.coleccionGaleria) ?? base.galleryCollectionSlug,
     image: text(row.imagen) ?? base.image ?? null,
+    logo: text(row.logo) ?? base.logo ?? null,
   };
 }
 

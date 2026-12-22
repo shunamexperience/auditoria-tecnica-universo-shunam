@@ -14,8 +14,9 @@ import { files } from '@wix/media';
 import { collections, projectItems, projects } from '@wix/portfolio';
 import { UNITS } from '../../data/units';
 import { TEXTS_COLLECTION } from '../content/texts';
+import { GROUP_LOGO_KEY, SETTINGS_COLLECTION } from '../content/settings';
 import { UNITS_COLLECTION } from '../content/units';
-import { imgSrc } from '../../wix/media';
+import { imgSrc, logoSrc } from '../../wix/media';
 import { imageRefFromFile, type FotoOp } from './images';
 import { AdminError } from './server';
 
@@ -24,6 +25,7 @@ type Row = Record<string, any> & { _id: string };
 const elevatedUploadUrl = auth.elevate(files.generateFileUploadUrl);
 const elevatedQuery = auth.elevate(items.query as (c: string, q: object, o?: object) => Promise<{ items: Row[] }>);
 const elevatedPatch = auth.elevate(items.patch as unknown as (c: string, id: string, mods: object[]) => Promise<Row>);
+const elevatedInsert = auth.elevate(items.insert as unknown as (c: string, item: object) => Promise<Row>);
 const elevatedQueryCollections = auth.elevate(collections.listCollections);
 const elevatedGetProject = auth.elevate(projects.getProject);
 const elevatedListProjects = auth.elevate(projects.listProjects);
@@ -54,7 +56,7 @@ export async function uploadImage(body: ArrayBuffer, mimeType: string, fileName:
     filename: image.filename ?? file.displayName ?? fileName,
   });
   if (!ref) throw new Error('upload: unexpected response');
-  return { ref, url: imgSrc(ref, 480, 480) };
+  return { ref, url: logoSrc(ref, 480, 480) };
 }
 
 // ---------------------------------------------------------------- galerías (Wix Portfolio)
@@ -131,11 +133,11 @@ export async function readGallery(unidad: string): Promise<AdminGallery> {
 
 // ---------------------------------------------------------------- escrituras
 
-async function patchImage(collection: string, id: string, ref: string): Promise<void> {
+async function patchImage(collection: string, id: string, ref: string, field = 'imagen'): Promise<void> {
   await elevatedPatch(collection, id, [
     ref
-      ? { fieldPath: 'imagen', action: 'SET_FIELD', setFieldOptions: { value: ref } }
-      : { fieldPath: 'imagen', action: 'REMOVE_FIELD' },
+      ? { fieldPath: field, action: 'SET_FIELD', setFieldOptions: { value: ref } }
+      : { fieldPath: field, action: 'REMOVE_FIELD' },
   ]);
 }
 
@@ -152,6 +154,19 @@ export async function applyFotoOp(op: FotoOp): Promise<void> {
     case 'portada-unidad': {
       const row = await rowBy(UNITS_COLLECTION, 'slug', op.unidad);
       await patchImage(UNITS_COLLECTION, row._id, op.ref);
+      return;
+    }
+    case 'logo-unidad': {
+      const row = await rowBy(UNITS_COLLECTION, 'slug', op.unidad);
+      await patchImage(UNITS_COLLECTION, row._id, op.ref, 'logo');
+      return;
+    }
+    case 'logo-grupo': {
+      // Ajustes → fila "logo-grupo" (valor = referencia wix:image://; vacío = emblema original).
+      const res = await elevatedQuery(SETTINGS_COLLECTION, { filter: { clave: GROUP_LOGO_KEY }, cursorPaging: { limit: 1 } }, { consistentRead: true });
+      const row = res.items?.[0];
+      if (row) await elevatedPatch(SETTINGS_COLLECTION, row._id, [{ fieldPath: 'valor', action: 'SET_FIELD', setFieldOptions: { value: op.ref } }]);
+      else if (op.ref) await elevatedInsert(SETTINGS_COLLECTION, { clave: GROUP_LOGO_KEY, valor: op.ref });
       return;
     }
     case 'imagen-texto': {
