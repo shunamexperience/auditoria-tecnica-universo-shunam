@@ -221,3 +221,9 @@ Página de trabajo **/propuestas** (sin indexar ni enlazar desde el menú) para 
   - Sin desbordes ni errores.
   - La portada no lleva noindex.
 - `/propuestas/marea` sigue disponible como página oculta.
+
+### Fase 7.6 · Páginas de propuestas borradas
+
+- A pedido del dueño se borraron `src/pages/propuestas/` (índice, `[id]`, fondos y marea) y `src/components/propuestas/`.
+- La portada Marea vive en `pages/index.astro` y no dependía de esas páginas.
+- Los fondos `fx/BgBokeh` y `fx/BgAurora` se conservan, aunque ya no los usa ninguna página.
