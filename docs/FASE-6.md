@@ -209,3 +209,15 @@ Página de trabajo **/propuestas** (sin indexar ni enlazar desde el menú) para 
 - **Fondo oscuro:** fuera de las unidades las ondas quedan al 0.14, así que se quitaron los velos detrás de los textos (`.tide-ink`).
 - **Color por unidad:** al llegar a una unidad, todo el fondo toma solo su color. Aparece el tinte de la unidad (`[data-tint]`, su tono profundo de `data/palettes.ts`) junto con su onda y su foto, y las otras cinco desaparecen. El cambio sigue al scroll y solo anima opacity y transform.
 - **Botones flotantes:** en la portada Marea, `.btn-primary`, `.btn-ghost` y «Nuestros servicios» (`[data-float-btn]`) tienen sombra con brillo y un vaivén suave (propiedad `translate`). Crecen al pasar el cursor o al tocarlos (propiedad `scale`). Con «reducir movimiento» quedan quietos.
+
+### Fase 7.5 · Marea publicada como página de inicio
+
+- `pages/index.astro` ahora usa `HomeMarea` con `loadHome()`.
+- Revisión en el sitio publicado (390 px y 1440 px):
+  - Botones «Nuestros servicios» en las seis promociones.
+  - Orden del héroe y clic en «Explorar el universo».
+  - Cinco fotos dentro de las ondas al 30 %.
+  - Botones flotando.
+  - Sin desbordes ni errores.
+  - La portada no lleva noindex.
+- `/propuestas/marea` sigue disponible como página oculta.
