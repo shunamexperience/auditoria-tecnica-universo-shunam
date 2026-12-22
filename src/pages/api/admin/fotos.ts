@@ -1,12 +1,13 @@
 // /api/admin/fotos — galerías y portadas del modo edición. Solo el dueño.
 // GET ?unidad=<slug> → álbumes de la galería de esa unidad con sus fotos.
+// GET ?seccion=banner → promociones del banner de Inicio (también las ocultas).
 // POST { tipo, … } → una operación (lib/admin/images.ts); se aplica al momento.
 import type { APIRoute } from 'astro';
 import { UNITS } from '../../../data/units';
 import { isSameOrigin } from '../../../lib/admin/access';
 import { validateFotoOp } from '../../../lib/admin/images';
 import { AdminError, getAdminSession } from '../../../lib/admin/server';
-import { applyFotoOp, readGallery } from '../../../lib/admin/photos-server';
+import { applyFotoOp, readGallery, readPromos } from '../../../lib/admin/photos-server';
 import { json, readJson } from './_http';
 
 export const prerender = false;
@@ -14,6 +15,14 @@ export const prerender = false;
 export const GET: APIRoute = async ({ url }) => {
   const session = await getAdminSession();
   if (!session.admin) return json(session.loggedIn ? 403 : 401, { error: 'Solo el administrador puede ver esto.' });
+  if (url.searchParams.get('seccion') === 'banner') {
+    try {
+      return json(200, { promos: await readPromos() });
+    } catch (error) {
+      console.error('[admin] banner GET failed', error instanceof Error ? error.message : 'unknown');
+      return json(502, { error: 'No pudimos cargar el banner. Intenta de nuevo.' });
+    }
+  }
   const unidad = url.searchParams.get('unidad') ?? '';
   if (!UNITS.some((u) => u.slug === unidad)) return json(400, { error: 'Unidad no válida.' });
   try {

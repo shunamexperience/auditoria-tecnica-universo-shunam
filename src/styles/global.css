@@ -205,3 +205,27 @@ html.admin-edit body {
 html.admin-edit [data-whatsapp] {
   display: none;
 }
+
+/* Banner principal de Inicio (components/home/PromoBanner.tsx): acercamiento lento de la foto
+   activa y barra de progreso de cada diapositiva. Con "reducir movimiento" no se usan. */
+@keyframes promo-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+@keyframes promo-progress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+.promo-zoom {
+  animation: promo-zoom 9s ease-out forwards;
+}
+.promo-progress {
+  width: 0%;
+  animation-name: promo-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .promo-zoom,
+  .promo-progress { animation: none; }
+}

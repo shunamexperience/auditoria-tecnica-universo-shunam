@@ -4,7 +4,7 @@
 // (/api/admin/subir-imagen) y la operación se aplica en /api/admin/fotos.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { UNITS } from '../../data/units';
-import { MAX_PHOTOS_PER_ADD, MAX_UPLOAD_BYTES, UPLOAD_MAX_SIDE, moveId } from '../../lib/admin/images';
+import { MAX_PHOTOS_PER_ADD, MAX_PROMOS, MAX_UPLOAD_BYTES, UPLOAD_MAX_SIDE, moveId, type PromoTextos } from '../../lib/admin/images';
 import type { AdminData } from '../../lib/admin/types';
 import type { pageScope } from '../../lib/admin/draft';
 
@@ -226,6 +226,8 @@ export default function PhotosTab(props: {
       <p className="min-h-5 text-sm" role="status" aria-live="polite">
         {msg}
       </p>
+
+      <BannerSection busy={busy} run={run} />
 
       <section>
         <h3 className="text-lg font-bold">Portadas e imágenes</h3>
@@ -485,5 +487,197 @@ function AlbumCard(props: {
         </div>
       )}
     </li>
+  );
+}
+
+// ---------------------------------------------------------------- banner de Inicio
+
+interface Promo extends PromoTextos {
+  id: string;
+  activo: boolean;
+  imagen: string;
+}
+
+const input = 'mt-1 w-full rounded-md border border-border bg-background px-3 py-2.5 text-base';
+const EMPTY_TEXTS: PromoTextos = { titulo: '', texto: '', boton: '', enlace: '' };
+
+function PromoFields(props: { value: PromoTextos; onChange: (v: PromoTextos) => void }) {
+  const { value, onChange } = props;
+  const set = (k: keyof PromoTextos) => (e: { target: { value: string } }) => onChange({ ...value, [k]: e.target.value });
+  return (
+    <div className="grid gap-2">
+      <label className="block text-sm">
+        Título
+        <input className={input} maxLength={90} value={value.titulo} onChange={set('titulo')} placeholder="Por ejemplo: Paquetes de XV años" />
+      </label>
+      <label className="block text-sm">
+        Texto
+        <textarea className={input} rows={2} maxLength={220} value={value.texto} onChange={set('texto')} />
+      </label>
+      <div className="grid gap-2 sm:grid-cols-2">
+        <label className="block text-sm">
+          Texto del botón
+          <input className={input} maxLength={40} value={value.boton} onChange={set('boton')} placeholder="Cotizar" />
+        </label>
+        <label className="block text-sm">
+          Enlace del botón
+          <input className={input} maxLength={300} value={value.enlace} onChange={set('enlace')} placeholder="/cotizar o https://…" inputMode="url" />
+        </label>
+      </div>
+      <p className="text-xs text-muted-foreground">El enlace puede ser una página del sitio (/cotizar, /ajaw, /leemba…) o una dirección que empiece con https://. Sin enlace, la promoción no lleva botón.</p>
+    </div>
+  );
+}
+
+function BannerSection(props: { busy: string; run: (label: string, fn: () => Promise<string | void>) => Promise<void> }) {
+  const { busy, run } = props;
+  const [promos, setPromos] = useState<Promo[] | null>(null);
+  const [error, setError] = useState('');
+  const [drafts, setDrafts] = useState<Record<string, PromoTextos>>({});
+  const [nueva, setNueva] = useState<PromoTextos>(EMPTY_TEXTS);
+
+  const load = useCallback(() => {
+    setError('');
+    fetch('/api/admin/fotos?seccion=banner', { credentials: 'same-origin', cache: 'no-store' })
+      .then(async (r) => {
+        const body = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(body.error || 'No pudimos cargar el banner.');
+        return body.promos as Promo[];
+      })
+      .then((list) => {
+        setPromos(list);
+        setDrafts(Object.fromEntries(list.map((p) => [p.id, { titulo: p.titulo, texto: p.texto, boton: p.boton, enlace: p.enlace }])));
+      })
+      .catch((e: Error) => setError(e.message));
+  }, []);
+  useEffect(load, [load]);
+
+  const act = (label: string, fn: () => Promise<string | void>) =>
+    run(label, async () => {
+      const r = await fn();
+      load();
+      return r;
+    });
+
+  const changed = (p: Promo) => {
+    const d = drafts[p.id];
+    return d && (d.titulo !== p.titulo || d.texto !== p.texto || d.boton !== p.boton || d.enlace !== p.enlace);
+  };
+
+  return (
+    <section>
+      <h3 className="text-lg font-bold">Banner principal (Inicio)</h3>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Las promociones van cambiando solas en la parte de arriba de Inicio. Usa fotos horizontales; en el teléfono se recortan al centro.
+      </p>
+      {error && (
+        <div className="mt-3 rounded-md border border-destructive p-3 text-sm">
+          {error}{' '}
+          <button type="button" className={small} onClick={load}>
+            Reintentar
+          </button>
+        </div>
+      )}
+      {!promos && !error && <p className="mt-3 text-sm text-muted-foreground">Cargando promociones…</p>}
+      {promos && (
+        <ol className="mt-3 space-y-4">
+          {promos.length === 0 && <li className="text-sm text-muted-foreground">Todavía no hay promociones: agrega la primera abajo.</li>}
+          {promos.map((p, i) => (
+            <li key={p.id} className={`rounded-md border p-3 ${p.activo ? 'border-border' : 'border-dashed border-border opacity-80'}`}>
+              <p className="mb-2 text-sm font-medium">
+                {i + 1}. {p.titulo || 'Sin título'} {!p.activo && <span className="text-muted-foreground">· oculta</span>}
+              </p>
+              <div className="grid gap-3 sm:grid-cols-[14rem_1fr]">
+                <div>
+                  <Thumb src={p.imagen} alt={p.titulo} wide />
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <PickButton
+                      label="Cambiar foto"
+                      disabled={!!busy}
+                      onPick={(f) =>
+                        act('Subiendo la foto', async () => {
+                          const up = await upload(f[0]);
+                          await fotoOp({ tipo: 'promo-imagen', id: p.id, ref: up.ref });
+                          return 'Foto de la promoción cambiada.';
+                        })
+                      }
+                    />
+                  </div>
+                </div>
+                <div>
+                  <PromoFields value={drafts[p.id] ?? EMPTY_TEXTS} onChange={(v) => setDrafts({ ...drafts, [p.id]: v })} />
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      className="rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-40"
+                      disabled={!!busy || !changed(p)}
+                      onClick={() => act('Guardando la promoción', async () => {
+                        await fotoOp({ tipo: 'promo-editar', id: p.id, textos: drafts[p.id] });
+                        return 'Promoción guardada.';
+                      })}
+                    >
+                      Guardar textos
+                    </button>
+                    <button type="button" className={small} disabled={!!busy || i === 0} aria-label="Subir" onClick={() => act('Cambiando el orden', async () => { await fotoOp({ tipo: 'promo-orden', ids: moveId(promos.map((x) => x.id), i, -1) }); })}>
+                      ↑
+                    </button>
+                    <button type="button" className={small} disabled={!!busy || i === promos.length - 1} aria-label="Bajar" onClick={() => act('Cambiando el orden', async () => { await fotoOp({ tipo: 'promo-orden', ids: moveId(promos.map((x) => x.id), i, 1) }); })}>
+                      ↓
+                    </button>
+                    <button
+                      type="button"
+                      className={small}
+                      disabled={!!busy}
+                      onClick={() => act(p.activo ? 'Ocultando' : 'Mostrando', async () => {
+                        await fotoOp({ tipo: 'promo-visible', id: p.id, activo: !p.activo });
+                        return p.activo ? 'Promoción oculta: ya no sale en el banner.' : 'Promoción visible en el banner.';
+                      })}
+                    >
+                      {p.activo ? 'Ocultar' : 'Mostrar'}
+                    </button>
+                    <button
+                      type="button"
+                      className={danger}
+                      disabled={!!busy}
+                      onClick={() =>
+                        window.confirm(`¿Borrar la promoción "${p.titulo || i + 1}"? No se puede deshacer.`) &&
+                        act('Borrando la promoción', async () => {
+                          await fotoOp({ tipo: 'promo-borrar', id: p.id });
+                          return 'Promoción borrada.';
+                        })
+                      }
+                    >
+                      Borrar
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+      {promos && promos.length < MAX_PROMOS && (
+        <div className="mt-6 rounded-md border border-dashed border-border p-3">
+          <p className="mb-2 text-sm font-medium">Nueva promoción</p>
+          <PromoFields value={nueva} onChange={setNueva} />
+          <div className="mt-3">
+            <PickButton
+              label="Elegir foto y crear"
+              disabled={!!busy || !nueva.titulo.trim()}
+              className="rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-40"
+              onPick={(f) =>
+                act('Creando la promoción', async () => {
+                  const up = await upload(f[0]);
+                  await fotoOp({ tipo: 'promo-crear', ref: up.ref, textos: nueva });
+                  setNueva(EMPTY_TEXTS);
+                  return 'Promoción creada: ya sale en el banner.';
+                })
+              }
+            />
+            {!nueva.titulo.trim() && <p className="mt-1 text-xs text-muted-foreground">Escribe primero el título.</p>}
+          </div>
+        </div>
+      )}
+    </section>
   );
 }

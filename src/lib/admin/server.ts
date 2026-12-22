@@ -15,6 +15,7 @@ import { items } from '@wix/data';
 import { members } from '@wix/members';
 import { secrets } from '@wix/secrets';
 import { ADMIN_SECRET_NAME, isAdminMember, parseAdminEmails } from './access';
+import { elevatedPatch, setFields } from './patch';
 import type { AdminOp, QuoteStatus, ServiciosOp } from './edit';
 import { GROUP_LOGO_DEFAULT, GROUP_LOGO_KEY, SETTINGS_COLLECTION } from '../content/settings';
 import { TEXTS_COLLECTION } from '../content/texts';
@@ -31,9 +32,6 @@ type Row = Record<string, any> & { _id: string };
 
 const elevatedQuery = auth.elevate(items.query as (c: string, q: object, o?: object) => Promise<{ items: Row[] }>);
 const elevatedGet = auth.elevate(items.get);
-const elevatedPatch = auth.elevate(
-  items.patch as unknown as (c: string, id: string, mods: object[], o?: object) => Promise<Row>,
-);
 const elevatedInsert = auth.elevate(items.insert);
 const elevatedSecret = auth.elevate(secrets.getSecretValue);
 
@@ -77,12 +75,7 @@ async function queryAll(collection: string, filter: object = {}, sort: object[] 
  * Docs: https://dev.wix.com/docs/api-reference/business-solutions/cms/data-items/patch-data-item
  */
 async function patchRow(collection: string, id: string, fields: Record<string, unknown>): Promise<void> {
-  const mods = Object.entries(fields).map(([fieldPath, value]) => ({
-    fieldPath,
-    action: 'SET_FIELD',
-    setFieldOptions: { value },
-  }));
-  if (mods.length) await elevatedPatch(collection, id, mods);
+  if (Object.keys(fields).length) await elevatedPatch(collection, id, setFields(fields));
 }
 
 export class AdminError extends Error {}

@@ -1,6 +1,7 @@
 // Reglas puras de las fotos del modo edición (sin llamadas a Wix): qué se puede subir y qué
 // operaciones acepta /api/admin/fotos. Se prueban en tests/admin-images.test.ts.
 import { UNITS } from '../../data/units';
+import { safePromoLink } from '../content/promo-link';
 
 /** Tipos de imagen aceptados al subir (el navegador las convierte a JPEG antes de enviarlas). */
 export const UPLOAD_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
@@ -30,10 +31,42 @@ export function imageRefFromFile(file: { id?: string; width?: number; height?: n
   return `wix:image://v1/${id}/${name}${size}`;
 }
 
+/** Textos de una diapositiva del banner de Inicio. */
+export interface PromoTextos {
+  titulo: string;
+  texto: string;
+  boton: string;
+  enlace: string;
+}
+export const MAX_PROMOS = 12;
+const PROMO_ID_RE = /^[0-9a-f-]{36}$/i;
+
+const clip = (v: unknown, max: number): string =>
+  typeof v === 'string' ? v.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, ' ').trim().slice(0, max) : '';
+
+/** Valida los textos de una promoción; el enlace solo puede ser una página del sitio o https. */
+export function validatePromoTextos(v: unknown): { ok: true; textos: PromoTextos } | { ok: false; error: string } {
+  const o = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
+  const titulo = clip(o.titulo, 90);
+  const texto = clip(o.texto, 220);
+  const boton = clip(o.boton, 40);
+  const rawLink = typeof o.enlace === 'string' ? o.enlace.trim() : '';
+  const enlace = safePromoLink(rawLink);
+  if (!titulo) return { ok: false, error: 'Escribe el título de la promoción.' };
+  if (rawLink && !enlace) return { ok: false, error: 'El enlace debe empezar con "/" (una página del sitio) o con "https://".' };
+  return { ok: true, textos: { titulo, texto, boton, enlace } };
+}
+
 export type FotoOp =
   | { tipo: 'portada-unidad'; unidad: string; ref: string }
   | { tipo: 'logo-unidad'; unidad: string; ref: string }
   | { tipo: 'logo-grupo'; ref: string }
+  | { tipo: 'promo-crear'; ref: string; textos: PromoTextos }
+  | { tipo: 'promo-editar'; id: string; textos: PromoTextos }
+  | { tipo: 'promo-imagen'; id: string; ref: string }
+  | { tipo: 'promo-visible'; id: string; activo: boolean }
+  | { tipo: 'promo-borrar'; id: string }
+  | { tipo: 'promo-orden'; ids: string[] }
   | { tipo: 'imagen-texto'; clave: string; ref: string }
   | { tipo: 'foto-agregar'; projectId: string; refs: string[] }
   | { tipo: 'foto-cambiar'; projectId: string; itemId: string; ref: string }
@@ -68,6 +101,33 @@ export function validateFotoOp(payload: unknown): Result {
     case 'logo-grupo':
       if (!refOrEmpty(o.ref)) return fail('La imagen no es válida.');
       return { ok: true, op: { tipo: 'logo-grupo', ref: o.ref as string } };
+    case 'promo-crear': {
+      if (!isImageRef(o.ref)) return fail('Elige una foto para la promoción.');
+      const t = validatePromoTextos(o.textos);
+      return t.ok ? { ok: true, op: { tipo: 'promo-crear', ref: o.ref, textos: t.textos } } : fail(t.error);
+    }
+    case 'promo-editar': {
+      if (typeof o.id !== 'string' || !PROMO_ID_RE.test(o.id)) return fail('Promoción no válida.');
+      const t = validatePromoTextos(o.textos);
+      return t.ok ? { ok: true, op: { tipo: 'promo-editar', id: o.id, textos: t.textos } } : fail(t.error);
+    }
+    case 'promo-imagen':
+      if (typeof o.id !== 'string' || !PROMO_ID_RE.test(o.id)) return fail('Promoción no válida.');
+      if (!isImageRef(o.ref)) return fail('La imagen no es válida.');
+      return { ok: true, op: { tipo: 'promo-imagen', id: o.id, ref: o.ref } };
+    case 'promo-visible':
+      if (typeof o.id !== 'string' || !PROMO_ID_RE.test(o.id)) return fail('Promoción no válida.');
+      if (typeof o.activo !== 'boolean') return fail('Falta indicar si se ve o no.');
+      return { ok: true, op: { tipo: 'promo-visible', id: o.id, activo: o.activo } };
+    case 'promo-borrar':
+      if (typeof o.id !== 'string' || !PROMO_ID_RE.test(o.id)) return fail('Promoción no válida.');
+      return { ok: true, op: { tipo: 'promo-borrar', id: o.id } };
+    case 'promo-orden': {
+      const ids = Array.isArray(o.ids) ? o.ids : [];
+      if (!ids.length || ids.length > 50 || !ids.every((x) => typeof x === 'string' && PROMO_ID_RE.test(x)) || new Set(ids).size !== ids.length)
+        return fail('Orden no válido.');
+      return { ok: true, op: { tipo: 'promo-orden', ids: ids as string[] } };
+    }
     case 'imagen-texto':
       if (typeof o.clave !== 'string' || !/^(inicio|nosotros)-[a-z0-9-]{1,40}$/.test(o.clave)) return fail('Ese texto no se puede editar.');
       if (!refOrEmpty(o.ref)) return fail('La imagen no es válida.');

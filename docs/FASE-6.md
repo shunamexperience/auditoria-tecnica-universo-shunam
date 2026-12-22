@@ -99,3 +99,34 @@ Parte 1 de 3 de la fase 6 (6.2: imágenes y galerías; 6.3: agregar, ocultar y b
 1. Abre /leemba en el celular: el logo aparece arriba del título y en la barra de la unidad.
 2. En Inicio, baja a las unidades: las tarjetas de Foto y Video, Print, Ajaw y Leemba llevan logo.
 3. Con sesión de dueño: Editar → Fotos → Logos → «Cambiar» en una unidad, sube un PNG y recarga la página. Después usa «Volver al original».
+
+## Fase 6.4 · Arreglo del guardado y banner principal
+
+**Error corregido (importante).** El modo edición guardaba **vacío** cada campo que se cambiaba: textos, servicios, precios, contacto, portadas y fotos. La causa: el código mandaba a `items.patch` del SDK la forma de la API REST (`setFieldOptions: { value }`), pero el SDK espera `{ fieldPath, action: 'SET_FIELD', value }`, y un `as unknown as` ocultaba el error de tipos. Ahora todos los cambios se arman en `src/lib/admin/patch.ts` con los tipos del SDK, y `tests/admin-patch.test.ts` falla si vuelve la forma incorrecta. Las fotos sí llegaban a Wix Media; lo que se perdía era el enlace a la página.
+
+**Datos restaurados en el CMS:**
+- Los 4 servicios de Print, con sus nombres, descripciones, orden y visibilidad originales.
+- El texto «¿Qué es Grupo Shunam?».
+- Las 3 fotos que el dueño subió: portada de Ajaw, imagen de «El grupo» en Inicio e imagen de la historia en Nosotros.
+
+**Lo que no se pudo recuperar:** lo que el dueño escribió entre el 21 y el 22 de diciembre (cambios en servicios de Print, ubicación y mensaje de WhatsApp). Wix lo guardó vacío y no quedó copia.
+
+**Banner principal de Inicio**
+- Colección `Promociones` del CMS: titulo, texto, imagen, boton, enlace, orden y activo. Lectura pública, escritura solo de administrador.
+- `components/home/PromoBanner.tsx` muestra la foto a pantalla completa.
+  - Cambia sola cada 6.5 s con una transición suave y un acercamiento lento de la foto.
+  - Tiene barras de progreso, flechas, botón de pausa, teclado (← →) y deslizar con el dedo.
+  - Se detiene con el ratón encima o con la pestaña oculta.
+  - Con «reducir movimiento» no avanza sola.
+- En el teléfono la foto se recorta en vertical; en computadora, en horizontal.
+- Modo edición → Fotos → Banner principal. Ahí el dueño:
+  - crea promociones (foto, título, texto, botón y enlace);
+  - cambia la foto o los textos;
+  - las ordena, las oculta o las borra.
+- El enlace solo puede ser una página del sitio («/…») o una dirección https (`lib/content/promo-link.ts`). Máximo 12 promociones.
+- Se cargaron 6 promociones iniciales, una por unidad, con fotos reales y sin precios.
+
+**Cómo probar**
+1. Abre Inicio: el banner cambia solo; desliza con el dedo o usa las flechas.
+2. Con sesión de dueño: Editar → Fotos → Banner principal → cambia un título → «Guardar textos» → recarga Inicio.
+3. Cambia el precio de un servicio en el modo edición, guarda y recarga: el precio debe quedar.

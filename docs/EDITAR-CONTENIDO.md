@@ -98,3 +98,12 @@ de desarrollo; están documentados en `README.md`.
 ### Logos
 
 En la pestaña **Fotos** del modo edición está la sección **Logos**: el emblema de Shunam, que se ve en el encabezado y el pie, y el logo de cada unidad. Usa un PNG con fondo transparente. «Volver al original» regresa al logo que trae el sitio.
+
+### Banner principal (Inicio)
+
+En **Fotos → Banner principal** están las promociones que cambian solas en la parte de arriba de Inicio. Puedes:
+- crear una nueva (título, texto, botón, enlace y foto);
+- cambiar su foto o sus textos (toca «Guardar textos»);
+- ordenarlas con ↑ ↓, ocultarlas o borrarlas.
+
+El enlace puede ser una página del sitio (por ejemplo `/cotizar` o `/ajaw`) o una dirección que empiece con `https://`. Usa fotos horizontales.

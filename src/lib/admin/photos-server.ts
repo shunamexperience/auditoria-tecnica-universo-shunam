@@ -16,16 +16,18 @@ import { UNITS } from '../../data/units';
 import { TEXTS_COLLECTION } from '../content/texts';
 import { GROUP_LOGO_KEY, SETTINGS_COLLECTION } from '../content/settings';
 import { UNITS_COLLECTION } from '../content/units';
+import { PROMOS_COLLECTION } from '../content/promos';
 import { imgSrc, logoSrc } from '../../wix/media';
-import { imageRefFromFile, type FotoOp } from './images';
+import { elevatedPatch, imageField, setFields } from './patch';
+import { MAX_PROMOS, imageRefFromFile, type FotoOp, type PromoTextos } from './images';
 import { AdminError } from './server';
 
 type Row = Record<string, any> & { _id: string };
 
 const elevatedUploadUrl = auth.elevate(files.generateFileUploadUrl);
 const elevatedQuery = auth.elevate(items.query as (c: string, q: object, o?: object) => Promise<{ items: Row[] }>);
-const elevatedPatch = auth.elevate(items.patch as unknown as (c: string, id: string, mods: object[]) => Promise<Row>);
 const elevatedInsert = auth.elevate(items.insert as unknown as (c: string, item: object) => Promise<Row>);
+const elevatedRemove = auth.elevate(items.remove as unknown as (c: string, id: string) => Promise<unknown>);
 const elevatedQueryCollections = auth.elevate(collections.listCollections);
 const elevatedGetProject = auth.elevate(projects.getProject);
 const elevatedListProjects = auth.elevate(projects.listProjects);
@@ -134,11 +136,7 @@ export async function readGallery(unidad: string): Promise<AdminGallery> {
 // ---------------------------------------------------------------- escrituras
 
 async function patchImage(collection: string, id: string, ref: string, field = 'imagen'): Promise<void> {
-  await elevatedPatch(collection, id, [
-    ref
-      ? { fieldPath: field, action: 'SET_FIELD', setFieldOptions: { value: ref } }
-      : { fieldPath: field, action: 'REMOVE_FIELD' },
-  ]);
+  await elevatedPatch(collection, id, imageField(field, ref));
 }
 
 async function rowBy(collection: string, field: string, value: string): Promise<Row> {
@@ -149,6 +147,41 @@ async function rowBy(collection: string, field: string, value: string): Promise<
 }
 
 /** Aplica una operación de fotos ya validada (lib/admin/images.ts). */
+// ---------------------------------------------------------------- banner de Inicio (CMS → Promociones)
+
+export interface AdminPromo extends PromoTextos {
+  id: string;
+  activo: boolean;
+  /** Vista previa horizontal ('' = sin imagen). */
+  imagen: string;
+}
+
+async function allPromos(): Promise<Row[]> {
+  const res = await elevatedQuery(PROMOS_COLLECTION, { sort: [{ fieldName: 'orden', order: 'ASC' }], cursorPaging: { limit: 50 } }, { consistentRead: true });
+  return res.items ?? [];
+}
+
+const str = (v: unknown) => (typeof v === 'string' ? v : '');
+
+/** Todas las diapositivas (también las ocultas) para el modo edición. */
+export async function readPromos(): Promise<AdminPromo[]> {
+  return (await allPromos()).map((r) => ({
+    id: r._id,
+    titulo: str(r.titulo),
+    texto: str(r.texto),
+    boton: str(r.boton),
+    enlace: str(r.enlace),
+    activo: r.activo === true,
+    imagen: imgSrc(str(r.imagen), 480, 270),
+  }));
+}
+
+async function ownedPromo(id: string): Promise<Row> {
+  const row = (await allPromos()).find((r) => r._id === id);
+  if (!row) throw new AdminError('Esa promoción ya no existe. Recarga la página.');
+  return row;
+}
+
 export async function applyFotoOp(op: FotoOp): Promise<void> {
   switch (op.tipo) {
     case 'portada-unidad': {
@@ -165,7 +198,7 @@ export async function applyFotoOp(op: FotoOp): Promise<void> {
       // Ajustes → fila "logo-grupo" (valor = referencia wix:image://; vacío = emblema original).
       const res = await elevatedQuery(SETTINGS_COLLECTION, { filter: { clave: GROUP_LOGO_KEY }, cursorPaging: { limit: 1 } }, { consistentRead: true });
       const row = res.items?.[0];
-      if (row) await elevatedPatch(SETTINGS_COLLECTION, row._id, [{ fieldPath: 'valor', action: 'SET_FIELD', setFieldOptions: { value: op.ref } }]);
+      if (row) await elevatedPatch(SETTINGS_COLLECTION, row._id, setFields({ valor: op.ref }));
       else if (op.ref) await elevatedInsert(SETTINGS_COLLECTION, { clave: GROUP_LOGO_KEY, valor: op.ref });
       return;
     }
@@ -220,5 +253,38 @@ export async function applyFotoOp(op: FotoOp): Promise<void> {
       await ownedProject(op.projectId);
       await elevatedDeleteProject(op.projectId);
       return;
+    case 'promo-crear': {
+      const rows = await allPromos();
+      if (rows.length >= MAX_PROMOS) throw new AdminError(`El banner admite hasta ${MAX_PROMOS} promociones. Borra una para agregar otra.`);
+      const orden = rows.reduce((m, r) => Math.max(m, typeof r.orden === 'number' ? r.orden : 0), 0) + 1;
+      await elevatedInsert(PROMOS_COLLECTION, { ...op.textos, imagen: op.ref, orden, activo: true });
+      return;
+    }
+    case 'promo-editar':
+      await ownedPromo(op.id);
+      await elevatedPatch(PROMOS_COLLECTION, op.id, setFields({ ...op.textos }));
+      return;
+    case 'promo-imagen':
+      await ownedPromo(op.id);
+      await elevatedPatch(PROMOS_COLLECTION, op.id, imageField('imagen', op.ref));
+      return;
+    case 'promo-visible':
+      await ownedPromo(op.id);
+      await elevatedPatch(PROMOS_COLLECTION, op.id, setFields({ activo: op.activo }));
+      return;
+    case 'promo-borrar':
+      await ownedPromo(op.id);
+      await elevatedRemove(PROMOS_COLLECTION, op.id);
+      return;
+    case 'promo-orden': {
+      const rows = await allPromos();
+      const known = new Set(rows.map((r) => r._id));
+      if (op.ids.length !== rows.length || !op.ids.every((id) => known.has(id))) throw new AdminError('El banner cambió mientras lo editabas. Recarga la página.');
+      for (const [i, id] of op.ids.entries()) {
+        const row = rows.find((r) => r._id === id)!;
+        if (row.orden !== i + 1) await elevatedPatch(PROMOS_COLLECTION, id, setFields({ orden: i + 1 }));
+      }
+      return;
+    }
   }
 }
