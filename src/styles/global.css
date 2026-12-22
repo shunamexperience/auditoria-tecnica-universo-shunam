@@ -258,6 +258,23 @@ html:has(.tide-home) body {
   hyphens: manual;
   -webkit-hyphens: manual;
 }
+/* Velo de lectura: oscurece suavemente la zona detrás de los textos que van sobre las ondas. */
+.tide-home {
+  overflow-x: clip;
+}
+.tide-ink {
+  position: relative;
+  isolation: isolate;
+}
+.tide-ink::before {
+  content: '';
+  position: absolute;
+  inset: -2.5rem -3rem;
+  z-index: -1;
+  border-radius: 3rem;
+  background: radial-gradient(closest-side, rgb(8 8 15 / 0.78), rgb(8 8 15 / 0.55) 65%, transparent);
+  pointer-events: none;
+}
 /* Sin líneas divisorias: el pie de página continúa el mismo universo. */
 html:has(.tide-home) footer {
   border-color: transparent;

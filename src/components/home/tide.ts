@@ -63,11 +63,13 @@ export function initTide() {
     }
     for (const [slug, w] of waves) {
       const f = focus.get(slug) ?? 0;
-      // Fuera de las unidades: las seis parejas (0.5). En una unidad: la suya sube y las demás bajan.
-      const op = clamp(0.5 + (0.16 - 0.5) * max + 0.72 * f, 0, 0.88);
-      const lift = f * (vh * 0.3 - w.offsetTop);
-      set(w, 'opacity', op.toFixed(3));
-      set(w, 'transform', `translate3d(0, ${lift.toFixed(1)}px, 0) scale(${(1 + 0.32 * f).toFixed(3)}, ${(1 + 0.5 * f).toFixed(3)})`);
+      // Fuera de las unidades: las seis parejas (0.6). En una unidad, la suya conserva esa misma
+      // intensidad y se distingue por el tamaño; las demás se atenúan. Todo sigue al scroll, sin saltos.
+      const op = 0.6 - 0.48 * max * (1 - f / Math.max(max, 0.001));
+      // La onda activa sube hacia el centro y crece (escala uniforme: la foto no se deforma).
+      const lift = f * (vh * 0.24 - w.offsetTop);
+      set(w, 'opacity', clamp(op, 0.12, 0.6).toFixed(3));
+      set(w, 'transform', `translate3d(0, ${lift.toFixed(1)}px, 0) scale(${(1 + 0.4 * f).toFixed(3)})`);
     }
   }
   function schedule() {

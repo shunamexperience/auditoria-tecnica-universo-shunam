@@ -21,8 +21,19 @@ export interface BannerSlide {
 
 const INTERVAL_MS = 6500;
 
-/** fadeTo: color del fondo de la página; funde la parte baja de la foto con él (bajo los controles). */
-export default function PromoBanner({ slides, fadeTo }: { slides: BannerSlide[]; fadeTo?: string }) {
+/**
+ * fadeTo: color del fondo de la página; funde la parte baja de la foto con él.
+ * secondary: botón secundario fijo (el mismo en todas las promociones), junto al botón de cada una.
+ */
+export default function PromoBanner({
+  slides,
+  fadeTo,
+  secondary,
+}: {
+  slides: BannerSlide[];
+  fadeTo?: string;
+  secondary?: { href: string; label: string };
+}) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false); // pausa elegida por la persona (botón)
   const [hold, setHold] = useState(false); // pausa momentánea (ratón encima, foco, pestaña oculta)
@@ -115,27 +126,43 @@ export default function PromoBanner({ slides, fadeTo }: { slides: BannerSlide[];
               </picture>
               <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/10" />
               <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-black/55 via-transparent to-transparent" />
+              {fadeTo && (
+                // Funde la parte baja de la foto con el fondo de la página (detrás de textos y botones).
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-0 bottom-0 h-[42%]"
+                  style={{ background: `linear-gradient(to bottom, transparent, ${fadeTo} 94%)` }}
+                />
+              )}
               <div className="absolute inset-x-0 bottom-0 px-5 pb-24 sm:px-8 sm:pb-28 lg:px-12">
                 <div className={`max-w-3xl transition-all duration-700 ${active ? 'translate-y-0 opacity-100 delay-300' : 'translate-y-4 opacity-0'}`}>
                   {s.titulo && <h2 className="text-[clamp(1.75rem,7vw,4.5rem)] font-extrabold leading-[1.08] text-white" style={{ hyphens: "manual" }}>{s.titulo}</h2>}
                   {s.texto && <p className="mt-4 max-w-xl text-lg text-white/85 sm:text-xl">{s.texto}</p>}
-                  {s.enlace && (
-                    <a href={s.enlace} className="btn-primary mt-7" tabIndex={active ? 0 : -1}>
-                      {s.boton}
-                    </a>
+                  {(s.enlace || secondary) && (
+                    // Los botones cierran el bloque (anclado abajo), así quedan en el mismo lugar en todas las promociones.
+                    <div className="mt-7 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+                      {s.enlace && (
+                        /* Ancho mínimo fijo: así "Nuestros servicios" queda en el mismo lugar en todas las promociones. */
+                        <a href={s.enlace} className={`btn-primary ${secondary ? 'sm:min-w-[13rem]' : ''}`} tabIndex={active ? 0 : -1}>
+                          {s.boton}
+                        </a>
+                      )}
+                      {secondary && (
+                        <a
+                          href={secondary.href}
+                          className="inline-flex min-h-11 items-center justify-center rounded-[var(--radius-control)] border border-white/70 bg-white/10 px-[1.375rem] py-2.5 font-semibold text-white no-underline transition-colors hover:bg-white/20"
+                          tabIndex={active ? 0 : -1}
+                        >
+                          {secondary.label}
+                        </a>
+                      )}
+                    </div>
                   )}
                 </div>
               </div>
             </div>
           );
         })}
-        {fadeTo && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-[15] h-[38%]"
-            style={{ background: `linear-gradient(to bottom, transparent, ${fadeTo} 92%)` }}
-          />
-        )}
       </div>
 
       {count > 1 && (

@@ -167,6 +167,8 @@ export default function PhotosTab(props: {
     textSlot('inicio-grupo', 'Inicio · imagen de "El grupo"'),
     textSlot('nosotros-historia', 'Nosotros · imagen de la historia'),
     ...data.unidades.map((u) => unitSlot(u.slug)),
+    // Fondo de Inicio: la foto que va dentro de la onda de cada unidad (al 30 %).
+    ...data.unidades.map((u) => textSlot(`onda-${u.slug}`, `Inicio · foto de la onda de ${u.nombre}`)),
   ].filter((s): s is Slot => Boolean(s));
   const logos = [
     { key: 'grupo:shunam', label: 'Emblema de Shunam (encabezado y pie)', current: data.logoGrupo.url, logo: true, propio: data.logoGrupo.propio, op: (ref: string) => ({ tipo: 'logo-grupo', ref }) },

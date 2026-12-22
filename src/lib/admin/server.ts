@@ -102,7 +102,7 @@ export async function readAdminData(): Promise<AdminData> {
   const order = new Map(UNITS.map((u, i) => [u.slug as string, i]));
   return {
     textos: textos
-      .filter((r) => s(r.clave).startsWith('inicio-') || s(r.clave).startsWith('nosotros-'))
+      .filter((r) => s(r.clave).startsWith('inicio-') || s(r.clave).startsWith('nosotros-') || s(r.clave).startsWith('onda-'))
       .map((r) => ({ id: r._id, clave: s(r.clave), titulo: s(r.titulo), cuerpo: s(r.cuerpo), imagen: imgSrc(s(r.imagen), 480, 360) })),
     unidades: unidades
       .filter((r) => order.has(s(r.slug)))

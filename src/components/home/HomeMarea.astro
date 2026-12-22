@@ -15,7 +15,7 @@ import { PALETTES } from '../../data/palettes';
 import type { loadHome } from '../../lib/content/home';
 
 type Props = Awaited<ReturnType<typeof loadHome>>;
-const { units, slides, settings, featured, projectUnit, hero, grupo, filosofia, timeline } = Astro.props;
+const { units, slides, settings, featured, projectUnit, wavePhotos, hero, grupo, filosofia, timeline } = Astro.props;
 
 const TIDE_BG = '#08080f';
 const glowOf = (slug: string | null | undefined) => PALETTES[(slug ?? 'grupo') as keyof typeof PALETTES]?.[1] ?? PALETTES.grupo[1];
@@ -24,14 +24,14 @@ const float = (i: number, color: string) =>
   `--glow:${color};--amp:-${8 + ((i * 3) % 5)}px;--dur:${(6 + ((i * 0.7) % 2)).toFixed(2)}s;--delay:-${((i * 1.9) % 6).toFixed(2)}s`;
 ---
 <div class="tide-home" data-tide-home>
-  <TideWaves />
-  {slides.length > 0 && <PromoBanner client:load slides={slides} fadeTo={TIDE_BG} />}
-  <UniverseHero units={units} eyebrow={hero?.titulo} lead={hero?.parrafos.join(' ')} groupLogo={settings.logo} background={false} />
+  <TideWaves photos={wavePhotos} />
+  {slides.length > 0 && <PromoBanner client:load slides={slides} fadeTo={TIDE_BG} secondary={{ href: '/servicios', label: 'Nuestros servicios' }} />}
+  <UniverseHero units={units} eyebrow={hero?.titulo} lead={hero?.parrafos.join(' ')} groupLogo={settings.logo} background={false} explore="orbit" />
 
   {grupo && (
     <section class="grid gap-10 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-[1fr_1.4fr] lg:px-12" aria-labelledby="grupo-titulo">
-      <h2 id="grupo-titulo" class="text-5xl font-extrabold sm:text-7xl" data-tide-fade>{grupo.titulo}</h2>
-      <div class="space-y-6 text-lg text-muted-foreground sm:text-xl">
+      <h2 id="grupo-titulo" class="tide-ink text-5xl font-extrabold sm:text-7xl" data-tide-fade>{grupo.titulo}</h2>
+      <div class="tide-ink space-y-6 text-lg text-muted-foreground sm:text-xl">
         {grupo.parrafos.map((p) => <p data-tide-fade>{p}</p>)}
       </div>
       {grupo.imagen && (
@@ -52,7 +52,7 @@ const float = (i: number, color: string) =>
   )}
 
   <section id="unidades" class="px-5 pt-20 sm:px-8 sm:pt-28 lg:px-12" aria-labelledby="unidades-titulo">
-    <div class="flex flex-wrap items-end justify-between gap-6">
+    <div class="tide-ink flex flex-wrap items-end justify-between gap-6">
       <h2 id="unidades-titulo" class="text-5xl font-extrabold sm:text-7xl" data-tide-fade>Seis unidades</h2>
       <p class="max-w-md text-muted-foreground" data-tide-fade>Cada empresa tiene su propio color, personalidad y especialidad, pero todas forman parte de una misma identidad</p>
     </div>
@@ -72,6 +72,7 @@ const float = (i: number, color: string) =>
 
   {filosofia && (
     <section class="px-5 py-24 sm:px-8 sm:py-36 lg:px-12" aria-label="Nuestra filosofía">
+      <div class="tide-ink">
       <p class="text-[0.9375rem] font-medium text-primary" data-tide-fade>{filosofia.titulo}</p>
       {/* React Bits · ScrollReveal: las palabras se iluminan al desplazarse (sin desenfoque animado). */}
       <div data-tide-fade>
@@ -86,12 +87,13 @@ const float = (i: number, color: string) =>
           {filosofia.parrafos.join(' ')}
         </ScrollReveal>
       </div>
+      </div>
     </section>
   )}
 
   <section class="px-5 py-20 sm:px-8 sm:py-28 lg:px-12" aria-labelledby="linea-titulo">
-    <h2 id="linea-titulo" class="text-5xl font-extrabold sm:text-7xl" data-tide-fade>Todo comenzó con una cámara</h2>
-    <ol class="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+    <h2 id="linea-titulo" class="tide-ink text-5xl font-extrabold sm:text-7xl" data-tide-fade>Todo comenzó con una cámara</h2>
+    <ol class="tide-ink mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
       {timeline.map((u) => (
         <li data-unit={u.slug} data-tide-fade>
           <p class="font-display text-5xl font-extrabold text-foreground">{u.since}</p>
@@ -105,7 +107,7 @@ const float = (i: number, color: string) =>
 
   {featured.length > 0 && (
     <section class="px-5 py-20 sm:px-8 sm:py-28 lg:px-12" aria-labelledby="trabajos-titulo">
-      <div class="flex flex-wrap items-end justify-between gap-6">
+      <div class="tide-ink flex flex-wrap items-end justify-between gap-6">
         <h2 id="trabajos-titulo" class="text-5xl font-extrabold sm:text-7xl" data-tide-fade>Trabajos recientes</h2>
         <a href="/galeria" class="btn-ghost" data-tide-fade>Ver galería completa</a>
       </div>
@@ -122,9 +124,11 @@ const float = (i: number, color: string) =>
   )}
 
   <section class="px-5 py-24 sm:px-8 sm:py-32 lg:px-12">
+    <div class="tide-ink">
     <h2 class="max-w-4xl text-5xl font-extrabold sm:text-7xl" data-tide-fade>Una sola cotización para todo tu proyecto</h2>
     <p class="mt-6 max-w-2xl text-lg text-muted-foreground" data-tide-fade>Combina servicios de varias unidades en una misma solicitud y recibe un folio para darle seguimiento</p>
     <a href={QUOTE_HREF} class="btn-primary mt-10" data-tide-fade>Cotizar proyecto</a>
+    </div>
   </section>
 </div>
 

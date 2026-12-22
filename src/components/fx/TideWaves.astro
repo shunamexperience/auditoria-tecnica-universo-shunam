@@ -1,60 +1,92 @@
 ---
 // Fondo único de la portada: #08080f fijo con seis ondas orgánicas, lentas y translúcidas, una por
-// unidad. Solo se animan transform y opacity (sin desenfoques). Las ondas son decorativas
-// (aria-hidden). El estilo Marea (TideHome) las intensifica según la unidad que está en pantalla.
+// unidad. Cada onda es una capa recortada con su forma (máscara SVG de bordes difuminados): lleva el
+// color de la unidad y, dentro, una foto real de la unidad al 30 % (CMS → Textos → onda-<unidad>;
+// sin foto, la onda queda solo de color). La forma no se anima: solo se mueven transform y opacity.
+// El estilo Marea (home/tide.ts) agranda la onda de la unidad en pantalla y atenúa las demás.
 // Con "reducir movimiento" quedan quietas; con la pestaña oculta se pausan.
+import { imgSrc } from '../../wix/media';
+
+interface Props {
+  /** Referencia de la foto de cada unidad (wix:image://…), o null si no tiene. */
+  photos?: Partial<Record<string, string | null>>;
+}
+const { photos = {} } = Astro.props;
+
 const WAVES = [
-  { slug: 'foto-video', color: '#cc9b43', top: -4, amp: 46, amp2: 18, phase: 0.2, dur: 62, dir: 'normal' },
-  { slug: 'print', color: '#2e7d32', top: 10, amp: 38, amp2: 22, phase: 1.7, dur: 74, dir: 'reverse' },
-  { slug: 'ajaw', color: '#e87896', top: 24, amp: 52, amp2: 14, phase: 3.1, dur: 58, dir: 'normal' },
-  { slug: 'leemba', color: '#1976d2', top: 38, amp: 42, amp2: 20, phase: 4.4, dur: 80, dir: 'reverse' },
-  { slug: 'experience', color: '#7b1fa2', top: 52, amp: 48, amp2: 16, phase: 5.6, dur: 66, dir: 'normal' },
-  { slug: 'montarte', color: '#d32f2f', top: 66, amp: 40, amp2: 24, phase: 2.4, dur: 70, dir: 'reverse' },
+  { slug: 'foto-video', color: '#cc9b43', top: -6, amp: 46, amp2: 18, phase: 0.2, dur: 46 },
+  { slug: 'print', color: '#2e7d32', top: 8, amp: 38, amp2: 22, phase: 1.7, dur: 58 },
+  { slug: 'ajaw', color: '#e87896', top: 22, amp: 52, amp2: 14, phase: 3.1, dur: 42 },
+  { slug: 'leemba', color: '#1976d2', top: 36, amp: 42, amp2: 20, phase: 4.4, dur: 62 },
+  { slug: 'experience', color: '#7b1fa2', top: 50, amp: 48, amp2: 16, phase: 5.6, dur: 50 },
+  { slug: 'montarte', color: '#d32f2f', top: 64, amp: 40, amp2: 24, phase: 2.4, dur: 54 },
 ];
-// Curva periódica (dos periodos de 1200 en un lienzo de 2400) para que el desplazamiento de -50%
-// cierre sin salto. Dos armónicos le dan forma orgánica.
-const wavePath = (amp: number, amp2: number, phase: number) => {
+// Máscara de cada onda: cresta orgánica (dos armónicos), borde superior difuminado y cuerpo que se
+// desvanece hacia abajo, hacia el fondo #08080f. Es una imagen estática (no se anima).
+const mask = (amp: number, amp2: number, phase: number) => {
   const pts: string[] = [];
-  for (let i = 0; i <= 96; i++) {
-    const x = (i / 96) * 2400;
-    const t = (x / 1200) * Math.PI * 2;
-    const y = 130 + amp * Math.sin(t + phase) + amp2 * Math.sin(2 * t + phase * 1.7);
+  for (let i = 0; i <= 64; i++) {
+    const x = (i / 64) * 1600;
+    const t = (x / 1600) * Math.PI * 2;
+    const y = 120 + amp * Math.sin(t + phase) + amp2 * Math.sin(2 * t + phase * 1.7);
     pts.push(`${x.toFixed(0)} ${y.toFixed(1)}`);
   }
-  return `M${pts.join(' L')} V400 H0 Z`;
+  const svg =
+    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 600' preserveAspectRatio='none'>` +
+    `<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'>` +
+    `<stop offset='0.1' stop-color='#fff' stop-opacity='1'/><stop offset='0.45' stop-color='#fff' stop-opacity='0.7'/>` +
+    `<stop offset='0.9' stop-color='#fff' stop-opacity='0'/></linearGradient>` +
+    `<filter id='b' x='-5%' y='-20%' width='110%' height='140%'><feGaussianBlur stdDeviation='14'/></filter></defs>` +
+    `<path d='M${pts.join(' L')} V600 H0 Z' fill='url(#g)' filter='url(#b)'/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 };
+// Fotos ligeras: recorte ancho en computadora y casi cuadrado en celular.
+const photoSet = (ref: string) => ({
+  wide: [960, 1440, 1920].map((w) => `${imgSrc(ref, w, Math.round(w / 2.2))} ${w}w`).join(', '),
+  narrow: [480, 720, 960].map((w) => `${imgSrc(ref, w, w)} ${w}w`).join(', '),
+  src: imgSrc(ref, 720, 720),
+});
 ---
 <div class="tide-bg" aria-hidden="true">
-  {WAVES.map((w, i) => (
-    <div class="wave" data-wave={w.slug} style={`top:${w.top}vh`}>
-      <div class="wave-inner" style={`animation-duration:${w.dur}s;animation-direction:${w.dir}`}>
-        <svg viewBox="0 0 2400 400" preserveAspectRatio="none" focusable="false">
-          <defs>
-            <linearGradient id={`wg${i}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0.2" stop-color={w.color} stop-opacity="0.5" />
-              <stop offset="0.5" stop-color={w.color} stop-opacity="0.16" />
-              <stop offset="1" stop-color={w.color} stop-opacity="0" />
-            </linearGradient>
-          </defs>
-          <path d={wavePath(w.amp, w.amp2, w.phase)} fill={`url(#wg${i})`} />
-        </svg>
+  {WAVES.map((w) => {
+    const ref = photos[w.slug];
+    const set = ref ? photoSet(ref) : null;
+    const m = mask(w.amp, w.amp2, w.phase);
+    return (
+      <div class="wave" data-wave={w.slug} data-photo={set ? 'on' : 'off'} style={`top:${w.top}vh`}>
+        <div class="wave-inner" style={`--wave-mask:${m};--wave-color:${w.color};animation-duration:${w.dur}s`}>
+          {set && (
+            <picture>
+              <source media="(min-width: 768px)" srcset={set.wide} sizes="130vw" />
+              <img src={set.src} srcset={set.narrow} sizes="130vw" alt="" loading="lazy" decoding="async" fetchpriority="low" />
+            </picture>
+          )}
+        </div>
       </div>
-    </div>
-  ))}
+    );
+  })}
 </div>
 <style>
   .tide-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: #08080f; contain: strict; }
-  .wave { position: absolute; left: 0; width: 100%; height: 46vh; opacity: 0.5; transform-origin: 50% 40%; will-change: transform, opacity; }
-  .wave-inner { width: 200%; height: 100%; }
-  .wave-inner svg { display: block; width: 100%; height: 100%; }
+  .wave { position: absolute; left: 0; width: 100%; height: 62vh; opacity: 0.6; transform-origin: 50% 35%; will-change: transform, opacity; }
+  .wave-inner {
+    position: absolute; inset: 0 -15%;
+    /* El color domina: capa del color de la unidad; la foto va encima al 30 %. */
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--wave-color) 50%, transparent), color-mix(in srgb, var(--wave-color) 28%, transparent));
+    -webkit-mask-image: var(--wave-mask); mask-image: var(--wave-mask);
+    -webkit-mask-size: 100% 100%; mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  }
+  .wave-inner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; opacity: 0.3; }
   @media (prefers-reduced-motion: no-preference) {
-    .wave-inner { animation: tide-drift linear infinite; will-change: transform; }
+    .wave-inner { animation: tide-sway ease-in-out infinite alternate; will-change: transform; }
     .tide-paused .wave-inner { animation-play-state: paused; }
   }
-  @keyframes tide-drift {
-    0% { transform: translate3d(0, 0, 0); }
-    50% { transform: translate3d(-25%, 4%, 0); }
-    100% { transform: translate3d(-50%, 0, 0); }
+  /* Vaivén lento y orgánico (solo transform). */
+  @keyframes tide-sway {
+    0% { transform: translate3d(-5%, 0, 0); }
+    50% { transform: translate3d(0, 3%, 0); }
+    100% { transform: translate3d(5%, -1%, 0); }
   }
 </style>
 <script>

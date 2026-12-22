@@ -183,3 +183,23 @@ Página de trabajo **/propuestas** (sin indexar ni enlazar desde el menú) para 
   - Sin desplazamiento horizontal ni imágenes rotas.
   - Ningún bloque queda tenue en la franja central de la pantalla.
   - Probados la Marea por unidad, el hover, la pausa con la pestaña oculta, «reducir movimiento» y la página sin JavaScript.
+
+### Fase 7.3 · Ondas con foto y botones de la portada Marea (vista previa)
+
+- **Ondas con foto** (`fx/TideWaves.astro`):
+  - Cada onda es una capa con la forma de la onda: una máscara SVG estática con bordes difuminados que se desvanece hacia abajo.
+  - Lleva el color de su unidad y, encima, su foto con `opacity: 0.3` fija.
+  - Las fotos se sirven en 480–960 px en celular y en 960–1920 px en computadora.
+  - Las ondas solo se mueven con transform y opacity. La activa crece con escala uniforme, para que la foto no se deforme, y las demás bajan de 0.6 a 0.12.
+- **Fotos editables:** salen de CMS → Textos, claves `onda-<unidad>`. Aparecen en el panel → Fotos como «Inicio · foto de la onda de …».
+- **Fotos usadas** (solo fotos reales de la biblioteca de medios):
+  - Foto y Video: `primer-cumpleanos.jpg`.
+  - Print: `IMG_7319.jpg` (corona y novios grabados en láser).
+  - Ajaw: `IMG_7105.jpg` (decoración con globos).
+  - Leemba: `xv-anos-chispas-frias.jpg`.
+  - Montarte: `escenografia-cumpleanos.jpg`.
+  - Experience: sin foto, porque no hay una foto real de cabina 360, cabina de fotos ni espejo mágico.
+- **Velo de lectura:** la clase `.tide-ink` aplica un degradado oscuro estático detrás de los textos que van sobre las ondas.
+- **Héroe:** `UniverseHero explore="orbit"` pone «Explorar el universo» justo antes de la órbita. El orden en celular es título, texto, botones y universo. El botón baja suavemente hasta dejar la órbita centrada.
+- **Carrusel:** `PromoBanner secondary` agrega «Nuestros servicios» (/servicios) en las seis promociones, en el mismo lugar. En celular va debajo del botón principal.
+- **Portada actual:** `/` todavía usa las opciones de antes; todo esto se ve en `/propuestas/marea`.

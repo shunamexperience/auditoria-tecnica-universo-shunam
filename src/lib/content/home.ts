@@ -11,7 +11,15 @@ import type { ProjectSummary } from '../../wix/portfolio/types';
 import type { UnitSlug } from '../../data/units';
 
 export async function loadHome() {
-  const [units, texts, promos, settings] = await Promise.all([fetchUnits(), fetchTexts('inicio-'), fetchPromos(), fetchSettings()]);
+  const [units, texts, promos, settings, waveTexts] = await Promise.all([
+    fetchUnits(),
+    fetchTexts('inicio-'),
+    fetchPromos(),
+    fetchSettings(),
+    fetchTexts('onda-'),
+  ]);
+  // Foto de cada onda del fondo (CMS → Textos → onda-<unidad>, campo Imagen). Sin foto: solo color.
+  const wavePhotos = Object.fromEntries(waveTexts.map((t) => [t.clave.replace(/^onda-/, ''), t.imagen || null]));
   // Banner principal (CMS → Promociones): foto horizontal en pantallas grandes y vertical en teléfonos.
   const sized = (ref: string, widths: number[], ratio: number) => ({
     src: imgSrc(ref, widths[1], Math.round(widths[1] * ratio)),
@@ -47,6 +55,7 @@ export async function loadHome() {
     settings,
     featured,
     projectUnit,
+    wavePhotos,
     hero: find('inicio-hero'),
     grupo: find('inicio-grupo'),
     filosofia: find('inicio-filosofia'),
