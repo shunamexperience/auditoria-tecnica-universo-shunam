@@ -169,3 +169,17 @@ Página de trabajo **/propuestas** (sin indexar ni enlazar desde el menú) para 
   - 10 páginas sin desbordes ni imágenes rotas.
   - WebGL activo en la portada y en las 6 unidades.
   - Hover de los planetas comprobado: la órbita se detiene y el planeta enlaza a su unidad.
+
+### Fase 7.2 · Portada estilo Marea (vista previa)
+
+- **Vista previa oculta:** `/propuestas/marea`. La portada `/` todavía no cambia.
+- **Componentes:**
+  - `home/HomeMarea.astro` arma la portada; los datos salen de `lib/content/home.ts`.
+  - `fx/TideWaves.astro`: seis ondas SVG sobre el fondo fijo #08080f.
+  - `home/tide.ts` maneja el desvanecido en los bordes y la Marea.
+- **Variantes:** se agregó `floating` a `UnitCard` y `ProjectTile`; las demás páginas no cambian. `PromoBanner` acepta `fadeTo`, que funde la parte baja del carrusel con el fondo, y `UniverseHero` acepta `background={false}`.
+- **Rendimiento:** solo se animan transform y opacity. Las ondas se pausan con la pestaña oculta. Con «reducir movimiento» todo queda quieto y visible, y sin JavaScript todo se ve.
+- **Revisión en el sitio publicado (390 px y 1440 px):**
+  - Sin desplazamiento horizontal ni imágenes rotas.
+  - Ningún bloque queda tenue en la franja central de la pantalla.
+  - Probados la Marea por unidad, el hover, la pausa con la pestaña oculta, «reducir movimiento» y la página sin JavaScript.

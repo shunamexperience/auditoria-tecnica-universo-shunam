@@ -1,0 +1,13 @@
+---
+// Vista previa de la portada estilo Marea (sin indexar). Al aprobarla, la portada (/) usa el mismo
+// componente.
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import HomeMarea from '../../components/home/HomeMarea.astro';
+import { loadHome } from '../../lib/content/home';
+
+const data = await loadHome();
+---
+<SiteLayout title="Vista previa · Marea">
+  <meta slot="seo-tags" name="robots" content="noindex, nofollow" />
+  <HomeMarea {...data} />
+</SiteLayout>

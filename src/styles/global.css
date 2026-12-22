@@ -244,3 +244,72 @@ html.admin-edit [data-whatsapp] {
 }
 @keyframes vt-out { to { opacity: 0; filter: blur(8px); transform: scale(0.985); } }
 @keyframes vt-in { from { opacity: 0; filter: blur(10px); transform: scale(1.015); } }
+
+/* Portada Marea (components/home/HomeMarea.astro): fondo único y tarjetas flotantes. */
+html:has(.tide-home) {
+  background-color: #08080f;
+}
+/* El cuerpo queda transparente para que se vean las ondas (que van detrás de todo). */
+html:has(.tide-home) body {
+  background-color: transparent;
+}
+/* Títulos sin cortes con guion. */
+.tide-home :is(h1, h2, h3, p.font-title, .font-title) {
+  hyphens: manual;
+  -webkit-hyphens: manual;
+}
+/* Sin líneas divisorias: el pie de página continúa el mismo universo. */
+html:has(.tide-home) footer {
+  border-color: transparent;
+}
+.tide-card {
+  position: relative;
+  border-radius: 28px;
+  background: rgb(16 16 26 / 0.9);
+  box-shadow:
+    0 40px 80px -30px rgb(0 0 0 / 0.85),
+    0 0 46px -14px color-mix(in srgb, var(--glow, #a99bfa) 45%, transparent);
+  isolation: isolate;
+}
+/* Resplandor extra al pasar el cursor o tocar: una capa que solo cambia de opacidad. */
+.tide-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: 0 0 70px -8px color-mix(in srgb, var(--glow, #a99bfa) 60%, transparent);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+.tide-lift {
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tide-float {
+    animation: tide-float var(--dur, 7s) ease-in-out var(--delay, 0s) infinite;
+  }
+  @media (hover: hover) {
+    .tide-lift:hover {
+      transform: translate3d(0, -10px, 0);
+    }
+  }
+  .tide-lift:active {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+.tide-lift:hover .tide-card::after,
+.tide-lift:active .tide-card::after,
+.tide-lift:focus-within .tide-card::after {
+  opacity: 1;
+}
+@keyframes tide-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, var(--amp, -10px), 0);
+  }
+}

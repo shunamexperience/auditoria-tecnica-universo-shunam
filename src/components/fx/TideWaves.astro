@@ -1,0 +1,66 @@
+---
+// Fondo único de la portada: #08080f fijo con seis ondas orgánicas, lentas y translúcidas, una por
+// unidad. Solo se animan transform y opacity (sin desenfoques). Las ondas son decorativas
+// (aria-hidden). El estilo Marea (TideHome) las intensifica según la unidad que está en pantalla.
+// Con "reducir movimiento" quedan quietas; con la pestaña oculta se pausan.
+const WAVES = [
+  { slug: 'foto-video', color: '#cc9b43', top: -4, amp: 46, amp2: 18, phase: 0.2, dur: 62, dir: 'normal' },
+  { slug: 'print', color: '#2e7d32', top: 10, amp: 38, amp2: 22, phase: 1.7, dur: 74, dir: 'reverse' },
+  { slug: 'ajaw', color: '#e87896', top: 24, amp: 52, amp2: 14, phase: 3.1, dur: 58, dir: 'normal' },
+  { slug: 'leemba', color: '#1976d2', top: 38, amp: 42, amp2: 20, phase: 4.4, dur: 80, dir: 'reverse' },
+  { slug: 'experience', color: '#7b1fa2', top: 52, amp: 48, amp2: 16, phase: 5.6, dur: 66, dir: 'normal' },
+  { slug: 'montarte', color: '#d32f2f', top: 66, amp: 40, amp2: 24, phase: 2.4, dur: 70, dir: 'reverse' },
+];
+// Curva periódica (dos periodos de 1200 en un lienzo de 2400) para que el desplazamiento de -50%
+// cierre sin salto. Dos armónicos le dan forma orgánica.
+const wavePath = (amp: number, amp2: number, phase: number) => {
+  const pts: string[] = [];
+  for (let i = 0; i <= 96; i++) {
+    const x = (i / 96) * 2400;
+    const t = (x / 1200) * Math.PI * 2;
+    const y = 130 + amp * Math.sin(t + phase) + amp2 * Math.sin(2 * t + phase * 1.7);
+    pts.push(`${x.toFixed(0)} ${y.toFixed(1)}`);
+  }
+  return `M${pts.join(' L')} V400 H0 Z`;
+};
+---
+<div class="tide-bg" aria-hidden="true">
+  {WAVES.map((w, i) => (
+    <div class="wave" data-wave={w.slug} style={`top:${w.top}vh`}>
+      <div class="wave-inner" style={`animation-duration:${w.dur}s;animation-direction:${w.dir}`}>
+        <svg viewBox="0 0 2400 400" preserveAspectRatio="none" focusable="false">
+          <defs>
+            <linearGradient id={`wg${i}`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0.2" stop-color={w.color} stop-opacity="0.5" />
+              <stop offset="0.5" stop-color={w.color} stop-opacity="0.16" />
+              <stop offset="1" stop-color={w.color} stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <path d={wavePath(w.amp, w.amp2, w.phase)} fill={`url(#wg${i})`} />
+        </svg>
+      </div>
+    </div>
+  ))}
+</div>
+<style>
+  .tide-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: #08080f; contain: strict; }
+  .wave { position: absolute; left: 0; width: 100%; height: 46vh; opacity: 0.5; transform-origin: 50% 40%; will-change: transform, opacity; }
+  .wave-inner { width: 200%; height: 100%; }
+  .wave-inner svg { display: block; width: 100%; height: 100%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .wave-inner { animation: tide-drift linear infinite; will-change: transform; }
+    .tide-paused .wave-inner { animation-play-state: paused; }
+  }
+  @keyframes tide-drift {
+    0% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(-25%, 4%, 0); }
+    100% { transform: translate3d(-50%, 0, 0); }
+  }
+</style>
+<script>
+  // Pausa las ondas cuando la pestaña no está visible.
+  const bg = document.querySelector('.tide-bg');
+  const sync = () => bg?.classList.toggle('tide-paused', document.hidden);
+  document.addEventListener('visibilitychange', sync);
+  sync();
+</script>

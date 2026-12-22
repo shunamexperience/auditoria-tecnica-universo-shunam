@@ -4,10 +4,11 @@ import type { ProjectSummary } from "../../wix/portfolio/types";
 
 export const projectHref = (slug: string) => `/proyectos/${slug}`;
 
-export function ProjectTile({ project }: { project: ProjectSummary }) {
+export function ProjectTile({ project, floating = false }: { project: ProjectSummary; floating?: boolean }) {
+  // floating: tarjeta flotante de la portada (estilo Marea), con textos claros y sin borde.
   return (
-    <a href={projectHref(project.slug)} className="group block min-w-0 no-underline">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-secondary">
+    <a href={projectHref(project.slug)} className={floating ? "tide-card group block min-w-0 p-3 no-underline" : "group block min-w-0 no-underline"}>
+      <div className={`relative aspect-[4/5] overflow-hidden bg-secondary ${floating ? "rounded-[20px]" : "rounded-lg"}`}>
         {project.imageUrl ? (
           <img
             {...imgAttrs(project.imageUrl, "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw", 1.25)}
@@ -18,10 +19,12 @@ export function ProjectTile({ project }: { project: ProjectSummary }) {
           <div className="flex h-full items-end p-5 text-sm text-muted-foreground">Sin portada</div>
         )}
       </div>
-      <h3 className="mt-4 break-words text-2xl font-bold text-foreground group-hover:text-primary">
-        {project.title}
-      </h3>
-      {project.description && <p className="mt-1 line-clamp-2 text-muted-foreground">{project.description}</p>}
+      <div className={floating ? "px-3 pb-4" : undefined}>
+        <h3 className={`mt-4 break-words text-2xl font-bold text-foreground ${floating ? "" : "group-hover:text-primary"}`}>
+          {project.title}
+        </h3>
+        {project.description && <p className="mt-1 line-clamp-2 text-muted-foreground">{project.description}</p>}
+      </div>
     </a>
   );
 }

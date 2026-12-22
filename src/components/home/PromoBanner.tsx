@@ -21,7 +21,8 @@ export interface BannerSlide {
 
 const INTERVAL_MS = 6500;
 
-export default function PromoBanner({ slides }: { slides: BannerSlide[] }) {
+/** fadeTo: color del fondo de la página; funde la parte baja de la foto con él (bajo los controles). */
+export default function PromoBanner({ slides, fadeTo }: { slides: BannerSlide[]; fadeTo?: string }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false); // pausa elegida por la persona (botón)
   const [hold, setHold] = useState(false); // pausa momentánea (ratón encima, foco, pestaña oculta)
@@ -128,6 +129,13 @@ export default function PromoBanner({ slides }: { slides: BannerSlide[] }) {
             </div>
           );
         })}
+        {fadeTo && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-[15] h-[38%]"
+            style={{ background: `linear-gradient(to bottom, transparent, ${fadeTo} 92%)` }}
+          />
+        )}
       </div>
 
       {count > 1 && (

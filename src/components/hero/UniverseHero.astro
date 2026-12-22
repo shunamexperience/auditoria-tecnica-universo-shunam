@@ -9,11 +9,11 @@ import { QUOTE_HREF } from '../../data/navigation';
 import LogoOrbit from '../fx/LogoOrbit.astro';
 import BgLiquid from '../fx/BgLiquid.astro';
 import HeroTitle from './HeroTitle.astro';
-interface Props { units: readonly Unit[]; eyebrow?: string | null; lead?: string | null; groupLogo?: string | null }
-const { units, eyebrow, lead, groupLogo } = Astro.props;
+interface Props { units: readonly Unit[]; eyebrow?: string | null; lead?: string | null; groupLogo?: string | null; /** false: sin fondo propio (la portada usa las ondas de fondo). */ background?: boolean }
+const { units, eyebrow, lead, groupLogo, background = true } = Astro.props;
 ---
 <section class="hero-orbita relative isolate overflow-hidden" data-hero>
-  <BgLiquid dim={0.55} />
+  {background && <BgLiquid dim={0.55} />}
   <div class="mx-auto grid min-h-[calc(100svh-4rem)] max-w-[90rem] items-center gap-6 px-5 pb-14 pt-6 lg:pt-10 sm:px-8 lg:grid-cols-[1fr_1.05fr] lg:px-12">
     <div class="relative z-10 order-2 lg:order-1">
       <p class="text-sm font-semibold tracking-[0.3em] text-primary uppercase" data-in>{eyebrow || 'Grupo Shunam'}</p>
