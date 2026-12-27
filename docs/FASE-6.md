@@ -266,3 +266,43 @@ Página de trabajo **/propuestas** (sin indexar ni enlazar desde el menú) para 
   - Los 4 servicios del cotizador (`unidad: montarte`) siguen en la colección Servicios.
   - La colección «Montarte» de Portfolio ya no sale en la galería (`RETIRED_GALLERY_COLLECTIONS`) ni en «Trabajos recientes».
   - La promoción «Todo listo para tu evento» quedó con `activo: false`.
+
+### Fase 7.9 · Fotos reales, Danzarte retirado y editor de diseño
+
+- **Danzarte fuera del sitio por ahora:**
+  - Se quitó de `UNIT_SLUGS`, el universo, las paletas, las ondas, el pie («Unidades creativas») y la galería.
+  - `/danzarte` y `/montarte` redirigen a la portada.
+  - Lo que sigue guardado sin cambios: la fila de Unidades (e1a60ddf), los servicios `montarte` y la colección de Portfolio «Montarte». Para regresar Danzarte, basta con volver a poner su entrada en `data/units.ts`.
+  - En el CMS se quitó «montaje» del lema de la portada (Textos `inicio-hero`).
+- **Fotos reales del dueño en lugar de las imágenes con IA.** Se subieron 14 fotos a Medios de Wix. Los nombres de archivo y los textos alternativos son genéricos, sin nombres de personas.
+  - **Portadas de Unidades:**
+    - Foto y Video: sesión de XV.
+    - Print: llaveros de XV.
+    - Leemba: vals con chispas frías.
+  - **Promociones:**
+    - La 1 y la 4 usan fotos reales.
+    - Nuevas: «Celebraciones con tema propio» (Ajaw, mesa de dulces) y «Recuerdos con el nombre de tu fiesta» (Print, llaveros). No tienen precios.
+  - **Proyectos de la galería:** se les cambiaron la portada, la foto y el título para que digan lo que muestran:
+    - Sesión de XV años
+    - Primer cumpleaños
+    - Servilleteros en corte láser (3 fotos)
+    - Llaveros grabados personalizados (4 fotos)
+    - Recuerdos para fiesta temática (3 fotos)
+    - Decoración temática con globos
+    - Mesa de pastel para XV años
+    - XV años con chispas frías
+  - **Proyectos ocultos** (`hidden: true`, no se borraron) porque no hay fotos reales para ellos: «Contenido audiovisual para festival» y «Show de luces y efectos».
+  - **Experience** conserva sus imágenes con IA (portada, promoción 5 y 2 proyectos) hasta que haya fotos reales.
+- **Editor de diseño** en el modo edición, con las pestañas «Diseño» y «Secciones». El archivo de lógica es `lib/design/design.ts` y la vista previa está en `lib/design/preview.ts`.
+  - **Dónde se guarda:** en la fila `diseno` de Ajustes, como un JSON que se valida en el servidor (operación `diseno` en `/api/admin/guardar`).
+  - **Diseño** (aplica a todo el sitio):
+    - Tipografía de títulos: 10 opciones (Cinzel Decorative, la de Ajaw, es la original).
+    - Tipografía de textos: 8 opciones.
+    - Tamaño de títulos (80–130 %) y de textos (90–120 %).
+    - Color principal de las páginas generales, con aviso de contraste. Las unidades conservan su color.
+  - **Secciones** (portada): permite cambiar el orden, mostrar u ocultar cada sección y cambiar los títulos y subtítulos. Si un campo se deja vacío, se usa el texto original.
+  - **Vista previa:** los cambios se ven al momento, sin recargar. Solo se publican al tocar «Guardar».
+  - **Cómo se aplica en la página:**
+    - `SiteLayout` escribe el CSS en `<style id="design-css">`.
+    - Las fuentes de Google se cargan solo si se elige una distinta de las originales.
+    - Los h1–h3 escalan con `--title-scale`.

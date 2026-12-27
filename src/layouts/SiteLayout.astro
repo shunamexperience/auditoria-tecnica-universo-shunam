@@ -13,6 +13,7 @@ import UnitNav from '../components/layout/UnitNav.astro';
 import WhatsAppButton from '../components/layout/WhatsAppButton.astro';
 import AdminBar from '../components/admin/AdminBar';
 import { fetchSettings } from '../lib/content/settings';
+import { designCss, designFontHref } from '../lib/design/design';
 import type { Unit } from '../data/units';
 
 interface Props {
@@ -24,6 +25,9 @@ interface Props {
 const { title, description, unit } = Astro.props;
 // WhatsApp, teléfono, correo y redes: colección "Ajustes" del CMS (datos públicos, sin nada del visitante).
 const settings = await fetchSettings();
+// Diseño del editor (tipografías, tamaños, color): CSS hecho solo con valores de listas cerradas.
+const fontHref = designFontHref(settings.diseno);
+const css = designCss(settings.diseno);
 ---
 
 <!doctype html>
@@ -36,6 +40,9 @@ const settings = await fetchSettings();
     {title && <title>{title}</title>}
     {description && <meta name="description" content={description} />}
     <slot name="seo-tags" />
+    {fontHref && <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />}
+    {fontHref && <link id="design-fonts" rel="stylesheet" href={fontHref} />}
+    <style id="design-css" is:inline set:html={css}></style>
     {/* Activa el estado inicial de las animaciones antes de pintar (sin parpadeo). Si el
         módulo de movimiento no arranca en 4 s, el contenido se muestra de todos modos. */}
     <script is:inline>

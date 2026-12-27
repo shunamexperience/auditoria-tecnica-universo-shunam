@@ -86,17 +86,6 @@
   --color-accent: hsl(305 65% 76%);
   --color-border: hsl(282 14% 22%);
 }
-[data-unit='danzarte'] {
-  /* Rojo #D32F2F — Danzarte (antes Montarte), escuela de baile */
-  --color-background: hsl(0 22% 7%);
-  --color-primary: hsl(0 70% 67%);
-  --color-primary-foreground: hsl(0 40% 10%);
-  --color-secondary: hsl(0 18% 12%);
-  --color-accent: hsl(20 80% 68%);
-  --color-border: hsl(0 14% 22%);
-  /* El rojo de error se confundiría con el color de la unidad. */
-  --color-destructive: hsl(38 95% 64%);
-}
 
 @layer base {
   html {
@@ -177,22 +166,23 @@
 /* Títulos con Cinzel Decorative (la tipografía de Ajaw) en todo el sitio. Es mucho más ancha que
    Big Shoulders, así que dentro de h1–h3 la escala de tamaños de Tailwind se reduce y se ajusta al
    ancho de la pantalla: las utilidades text-* leen estas variables, y así ningún título toca el
-   borde en un teléfono. Fuera de @layer para tener prioridad sobre las utilidades. */
+   borde en un teléfono. Fuera de @layer para tener prioridad sobre las utilidades.
+   --title-scale: tamaño de títulos del editor de diseño (1 = original). */
 :is(h1, h2, h3),
 .font-title {
   font-family: var(--font-title);
   font-weight: 700;
   letter-spacing: 0;
   line-height: 1.16;
-  --text-8xl: clamp(2.25rem, 8.5vw, 4.75rem);
-  --text-7xl: clamp(2rem, 7.5vw, 3.75rem);
-  --text-6xl: clamp(2rem, 7.5vw, 3rem);
-  --text-5xl: clamp(1.75rem, 6.5vw, 2.5rem);
-  --text-4xl: clamp(1.5rem, 5.5vw, 2rem);
-  --text-3xl: clamp(1.375rem, 4.8vw, 1.625rem);
-  --text-2xl: 1.3125rem;
-  --text-xl: 1.125rem;
-  --text-lg: 1rem;
+  --text-8xl: calc(clamp(2.25rem, 8.5vw, 4.75rem) * var(--title-scale, 1));
+  --text-7xl: calc(clamp(2rem, 7.5vw, 3.75rem) * var(--title-scale, 1));
+  --text-6xl: calc(clamp(2rem, 7.5vw, 3rem) * var(--title-scale, 1));
+  --text-5xl: calc(clamp(1.75rem, 6.5vw, 2.5rem) * var(--title-scale, 1));
+  --text-4xl: calc(clamp(1.5rem, 5.5vw, 2rem) * var(--title-scale, 1));
+  --text-3xl: calc(clamp(1.375rem, 4.8vw, 1.625rem) * var(--title-scale, 1));
+  --text-2xl: calc(1.3125rem * var(--title-scale, 1));
+  --text-xl: calc(1.125rem * var(--title-scale, 1));
+  --text-lg: calc(1rem * var(--title-scale, 1));
   overflow-wrap: break-word;
   hyphens: auto;
 }
@@ -261,6 +251,17 @@ html:has(.tide-home) body {
 /* Sin velos: el fondo es lo bastante oscuro para que el texto blanco se lea solo. */
 .tide-home {
   overflow-x: clip;
+  /* Columna flexible: la vista previa del editor reordena las secciones con la propiedad order. */
+  display: flex;
+  flex-direction: column;
+}
+.tide-home > [hidden] {
+  display: none;
+}
+/* Modo edición: resalta la sección que el dueño está editando en el panel. */
+.admin-edit [data-home-section].is-editing {
+  outline: 2px dashed var(--color-primary);
+  outline-offset: -6px;
 }
 /* Botones flotantes de la portada: vaivén suave (propiedad translate) y crecen al pasar el cursor o
    tocarlos (propiedad scale). Solo transform; con "reducir movimiento" quedan quietos. */

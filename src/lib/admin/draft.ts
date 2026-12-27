@@ -49,6 +49,9 @@ export function buildOps(original: AdminData, draft: AdminData): Op[] {
     if (before !== after) valores[k] = after;
   }
   if (Object.keys(valores).length) ops.push({ tipo: 'ajustes', valores });
+  if (original.diseno && draft.diseno && JSON.stringify(original.diseno) !== JSON.stringify(draft.diseno)) {
+    ops.push({ tipo: 'diseno', diseno: draft.diseno });
+  }
   return ops;
 }
 

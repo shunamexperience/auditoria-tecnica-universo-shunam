@@ -13,6 +13,7 @@ import { QUOTE_HREF } from '../../data/navigation';
 import { imgSrc, imgSrcSet } from '../../wix/media';
 import { PALETTES } from '../../data/palettes';
 import type { loadHome } from '../../lib/content/home';
+import { sectionDefaults, sectionText, type SectionId } from '../../lib/design/design';
 
 type Props = Awaited<ReturnType<typeof loadHome>>;
 const { units, slides, settings, featured, projectUnit, wavePhotos, hero, grupo, filosofia, timeline } = Astro.props;
@@ -22,116 +23,143 @@ const glowOf = (slug: string | null | undefined) => PALETTES[(slug ?? 'grupo') a
 // Cada tarjeta flota a su propio ritmo: 8 a 12 px, 6 a 8 s, con un desfase distinto.
 const float = (i: number, color: string) =>
   `--glow:${color};--amp:-${8 + ((i * 3) % 5)}px;--dur:${(6 + ((i * 0.7) % 2)).toFixed(2)}s;--delay:-${((i * 1.9) % 6).toFixed(2)}s`;
+// Editor del modo edición: orden, visibilidad y títulos de cada sección (Ajustes → diseno).
+// Una sección oculta se dibuja con `hidden` para que la vista previa del editor pueda volver a
+// mostrarla sin recargar; los visitantes no la ven.
+const design = settings.diseno;
+const order = design.secciones;
+const D = sectionDefaults(units.length);
+const T = {
+  unidadesTitulo: sectionText(design, 'unidades', 'titulo', D['unidades.titulo']),
+  unidadesSub: sectionText(design, 'unidades', 'subtitulo', D['unidades.subtitulo']),
+  lineaTitulo: sectionText(design, 'linea', 'titulo', D['linea.titulo']),
+  trabajosTitulo: sectionText(design, 'trabajos', 'titulo', D['trabajos.titulo']),
+  cotizarTitulo: sectionText(design, 'cotizar', 'titulo', D['cotizar.titulo']),
+  cotizarSub: sectionText(design, 'cotizar', 'subtitulo', D['cotizar.subtitulo']),
+};
+const has: Record<SectionId, boolean> = {
+  promos: slides.length > 0,
+  universo: true,
+  grupo: Boolean(grupo),
+  unidades: true,
+  filosofia: Boolean(filosofia),
+  linea: true,
+  trabajos: featured.length > 0,
+  cotizar: true,
+};
 ---
 <div class="tide-home" data-tide-home>
   <TideWaves photos={wavePhotos} />
-  {slides.length > 0 && <PromoBanner client:load slides={slides} fadeTo={TIDE_BG} secondary={{ href: '/servicios', label: 'Nuestros servicios' }} />}
-  <UniverseHero units={units} eyebrow={hero?.titulo} lead={hero?.parrafos.join(' ')} groupLogo={settings.logo} background={false} explore="orbit" />
-
-  {grupo && (
-    <section class="grid gap-10 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-[1fr_1.4fr] lg:px-12" aria-labelledby="grupo-titulo">
-      <h2 id="grupo-titulo" class="text-5xl font-extrabold sm:text-7xl" data-tide-fade>{grupo.titulo}</h2>
-      <div class="space-y-6 text-lg text-muted-foreground sm:text-xl">
-        {grupo.parrafos.map((p) => <p data-tide-fade>{p}</p>)}
+  {order.filter((sec) => has[sec.id]).map((sec) => (
+    sec.id === 'promos' ? (
+      <div data-home-section="promos" hidden={!sec.visible}>
+        <PromoBanner client:load slides={slides} fadeTo={TIDE_BG} secondary={{ href: '/servicios', label: 'Nuestros servicios' }} />
       </div>
-      {grupo.imagen && (
-        <img
-          src={imgSrc(grupo.imagen, 1600, 900)}
-          srcset={imgSrcSet(grupo.imagen, [640, 960, 1280, 1600, 2000], 0.5625)}
-          sizes="100vw"
-          width="1600"
-          height="900"
-          loading="lazy"
-          decoding="async"
-          alt=""
-          class="aspect-video w-full rounded-[28px] object-cover shadow-[0_40px_80px_-30px_rgb(0_0_0/0.8)] lg:col-span-2 lg:aspect-[21/9]"
-          data-tide-fade
-        />
-      )}
-    </section>
-  )}
-
-  <section id="unidades" class="px-5 pt-20 sm:px-8 sm:pt-28 lg:px-12" aria-labelledby="unidades-titulo">
-    <div class="flex flex-wrap items-end justify-between gap-6">
-      <h2 id="unidades-titulo" class="text-5xl font-extrabold sm:text-7xl" data-tide-fade>Seis unidades</h2>
-      <p class="max-w-md text-muted-foreground" data-tide-fade>Cada empresa tiene su propio color, personalidad y especialidad, pero todas forman parte de una misma identidad</p>
-    </div>
-    {/* Marea: cada unidad ocupa casi una pantalla y su tarjeta alterna de lado. */}
-    <div class="mt-6">
-      {units.map((u, i) => (
-        <div class:list={['flex min-h-[66svh] items-center py-6 md:min-h-[88svh]', i % 2 ? 'md:justify-end' : 'md:justify-start']} data-tide-unit={u.slug}>
-          <div class="tide-float w-full md:w-[min(100%,34rem)]" style={float(i, glowOf(u.slug))} data-tide-fade>
-            <div class="tide-lift">
-              <UnitCard unit={u} floating />
+    ) : sec.id === 'universo' ? (
+      <div data-home-section="universo" hidden={!sec.visible}>
+        <UniverseHero units={units} eyebrow={hero?.titulo} lead={hero?.parrafos.join(' ')} groupLogo={settings.logo} background={false} explore="orbit" />
+      </div>
+    ) : sec.id === 'grupo' && grupo ? (
+      <section data-home-section="grupo" hidden={!sec.visible} class="grid gap-10 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-[1fr_1.4fr] lg:px-12" aria-labelledby="grupo-titulo">
+        <h2 id="grupo-titulo" class="text-5xl font-extrabold sm:text-7xl" data-tide-fade>{grupo.titulo}</h2>
+        <div class="space-y-6 text-lg text-muted-foreground sm:text-xl">
+          {grupo.parrafos.map((p) => <p data-tide-fade>{p}</p>)}
+        </div>
+        {grupo.imagen && (
+          <img
+            src={imgSrc(grupo.imagen, 1600, 900)}
+            srcset={imgSrcSet(grupo.imagen, [640, 960, 1280, 1600, 2000], 0.5625)}
+            sizes="100vw"
+            width="1600"
+            height="900"
+            loading="lazy"
+            decoding="async"
+            alt=""
+            class="aspect-video w-full rounded-[28px] object-cover shadow-[0_40px_80px_-30px_rgb(0_0_0/0.8)] lg:col-span-2 lg:aspect-[21/9]"
+            data-tide-fade
+          />
+        )}
+      </section>
+    ) : sec.id === 'unidades' ? (
+      <section data-home-section="unidades" hidden={!sec.visible} id="unidades" class="px-5 pt-20 sm:px-8 sm:pt-28 lg:px-12" aria-labelledby="unidades-titulo">
+        <div class="flex flex-wrap items-end justify-between gap-6">
+          <h2 id="unidades-titulo" class="text-5xl font-extrabold sm:text-7xl" data-tide-fade data-design-text="unidades.titulo">{T.unidadesTitulo}</h2>
+          <p class="max-w-md text-muted-foreground" data-tide-fade data-design-text="unidades.subtitulo">{T.unidadesSub}</p>
+        </div>
+        {/* Marea: cada unidad ocupa casi una pantalla y su tarjeta alterna de lado. */}
+        <div class="mt-6">
+          {units.map((u, i) => (
+            <div class:list={['flex min-h-[66svh] items-center py-6 md:min-h-[88svh]', i % 2 ? 'md:justify-end' : 'md:justify-start']} data-tide-unit={u.slug}>
+              <div class="tide-float w-full md:w-[min(100%,34rem)]" style={float(i, glowOf(u.slug))} data-tide-fade>
+                <div class="tide-lift">
+                  <UnitCard unit={u} floating />
+                </div>
+              </div>
             </div>
+          ))}
+        </div>
+      </section>
+    ) : sec.id === 'filosofia' && filosofia ? (
+      <section data-home-section="filosofia" hidden={!sec.visible} class="px-5 py-24 sm:px-8 sm:py-36 lg:px-12" aria-label="Nuestra filosofía">
+        <div>
+          <p class="text-[0.9375rem] font-medium text-primary" data-tide-fade>{filosofia.titulo}</p>
+          {/* React Bits · ScrollReveal: las palabras se iluminan al desplazarse (sin desenfoque animado). */}
+          <div data-tide-fade>
+            <ScrollReveal
+              client:visible
+              containerClassName="max-w-5xl"
+              textClassName="!font-title !text-[calc(clamp(1.625rem,4.6vw,3.5rem)*var(--title-scale,1))] !leading-[1.2] !font-extrabold text-foreground"
+              baseOpacity={0.15}
+              enableBlur={false}
+              baseRotation={0}
+            >
+              {filosofia.parrafos.join(' ')}
+            </ScrollReveal>
           </div>
         </div>
-      ))}
-    </div>
-  </section>
-
-  {filosofia && (
-    <section class="px-5 py-24 sm:px-8 sm:py-36 lg:px-12" aria-label="Nuestra filosofía">
-      <div>
-      <p class="text-[0.9375rem] font-medium text-primary" data-tide-fade>{filosofia.titulo}</p>
-      {/* React Bits · ScrollReveal: las palabras se iluminan al desplazarse (sin desenfoque animado). */}
-      <div data-tide-fade>
-        <ScrollReveal
-          client:visible
-          containerClassName="max-w-5xl"
-          textClassName="!font-title !text-[clamp(1.625rem,4.6vw,3.5rem)] !leading-[1.2] !font-extrabold text-foreground"
-          baseOpacity={0.15}
-          enableBlur={false}
-          baseRotation={0}
-        >
-          {filosofia.parrafos.join(' ')}
-        </ScrollReveal>
-      </div>
-      </div>
-    </section>
-  )}
-
-  <section class="px-5 py-20 sm:px-8 sm:py-28 lg:px-12" aria-labelledby="linea-titulo">
-    <h2 id="linea-titulo" class="text-5xl font-extrabold sm:text-7xl" data-tide-fade>Todo comenzó con una cámara</h2>
-    <ol class="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-      {timeline.map((u) => (
-        <li data-unit={u.slug} data-tide-fade>
-          <p class="font-display text-5xl font-extrabold text-foreground">{u.since}</p>
-          <span aria-hidden="true" class="mt-3 block h-1 w-10 rounded-full" style={`background:${glowOf(u.slug)}`}></span>
-          <p class="mt-3 text-xl font-semibold text-foreground">{u.fullName}</p>
-          <p class="mt-1 text-muted-foreground">{u.summary}</p>
-        </li>
-      ))}
-    </ol>
-  </section>
-
-  {featured.length > 0 && (
-    <section class="px-5 py-20 sm:px-8 sm:py-28 lg:px-12" aria-labelledby="trabajos-titulo">
-      <h2 id="trabajos-titulo" class="text-5xl font-extrabold sm:text-7xl" data-tide-fade>Trabajos recientes</h2>
-      <div class="mt-12 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-        {featured.map((p, i) => (
-          <div class="tide-float" style={float(i + 6, glowOf(projectUnit[p.id]))} data-tide-fade>
-            <div class="tide-lift">
-              <ProjectTile project={p} floating />
+      </section>
+    ) : sec.id === 'linea' ? (
+      <section data-home-section="linea" hidden={!sec.visible} class="px-5 py-20 sm:px-8 sm:py-28 lg:px-12" aria-labelledby="linea-titulo">
+        <h2 id="linea-titulo" class="text-5xl font-extrabold sm:text-7xl" data-tide-fade data-design-text="linea.titulo">{T.lineaTitulo}</h2>
+        <ol class="mt-12 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          {timeline.map((u) => (
+            <li data-unit={u.slug} data-tide-fade>
+              <p class="font-display text-5xl font-extrabold text-foreground">{u.since}</p>
+              <span aria-hidden="true" class="mt-3 block h-1 w-10 rounded-full" style={`background:${glowOf(u.slug)}`}></span>
+              <p class="mt-3 text-xl font-semibold text-foreground">{u.fullName}</p>
+              <p class="mt-1 text-muted-foreground">{u.summary}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ) : sec.id === 'trabajos' ? (
+      <section data-home-section="trabajos" hidden={!sec.visible} class="px-5 py-20 sm:px-8 sm:py-28 lg:px-12" aria-labelledby="trabajos-titulo">
+        <h2 id="trabajos-titulo" class="text-5xl font-extrabold sm:text-7xl" data-tide-fade data-design-text="trabajos.titulo">{T.trabajosTitulo}</h2>
+        <div class="mt-12 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          {featured.map((p, i) => (
+            <div class="tide-float" style={float(i + 6, glowOf(projectUnit[p.id]))} data-tide-fade>
+              <div class="tide-lift">
+                <ProjectTile project={p} floating />
+              </div>
             </div>
+          ))}
+        </div>
+        <div class="mt-14 flex justify-center">
+          <a href="/galeria" class="btn-ghost" data-tide-fade>Ver galería completa</a>
+        </div>
+      </section>
+    ) : sec.id === 'cotizar' ? (
+      <section data-home-section="cotizar" hidden={!sec.visible} class="px-5 py-24 sm:px-8 sm:py-32 lg:px-12">
+        <div>
+          <h2 class="max-w-4xl text-5xl font-extrabold sm:text-7xl" data-tide-fade data-design-text="cotizar.titulo">{T.cotizarTitulo}</h2>
+          <p class="mt-6 max-w-2xl text-lg text-muted-foreground" data-tide-fade data-design-text="cotizar.subtitulo">{T.cotizarSub}</p>
+          <div class="mt-10 flex justify-center">
+            <a href={QUOTE_HREF} class="btn-primary" data-tide-fade>Cotizar proyecto</a>
           </div>
-        ))}
-      </div>
-      <div class="mt-14 flex justify-center">
-        <a href="/galeria" class="btn-ghost" data-tide-fade>Ver galería completa</a>
-      </div>
-    </section>
-  )}
-
-  <section class="px-5 py-24 sm:px-8 sm:py-32 lg:px-12">
-    <div>
-    <h2 class="max-w-4xl text-5xl font-extrabold sm:text-7xl" data-tide-fade>Una sola cotización para todo tu proyecto</h2>
-    <p class="mt-6 max-w-2xl text-lg text-muted-foreground" data-tide-fade>Combina servicios de varias unidades en una misma solicitud y recibe un folio para darle seguimiento</p>
-    <div class="mt-10 flex justify-center">
-      <a href={QUOTE_HREF} class="btn-primary" data-tide-fade>Cotizar proyecto</a>
-    </div>
-    </div>
-  </section>
+        </div>
+      </section>
+    ) : null
+  ))}
 </div>
 
 <script>

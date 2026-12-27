@@ -90,6 +90,22 @@ Las fotos se guardan **al momento** (no hace falta «Guardar»). Tu teléfono la
 También puedes usar el panel de Wix → **Portfolio**. Crea proyectos y súbeles fotos. Una colección cuyo slug coincida con el
 `coleccionGaleria` de una unidad aparece sola en la página de esa unidad.
 
+## 7. Diseño: tipografías, tamaños, color y secciones
+
+En el modo edición, abre el panel y usa estas pestañas:
+
+- **Diseño:**
+  - Elige la letra de los títulos y la de los textos. Cada opción se muestra escrita con su letra.
+  - Mueve las barras de tamaño.
+  - Elige el color principal. Si sale el aviso en rojo, ese color se leerá mal: elige uno más claro.
+  - El botón «Volver a… originales» regresa todo como estaba.
+- **Secciones** (portada):
+  - Con ↑ y ↓ cambias el orden de las secciones.
+  - Con el ojo ocultas o muestras una sección.
+  - Toca el nombre de una sección para cambiar su título y su subtítulo. Si dejas un campo vacío, se queda el texto original.
+
+Los cambios se ven al momento. Toca **Guardar** para publicarlos, o sal sin guardar para dejar todo como estaba.
+
 ## Lo que sí requiere código
 
 Paletas de color, tipografías, el orden de las secciones y el menú principal. Pídeselo al equipo

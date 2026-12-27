@@ -1,4 +1,5 @@
 // Tipos compartidos entre el servidor (lib/admin/server.ts) y el panel del navegador.
+import type { SiteDesign } from '../design/design';
 export interface AdminTexto {
   id: string;
   clave: string;
@@ -37,6 +38,8 @@ export interface AdminData {
   ajustes: Record<string, string>;
   /** Emblema de Shunam que se ve en el encabezado y el pie. */
   logoGrupo: { url: string; propio: boolean };
+  /** Editor de diseño: tipografías, tamaños, color y secciones de la portada. */
+  diseno: SiteDesign;
 }
 export interface ReceivedQuote {
   folio: string;

@@ -11,7 +11,6 @@ describe('unidades del grupo', () => {
       ajaw: 2024,
       leemba: 2026,
       experience: 2026,
-      danzarte: 2026,
     });
   });
 
@@ -22,7 +21,6 @@ describe('unidades del grupo', () => {
       'Ajaw Decórarte',
       'Leemba Efectos Especiales',
       'Shunam Experience',
-      'Danzarte',
     ]);
   });
 });

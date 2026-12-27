@@ -137,7 +137,7 @@ export default function PromoBanner({
               <div className="absolute inset-x-0 bottom-0 px-5 pb-24 sm:px-8 sm:pb-28 lg:px-12">
                 <div className={`transition-all duration-700 ${active ? 'translate-y-0 opacity-100 delay-300' : 'translate-y-4 opacity-0'}`}>
                   <div className="max-w-3xl">
-                    {s.titulo && <h2 className="text-[clamp(1.75rem,7vw,4.5rem)] font-extrabold leading-[1.08] text-white" style={{ hyphens: "manual" }}>{s.titulo}</h2>}
+                    {s.titulo && <h2 className="text-[calc(clamp(1.75rem,7vw,4.5rem)*var(--title-scale,1))] font-extrabold leading-[1.08] text-white" style={{ hyphens: "manual" }}>{s.titulo}</h2>}
                     {s.texto && <p className="mt-4 max-w-xl text-lg text-white/85 sm:text-xl">{s.texto}</p>}
                   </div>
                   {(s.enlace || secondary) && (

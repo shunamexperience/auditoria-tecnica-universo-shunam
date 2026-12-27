@@ -8,11 +8,11 @@
 // galleryCollectionSlug: el slug de la colección de Wix Portfolio que alimenta la galería de
 // la unidad. Si la colección no existe todavía, la sección muestra un estado vacío honesto.
 
-export const UNIT_SLUGS = ['foto-video', 'print', 'ajaw', 'leemba', 'experience', 'danzarte'] as const;
+export const UNIT_SLUGS = ['foto-video', 'print', 'ajaw', 'leemba', 'experience'] as const;
 
 /** Colecciones de Portfolio de unidades que ya no existen: no se muestran en la galería, pero
- *  sus álbumes siguen intactos en el panel de Wix (Montarte pasó a ser Danzarte, Fase 7.8). */
-export const RETIRED_GALLERY_COLLECTIONS: readonly string[] = ['montarte'];
+ *  sus álbumes siguen intactos en el panel de Wix (Montarte pasó a ser Danzarte y Danzarte se retiró «de momento», Fase 7.9). */
+export const RETIRED_GALLERY_COLLECTIONS: readonly string[] = ['montarte', 'danzarte'];
 
 export type UnitSlug = (typeof UNIT_SLUGS)[number];
 
@@ -97,17 +97,6 @@ export const UNITS: readonly Unit[] = [
     description: null,
     services: [],
     galleryCollectionSlug: 'experience',
-    since: 2026,
-  },
-  {
-    // Antes "Montarte" (renta de mobiliario); el dueño la cambió por Danzarte, escuela de baile (Fase 7.8). Color: rojo.
-    slug: 'danzarte',
-    name: 'Danzarte',
-    fullName: 'Danzarte',
-    summary: 'Escuela de baile y coreografías',
-    description: null,
-    services: [],
-    galleryCollectionSlug: 'danzarte',
     since: 2026,
   },
 ];

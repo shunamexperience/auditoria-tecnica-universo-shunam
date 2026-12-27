@@ -9,10 +9,13 @@ import { addService, buildOps, moveService, pageScope, removeService, servicesOf
 import type { AdminData, ReceivedQuote } from '../../lib/admin/types';
 import { clearEditFlag } from './flag';
 import PhotosTab, { type SlotKind } from './PhotosTab';
+import { DesignTab, SectionsTab, useDesignPreview } from './DesignTabs';
 
-type Tab = 'pagina' | 'fotos' | 'servicios' | 'contacto' | 'cotizaciones';
+type Tab = 'pagina' | 'diseno' | 'secciones' | 'fotos' | 'servicios' | 'contacto' | 'cotizaciones';
 const TABS: { id: Tab; label: string }[] = [
   { id: 'pagina', label: 'Esta página' },
+  { id: 'diseno', label: 'Diseño' },
+  { id: 'secciones', label: 'Secciones' },
   { id: 'fotos', label: 'Fotos' },
   { id: 'servicios', label: 'Servicios y precios' },
   { id: 'contacto', label: 'Contacto' },
@@ -86,6 +89,9 @@ export default function AdminPanel() {
   const scope = useMemo(() => pageScope(window.location.pathname, UNIT_SLUGS), []);
   const [servUnit, setServUnit] = useState<string>(scope.kind === 'unidad' ? scope.slug : UNIT_SLUGS[0]);
   const panelRef = useRef<HTMLDivElement>(null);
+  // Vista previa en vivo de tipografías, tamaños, color y secciones (sin guardar todavía).
+  useDesignPreview(draft?.diseno);
+  const previewTab = tab === 'diseno' || tab === 'secciones';
 
   const load = useCallback(() => {
     setLoadError('');
@@ -190,7 +196,7 @@ export default function AdminPanel() {
   return (
     <>
       {open && (
-        <div className="fixed inset-0 z-[70] flex justify-end bg-black/50" onClick={() => setOpen(false)}>
+        <div className={`fixed inset-0 z-[70] flex justify-end ${previewTab ? 'bg-black/10' : 'bg-black/50'}`} onClick={() => setOpen(false)}>
           <div
             ref={panelRef}
             tabIndex={-1}
@@ -233,6 +239,8 @@ export default function AdminPanel() {
               )}
               {!draft && !loadError && <p className="mt-6 text-muted-foreground">Cargando…</p>}
               {draft && tab === 'pagina' && <PageTab draft={draft} scope={scope} set={set} />}
+              {draft && tab === 'diseno' && <DesignTab draft={draft} set={set} />}
+              {draft && tab === 'secciones' && <SectionsTab draft={draft} set={set} onHome={scope.kind === 'inicio'} />}
               {draft && tab === 'fotos' && <PhotosTab data={draft} scope={scope} onSlotSaved={slotSaved} />}
               {draft && tab === 'servicios' && (
                 <ServicesTab draft={draft} unidad={servUnit} setUnidad={setServUnit} set={set} />

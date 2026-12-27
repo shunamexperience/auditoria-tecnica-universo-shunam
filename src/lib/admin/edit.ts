@@ -4,6 +4,7 @@
 import { isUnitSlug, type UnitSlug } from '../../data/units';
 import { normalizeWhatsapp, safeEmail, safeSocialUrl } from '../content/settings';
 import { FOLIO_RE } from '../quote/folio';
+import { validateDesign, type SiteDesign } from '../design/design';
 
 export const LIMITS = {
   titulo: 160,
@@ -50,7 +51,11 @@ export interface AjustesOp {
   tipo: 'ajustes';
   valores: Partial<Record<SettingKey, string>>;
 }
-export type AdminOp = TextoOp | UnidadOp | ServiciosOp | AjustesOp;
+export interface DisenoOp {
+  tipo: 'diseno';
+  diseno: SiteDesign;
+}
+export type AdminOp = TextoOp | UnidadOp | ServiciosOp | AjustesOp | DisenoOp;
 
 export type ValidationResult = { ok: true; ops: AdminOp[] } | { ok: false; error: string };
 
@@ -174,6 +179,12 @@ export function validateOps(payload: unknown): ValidationResult {
           valores[k as SettingKey] = clean;
         }
         ops.push({ tipo: 'ajustes', valores });
+        break;
+      }
+      case 'diseno': {
+        const r = validateDesign(o.diseno);
+        if (r.ok) ops.push({ tipo: 'diseno', diseno: r.design });
+        else errors.push(r.error);
         break;
       }
       default:

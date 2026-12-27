@@ -8,6 +8,7 @@ export const SETTINGS_COLLECTION = 'Ajustes';
 export const GROUP_LOGO_KEY = 'logo-grupo';
 export { GROUP_LOGO_DEFAULT } from '../../data/brand';
 import { GROUP_LOGO_DEFAULT } from '../../data/brand';
+import { DEFAULT_DESIGN, DESIGN_KEY, parseDesign, type SiteDesign } from '../design/design';
 
 export interface SiteSettings {
   /** Solo dígitos con lada de país (p. ej. 529981234567), o null si no es válido. */
@@ -20,6 +21,8 @@ export interface SiteSettings {
   redes: { nombre: 'Instagram' | 'Facebook' | 'TikTok'; url: string }[];
   /** Emblema de Shunam (marca madre): imagen del CMS o el archivo de public/marca. */
   logo: string;
+  /** Tipografías, tamaños, color y secciones de la portada (editor del modo edición). */
+  diseno: SiteDesign;
 }
 
 export const EMPTY_SETTINGS: SiteSettings = {
@@ -31,6 +34,7 @@ export const EMPTY_SETTINGS: SiteSettings = {
   horario: null,
   redes: [],
   logo: GROUP_LOGO_DEFAULT,
+  diseno: DEFAULT_DESIGN,
 };
 
 function text(value: unknown): string | null {
@@ -94,6 +98,7 @@ export function toSettings(rows: Record<string, unknown>[]): SiteSettings {
     horario: text(byKey.get('horario')),
     redes,
     logo: text(byKey.get(GROUP_LOGO_KEY)) ?? GROUP_LOGO_DEFAULT,
+    diseno: parseDesign(byKey.get(DESIGN_KEY)),
   };
 }
 

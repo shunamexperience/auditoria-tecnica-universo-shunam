@@ -24,6 +24,7 @@ import { SERVICES_COLLECTION, QUOTES_COLLECTION } from '../quote/services';
 import { UNITS, type UnitSlug } from '../../data/units';
 import type { AdminData, ReceivedQuote } from './types';
 import { imgSrc, logoSrc } from '../../wix/media';
+import { DESIGN_KEY, parseDesign } from '../design/design';
 
 export type { AdminData, ReceivedQuote };
 
@@ -116,11 +117,12 @@ export async function readAdminData(): Promise<AdminData> {
       precio: s(r.precio),
       orden: typeof r.orden === 'number' ? r.orden : 0,
     })),
-    ajustes: Object.fromEntries(ajustes.filter((r) => s(r.clave) !== GROUP_LOGO_KEY).map((r) => [s(r.clave), s(r.valor)])),
+    ajustes: Object.fromEntries(ajustes.filter((r) => s(r.clave) !== GROUP_LOGO_KEY && s(r.clave) !== DESIGN_KEY).map((r) => [s(r.clave), s(r.valor)])),
     logoGrupo: (() => {
       const propio = s(ajustes.find((r) => s(r.clave) === GROUP_LOGO_KEY)?.valor);
       return { url: logoSrc(propio || GROUP_LOGO_DEFAULT, 320, 320), propio: Boolean(propio) };
     })(),
+    diseno: parseDesign(ajustes.find((r) => s(r.clave) === DESIGN_KEY)?.valor),
   };
 }
 
@@ -190,6 +192,9 @@ export async function applyOps(ops: AdminOp[]): Promise<void> {
         break;
       case 'ajustes':
         await applyAjustes(op.valores as Record<string, string>);
+        break;
+      case 'diseno':
+        await applyAjustes({ [DESIGN_KEY]: JSON.stringify(op.diseno) });
         break;
     }
   }
