@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Ajaw Estudio 3D</title>
+<meta name="claude:search" content="Estudio de modelado 3D para bocetos de decoración de eventos. Se arman montajes con estructuras, mesas, sillas, flores, globos y luces a escala, se cambian colores y acabados, se genera un diseño automático según los invitados, se vectorizan imágenes para volverlas piezas 3D y se obtienen láminas PDF y lista de materiales. Interfaz rosa, blanca y verde salvia con la escena 3D a pantalla completa. Similar a un planificador de bodas o de interiores en 3D.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Modela en 3D la decoración de tu evento: mesas, sillas, estructuras y flores con colores, láminas para imprimir y lista de materiales.">
+<link rel="icon" href="logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,600;1,6..96,600&family=Hanken+Grotesk:wght@400;500;600;800&display=swap">
+<link rel="stylesheet" href="css/estudio.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<header>
+  <img src="logo.svg" alt="" width="34" height="32"><h1>Ajaw Estudio 3D</h1>
+  <label class="nom"><span class="sr">Nombre del proyecto</span><input id="nombre" maxlength="80" autocomplete="off"></label>
+  <span id="estado" role="status"></span>
+  <button id="deshacer" class="ico" title="Deshacer (Ctrl+Z)" aria-label="Deshacer"></button><button id="rehacer" class="ico" title="Rehacer (Ctrl+Y)" aria-label="Rehacer"></button>
+  <button id="imprimir" class="prim">Imprimir<span class="lg"> láminas</span></button><claude-share></claude-share>
+</header>
+<nav id="riel" aria-label="Herramientas"></nav>
+<section id="panel" aria-label="Panel de herramienta"></section>
+<main id="lienzo">
+  <canvas id="c" tabindex="0" aria-label="Escena 3D del montaje. Arrastra una pieza para moverla; arrastra el fondo para girar la vista."></canvas>
+  <p id="cargando">Preparando el estudio…</p>
+  <div id="acciones" role="toolbar" aria-label="Acciones de la pieza" hidden></div>
+  <div id="luces" role="toolbar" aria-label="Luz y foto"></div>
+  <div id="vistas" role="toolbar" aria-label="Vistas de cámara"></div>
+</main>
+<aside id="ficha" aria-label="Pieza seleccionada" hidden></aside>
+<dialog id="dlg"></dialog>
+<div id="aviso" role="status" aria-live="polite"></div>
+<noscript>Este estudio necesita JavaScript para mostrar la escena 3D.</noscript>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

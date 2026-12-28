@@ -105,6 +105,14 @@ SITE_URL=https://… node scripts/qa-motion.cjs   # QA de animaciones
 > `astro dev` no funciona en el sandbox de Claude Code en la nube: el runtime `workerd` no usa el
 > proxy y no resuelve `www.wixapis.com`. En una máquina normal, `npm run dev` (`wix dev`) sí.
 
+## Ajaw Estudio 3D
+
+`public/estudio-3d/` es una aplicación independiente (sin compilación, Three.js incluido en `vendor/`)
+para bocetos de decoración: catálogo, diseño automático, modelar con imagen, láminas PDF y lista de
+materiales. Al publicar el sitio queda en `/estudio-3d/index.html`. Las piezas y sus materiales están en
+`js/datos.js`, su geometría en `js/modelos.js`; pruebas: `npx vitest run tests/estudio-3d.test.ts`.
+Diseñar con IA y guardar en la cuenta solo funcionan dentro de Claude (`js/puente.js`).
+
 ## Variables de entorno
 
 `.env.local` (ignorado por git) contiene `WIX_CLIENT_ID`, `WIX_CLOUD_PROVIDER`,
