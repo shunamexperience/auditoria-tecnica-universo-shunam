@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error módulos JS del estudio (public/)
-import { TIPOS, crearPieza, partes, huella, alturas, materiales, proyectoNuevo, limpiarProyecto, lugares, PAPELES, HEX } from '../public/estudio-3d/js/datos.js';
+import { DE_DIBUJO, orientar, orientacion, limpiarArmado, aligerar, TIPOS, crearPieza, partes, huella, alturas, materiales, proyectoNuevo, limpiarProyecto, lugares, PAPELES, HEX } from '../public/estudio-3d/js/datos.js';
 // @ts-expect-error
 import { disenar, EVENTOS, MESAS_AUTO, FONDOS } from '../public/estudio-3d/js/auto.js';
 // @ts-expect-error
@@ -13,7 +13,7 @@ const PAP = PAPELES.map((p: string[]) => p[0]);
 describe('catálogo', () => {
   it('cada pieza tiene partes con color válido, huella positiva y materiales bien ligados', () => {
     for (const t of Object.keys(TIPOS)) {
-      if (t === 'figura') continue;
+      if (TIPOS[t].cat === 'imagen') continue;
       const it0 = crearPieza(t), ps = partes(it0), f = huella(it0);
       expect(f.w > 0 && f.d > 0, t).toBe(true);
       for (const d of Object.values(ps) as any[]) expect(HEX.test(d.rol) || PAP.includes(d.rol), t).toBe(true);
@@ -46,6 +46,45 @@ describe('catálogo', () => {
     expect(q.items).toEqual(p.items);
     expect(() => limpiarProyecto({})).toThrow();
     expect(limpiarProyecto({ items: [{ tipo: '__proto__' }, { tipo: 'constructor' }, { tipo: 'puff', x: 'NaN', c: { tapiz: '"><img>' } }] }).items).toHaveLength(1);
+  });
+});
+
+describe('orientación', () => {
+  it('ida y vuelta intercambia ancho y alto sin salirse de rango', () => {
+    for (const t of Object.keys(TIPOS)) {
+      const o = TIPOS[t].orienta; if (!o?.eje || TIPOS[t].cat === 'imagen') continue; const a = crearPieza(t);
+      const h = { ...a, ...orientar(a, 'h') }, v = { ...h, ...orientar(h, 'v') }, h2 = { ...v, ...orientar(v, 'h') };
+      expect([orientacion(h), orientacion(v), orientacion(h2)], t).toEqual(['h', 'v', 'h']); expect(h2.p, t).toEqual({ ...h.p, ...(o.eje === 'sentido' ? { h: h2.p.h } : {}) });
+    }
+  });
+  it('como techo queda en alto, no estorba en el piso y al regresar baja', () => {
+    const a = crearPieza('backdrop_tela', { p: { w: 4, h: 3 } }), p = { ...a, ...orientar(a, 'p') };
+    expect(p.e).toBe(2.6); expect(huella(p)).toMatchObject({ w: 4, d: 3, aereo: true }); expect(alturas([crearPieza('mesa_redonda'), p])[p.id]).toBe(2.6);
+    expect(orientar(p, 'v')).toMatchObject({ e: 0, p: { plano: false, h: 4, w: 3 } });
+  });
+});
+
+describe('estructuras e impresos desde imagen', () => {
+  const dib = { w: 100, h: 200, capas: [{ color: '#aa3355', area: 80 * 150, polis: [[[[10, 40], [90, 40], [90, 190], [10, 190]]]] }] };
+  it('mide por el contorno, no por el margen de la imagen, y calcula materiales por modo', () => {
+    for (const modo of ['marco', 'volumen', 'torno']) {
+      const it0 = crearPieza('estructura_img', { p: { img: 'k', h: 1.5, modo, flores: 20 } }), p = proyectoNuevo({ items: [it0], dibujos: { k: dib } });
+      expect(huella(it0, p.dibujos).w).toBeCloseTo(0.8); const m = materiales(p); expect(m.length, modo).toBeGreaterThan(1); for (const l of m) expect(l.q > 0, l.n).toBe(true);
+    }
+    const tubo = materiales(proyectoNuevo({ items: [crearPieza('estructura_img', { p: { img: 'k', h: 1.5, fondo: 0 } })], dibujos: { k: dib } })).find((l: any) => l.n.startsWith('Tubo'));
+    expect(tubo.q).toBeCloseTo(4.6 * 1.08, 0);
+  });
+  it('la respuesta de Claude se limpia, se centra y no cambia al volver a abrirla', () => {
+    const l = limpiarArmado([{ f: 'tubo', a: [1, 0, 0], b: [3, 2, 0], color: 'red' }, { f: 'script' }, null, { f: 'caja', c: [2, 1, 0], t: [1, 1e9, 0], fin: 'metal', color: '#c9a45c' }, { f: 'flores', pts: [[1, 2, 0], [3, 2, 0]], color: '#e87896' }, { f: 'texto', texto: 'Ana', c: [2, 1, 0] }]);
+    expect(l).toHaveLength(4); expect(l[0]).toMatchObject({ a: [-1, 0, 0], b: [1, 2, 0], color: '#d9d4cf' }); expect(l[1].t).toEqual([1, 15, 0.005]);
+    expect(limpiarArmado(l)).toEqual(l); expect(limpiarArmado('x')).toEqual([]);
+    const it0 = crearPieza('armado', { p: { piezas: l } }), p = proyectoNuevo({ items: [it0] }); expect(limpiarProyecto(JSON.parse(JSON.stringify(p))).items).toEqual([it0]);
+    const ps = Object.keys(partes(it0)); expect(ps).toEqual(expect.arrayContaining(['a0', 'a1', 'flor1'])); expect(materiales(p).some((x: any) => x.n === 'Flor principal')).toBe(true);
+  });
+  it('conserva imágenes válidas, rechaza lo demás y aligera lo que no se usa', () => {
+    const u = 'data:image/png;base64,iVBORw0KGgo=', p = proyectoNuevo({ items: [crearPieza('coroplast', { p: { img: 'a', texto: '' } })], imagenes: { a: u, b: 'data:text/html;base64,PGI+', c: 'https://x.y/z.png', d: u } });
+    const q = limpiarProyecto(JSON.parse(JSON.stringify(p))); expect(Object.keys(q.imagenes)).toEqual(['a', 'd']); expect(q.items[0].p).toMatchObject({ img: 'a', texto: '' }); expect(Object.keys(aligerar(q).imagenes)).toEqual(['a']);
+    for (const t of DE_DIBUJO) expect(limpiarProyecto({ items: [{ tipo: t, p: { img: 'nada' } }] }).items).toEqual([]);
   });
 });
 

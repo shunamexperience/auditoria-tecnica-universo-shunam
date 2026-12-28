@@ -32,6 +32,16 @@ const pct = (k, n, def) => ({ k, n, t: 'num', def, min: 0, max: 100, step: 5, u:
 const sel = (k, n, def, opts) => ({ k, n, t: 'sel', def, opts });
 const si = (k, n, def) => ({ k, n, t: 'bool', def });
 const txt = (k, n, def, max = 12) => ({ k, n, t: 'text', def, max });
+/** Texto que puede quedar vacío. */
+const txt0 = (k, n, def, max) => ({ ...txt(k, n, def, max), vacio: true });
+const foto = (k = 'img', n = 'Imagen') => ({ k, n, t: 'img', def: '' });
+const solo = (d, cuando) => ({ ...d, si: cuando }); // solo se muestra cuando aplica
+export const FUENTES = [
+  ['script', 'Manuscrita', '400 $px "Great Vibes", "Snell Roundhand", cursive'], ['cursiva', 'Elegante cursiva', 'italic 600 $px "Bodoni Moda", Didot, Georgia, serif'],
+  ['serif', 'Clásica', '600 $px "Bodoni Moda", Didot, Georgia, serif'], ['bloque', 'Moderna', '800 $px "Hanken Grotesk", "Arial Black", Arial, sans-serif'], ['infantil', 'Infantil', '600 $px "Fredoka", "Arial Rounded MT Bold", Arial, sans-serif'],
+];
+export const fuente = (id) => (FUENTES.find((f) => f[0] === id) || FUENTES[3])[2];
+const LETRAS = FUENTES.map(([k, n]) => [k, n]);
 const S = (n, rol, fin) => ({ n, rol, fin });
 const FLORES = { flor1: S('Flor principal', 'flor1', 'flor'), flor2: S('Flor secundaria', 'flor2', 'flor'), follaje: S('Follaje', 'follaje', 'flor') };
 
@@ -46,6 +56,7 @@ const CENTROS = [['no', 'Sin centro'], ['bajo', 'Floral bajo'], ['alto', 'Floral
 const MANTELES = [['largo', 'Hasta el piso'], ['corto', 'Caída corta'], ['sin', 'Sin mantel (madera)']];
 
 const r1 = (x) => Math.round(x * 10) / 10;
+const r2 = (x) => Math.max(0.01, Math.round(x * 100) / 100);
 const up = Math.ceil;
 /** Flor estimada por metro lineal de arreglo tupido (45 tallos/m con follaje). */
 function floral(m, k = 1) {
@@ -104,8 +115,8 @@ def('arco_circular', 'estructuras', 'Aro circular', {
   foot: (p) => ({ w: p.d, d: 0.7 }), bom: (p) => [tubo(Math.PI * p.d + 2.4), ...floral(Math.PI * p.d * p.flores / 100)],
 });
 def('arco_rect', 'estructuras', 'Arco rectangular', {
-  params: [num('w', 'Ancho', 2.4, 1.2, 6), num('h', 'Alto', 2.4, 1.8, 4), si('cortina', 'Cortinas laterales', true), pct('flores', 'Cobertura floral', 50)],
-  slots: (p) => ({ marco: S('Marco', 'estructura', 'metal'), ...(p.cortina ? { tela: S('Cortina', 'tela', 'tela') } : {}), ...FLORES }),
+  params: [num('w', 'Ancho', 2.4, 1.2, 6), num('h', 'Alto', 2.4, 1.8, 4), si('cortina', 'Con tela', true), solo(sel('sentido', 'Sentido de la tela', 'vertical', [['vertical', 'Vertical, a los lados'], ['horizontal', 'Horizontal, cruzada arriba']]), (p) => p.cortina), pct('flores', 'Cobertura floral', 50)],
+  slots: (p) => ({ marco: S('Marco', 'estructura', 'metal'), ...(p.cortina ? { tela: S('Tela', 'tela', 'tela') } : {}), ...FLORES }),
   foot: (p) => ({ w: p.w, d: 0.8 }), bom: (p) => [tubo(2 * p.w + 4 * p.h + 2.4), ...(p.cortina ? [L('Textiles', 'Gasa para cortina', r1(p.h * 4), 'm²', 'tela')] : []), ...floral((p.w + p.h) * p.flores / 100)],
 });
 def('panel_arco', 'estructuras', 'Panel chiara', {
@@ -119,7 +130,7 @@ def('trio_chiara', 'estructuras', 'Trío de paneles chiara', {
   bom: (p) => [['p1', 0.42 * p.w * p.h], ['p2', 0.36 * p.w * p.h * 0.82], ['p3', 0.36 * p.w * p.h * 0.7]].flatMap(([s, a]) => [L('Fabricación', 'Triplay o MDF 12 mm', r1(a * 1.15), 'm²', s), pint(a, s)]).concat(L('Fabricación', 'Pata de soporte', 6), ...floral(p.w * 0.9 * p.flores / 100)),
 });
 def('backdrop_tela', 'estructuras', 'Cortinaje de fondo', {
-  params: [num('w', 'Ancho', 4, 1.5, 14), num('h', 'Alto', 3, 2, 5), si('cenefa', 'Cenefa drapeada', true)],
+  params: [num('w', 'Ancho', 4, 1.5, 14), num('h', 'Alto', 3, 2, 5), sel('sentido', 'Sentido de los pliegues', 'vertical', [['vertical', 'Vertical, cae al piso'], ['horizontal', 'Horizontal, de lado a lado']]), si('cenefa', 'Cenefa drapeada', true)],
   slots: (p) => ({ tela: S('Cortina', 'tela', 'tela'), ...(p.cenefa ? { cenefa: S('Cenefa', 'acento', 'tela') } : {}), marco: S('Portacortina', 'estructura', 'metal') }),
   foot: (p) => ({ w: p.w, d: 0.5 }), bom: (p) => [L('Textiles', 'Tela para cortinaje (vuelo 2:1)', r1(p.w * p.h * 2), 'm²', 'tela'), ...(p.cenefa ? [L('Textiles', 'Tela para cenefa', r1(p.w * 1.4), 'm²', 'cenefa')] : []), tubo(p.w + 2 * p.h + 2.4)],
 });
@@ -136,9 +147,9 @@ def('celosia', 'estructuras', 'Celosía de madera', {
   foot: (p) => ({ w: p.w, d: 0.5 }), bom: (p) => [L('Fabricación', 'Tira de madera 1×2"', r1(p.w * p.h * 9 + 2 * (p.w + p.h)), 'm', 'madera'), ...floral((p.w + p.h) * 0.7 * p.flores / 100)],
 });
 def('pergola', 'estructuras', 'Pérgola', {
-  params: [num('w', 'Ancho', 3.6, 2, 8), num('d', 'Fondo', 3, 2, 8), num('h', 'Alto', 2.8, 2.2, 4), si('telas', 'Telas en postes', true), pct('flores', 'Cobertura floral', 45)], nivel: 1,
+  params: [num('w', 'Ancho', 3.6, 2, 8), num('d', 'Fondo', 3, 2, 8), num('h', 'Alto', 2.8, 2.2, 4), si('telas', 'Con telas', true), solo(sel('sentido', 'Sentido de las telas', 'ambos', [['ambos', 'En postes y techo'], ['vertical', 'Vertical, solo en postes'], ['horizontal', 'Horizontal, solo en el techo']]), (p) => p.telas), pct('flores', 'Cobertura floral', 45)], nivel: 1,
   slots: (p) => ({ marco: S('Estructura', 'estructura', 'madera'), ...(p.telas ? { tela: S('Telas', 'tela', 'tela') } : {}), ...FLORES }),
-  foot: (p) => ({ w: p.w, d: p.d, hueco: true }), bom: (p) => [L('Fabricación', 'Viga de madera 4×4"', r1(4 * p.h + 2 * p.w + 2 * p.d), 'm', 'marco'), L('Fabricación', 'Travesaño 2×4"', r1((up(p.w / 0.5) + 1) * p.d), 'm', 'marco'), ...(p.telas ? [L('Textiles', 'Gasa para cortina', r1(p.h * 8), 'm²', 'tela')] : []), ...floral((p.w * 1.6) * p.flores / 100)],
+  foot: (p) => ({ w: p.w, d: p.d, hueco: true }), bom: (p) => [L('Fabricación', 'Viga de madera 4×4"', r1(4 * p.h + 2 * p.w + 2 * p.d), 'm', 'marco'), L('Fabricación', 'Travesaño 2×4"', r1((up(p.w / 0.5) + 1) * p.d), 'm', 'marco'), ...(p.telas ? [L('Textiles', 'Gasa para cortina', r1((p.sentido !== 'horizontal' ? p.h * 5 : 0) + (p.sentido !== 'vertical' ? p.w * p.d * 0.8 : 0)), 'm²', 'tela')] : []), ...floral((p.w * 1.6) * p.flores / 100)],
 });
 def('carpa', 'estructuras', 'Carpa', {
   params: [num('w', 'Ancho', 10, 3, 30, 0.5), num('d', 'Fondo', 10, 3, 40, 0.5), num('h', 'Alto lateral', 3, 2.4, 5)], nivel: 0,
@@ -146,9 +157,9 @@ def('carpa', 'estructuras', 'Carpa', {
   foot: (p) => ({ w: p.w, d: p.d, hueco: true }), bom: (p) => [L('Mobiliario', `Carpa ${p.w}×${p.d} m`, 1, 'pza', 'lona'), L('Fabricación', 'Poste de carpa', 2 * (up(p.w / 5) + up(p.d / 5)), 'pza', 'marco')],
 });
 def('letras', 'estructuras', 'Letras gigantes', {
-  params: [txt('texto', 'Texto', 'LOVE'), num('h', 'Alto', 1.2, 0.3, 2.5), si('focos', 'Con focos', true)],
+  params: [txt('texto', 'Texto', 'LOVE'), sel('letra', 'Tipo de letra', 'bloque', LETRAS), num('h', 'Alto de letra', 1.2, 0.3, 2.5), sel('sentido', 'Acomodo', 'horizontal', [['horizontal', 'Horizontal'], ['vertical', 'Vertical, una sobre otra']]), si('focos', 'Con focos', true)],
   slots: (p) => ({ letra: S('Letra', 'tela', 'satin'), ...(p.focos ? { foco: S('Focos', '#ffd9a0', 'luz') } : {}) }), nivel: 3,
-  foot: (p) => ({ w: Math.max(0.4, [...p.texto].length * p.h * 0.72), d: 0.3 }),
+  foot: (p) => ({ w: p.sentido === 'vertical' ? p.h * 0.85 : Math.max(0.4, [...p.texto].length * p.h * 0.72), d: 0.3 }),
   bom: (p) => { const n = [...p.texto.replace(/\s/g, '')].length; return [L('Fabricación', 'Triplay o MDF 12 mm', r1(n * p.h * p.h * 0.95), 'm²', 'letra'), pint(n * p.h * p.h * 1.2, 'letra'), ...(p.focos ? [L('Iluminación', 'Foco LED G45 con base', up(n * p.h * 11), 'pza')] : [])]; },
 });
 def('tarima', 'estructuras', 'Tarima', {
@@ -252,11 +263,142 @@ def('candil', 'deco', 'Candil colgante', { nivel: 9, params: [num('alt', 'Altura
 def('focos', 'deco', 'Serie de focos', { nivel: 9, params: [num('w', 'Ancho', 8, 2, 30, 0.5), num('d', 'Fondo', 8, 0, 30, 0.5), num('alt', 'Altura', 3.4, 2.2, 6), ent('hilos', 'Líneas', 5, 1, 14)], slots: { cable: S('Cable', '#2b2523', 'mate'), foco: S('Focos', '#ffcf87', 'luz') }, foot: (p) => ({ w: p.w, d: Math.max(0.2, p.d), aereo: true }), bom: (p) => [L('Iluminación', 'Serie de focos vintage', r1(p.hilos * p.w * 1.08), 'm'), L('Iluminación', 'Foco LED ámbar', p.hilos * up(p.w / 0.6))] });
 def('plafon', 'deco', 'Plafón de telas', { nivel: 9, params: [num('w', 'Diámetro', 9, 3, 24, 0.5), num('alt', 'Altura', 4, 2.6, 8), ent('n', 'Tiras', 10, 4, 24)], slots: { tela: S('Tela', 'tela', 'tela') }, foot: (p) => ({ w: p.w, d: p.w, circ: true, aereo: true }), bom: (p) => [L('Textiles', 'Gasa para plafón', r1(p.n * p.w * 0.55 * 1.5), 'm²', 'tela')] });
 def('persona', 'deco', 'Persona a escala', { nivel: 3, params: [num('h', 'Estatura', 1.7, 0.9, 2)], slots: { cuerpo: S('Figura', '#b9b4b0', 'mate') }, foot: () => ({ w: 0.5, d: 0.35 }), bom: () => [] });
+
+// Coroplast y nombres
+const SOPORTES = [['patas', 'Patas traseras'], ['estacas', 'Estacas de jardín'], ['caballete', 'Caballete'], ['sin', 'Sin soporte: colgado o en pared']];
+const plana = (d) => ({ ...d, plana: true }); // color impreso: no lleva acabado propio
+def('coroplast', 'impresos', 'Coroplast impreso', {
+  nivel: 3,
+  params: [foto(), solo(sel('ajuste', 'Acomodo de la imagen', 'cubrir', [['cubrir', 'Llenar la placa'], ['completa', 'Completa, sin recortar']]), (p) => p.img && p.forma !== 'silueta'),
+    txt0('texto', 'Nombre o título', 'Valentina', 40), txt0('sub', 'Segunda línea', 'Mis XV años', 60), sel('letra', 'Tipo de letra', 'script', LETRAS), num('tam', 'Tamaño de letra', 55, 10, 100, 5, '%'), sel('lugar', 'Posición del texto', 'centro', [['arriba', 'Arriba'], ['centro', 'Al centro'], ['abajo', 'Abajo']]), si('borde', 'Contorno en las letras', false),
+    sel('forma', 'Forma', 'rect', [['rect', 'Rectángulo'], ['redondo', 'Esquinas redondas'], ['arco', 'Arco'], ['circulo', 'Círculo u óvalo'], ['silueta', 'Recortado a la silueta de la imagen']]),
+    num('w', 'Ancho', 1.2, 0.2, 6), num('h', 'Alto', 1.8, 0.2, 6), sel('cal', 'Calibre', '6', [['4', '4 mm'], ['6', '6 mm'], ['10', '10 mm']]), solo(sel('montaje', 'Soporte', 'patas', SOPORTES), (p) => !p.plano)],
+  slots: (p) => ({ fondo: plana(S('Fondo impreso', 'fondo', 'mate')), ...(p.texto || p.sub ? { tinta: plana(S('Letras', 'acento', 'mate')) } : {}), canto: S('Canto y reverso', '#f8f8f6', 'mate'), ...(p.montaje !== 'sin' && !p.plano ? { soporte: S('Soporte', 'estructura', p.montaje === 'estacas' ? 'metal' : 'madera') } : {}) }),
+  foot: (p) => ({ w: p.w, d: p.montaje === 'sin' ? 0.12 : 0.5 }),
+  bom: (p) => [L('Impresos', `Coroplast ${p.cal} mm`, r2(p.w * p.h * 1.1), 'm²', 'canto'), L('Impresos', 'Impresión a color en vinil o cama plana', r2(p.w * p.h * 1.05), 'm²'), ...(p.plano || p.montaje === 'sin' ? [L('Impresos', 'Ojillo o cinta de montaje', 4)] : [L('Fabricación', { patas: 'Pata de soporte', estacas: 'Estaca metálica para coroplast', caballete: 'Caballete de madera' }[p.montaje], p.montaje === 'caballete' ? 1 : 2, 'pza', 'soporte')])],
+});
+def('nombre', 'impresos', 'Nombre recortado', {
+  nivel: 3,
+  params: [txt('texto', 'Nombre', 'Valentina', 24), sel('letra', 'Tipo de letra', 'script', LETRAS), num('h', 'Alto', 0.6, 0.1, 2.5, 0.05), num('g', 'Grosor', 0.02, 0.005, 0.2, 0.005), si('contorno', 'Placa de contorno', true), si('base', 'Con base de pie', true)],
+  slots: (p) => ({ letra: S('Letras', 'acento', 'satin'), ...(p.contorno ? { contorno: S('Contorno', 'tela', 'mate') } : {}), ...(p.base ? { soporte: S('Base', 'estructura', 'metal') } : {}) }),
+  foot: (p) => ({ w: Math.max(0.2, [...p.texto].length * p.h * 0.42), d: p.base ? 0.2 : 0.08 }),
+  bom: (p) => { const a = [...p.texto].length * p.h * p.h * 0.42; return [L('Impresos', `Letra recortada en coroplast o MDF ${Math.round(p.g * 1000)} mm`, r2(a * 0.7), 'm²', 'letra'), ...(p.contorno ? [L('Impresos', 'Placa de contorno 6 mm', r2(a * 1.2), 'm²', 'contorno')] : []), ...(p.base ? [L('Fabricación', 'Base para letrero', 1, 'pza', 'soporte')] : [])]; },
+});
+
+// Estructura hecha con el contorno de una imagen, y estructura armada por Claude a partir de una foto.
+const marcoImg = (p) => p.modo === 'marco';
+def('estructura_img', 'imagen', 'Estructura desde imagen', {
+  nivel: 2,
+  params: [foto(), sel('modo', 'Construcción', 'marco', [['marco', 'Marco de tubo'], ['volumen', 'Volumen sólido'], ['torno', 'Pieza redonda']]), num('h', 'Alto', 2.2, 0.2, 6), solo(num('fondo', 'Profundidad', 0.4, 0, 3, 0.05), (p) => p.modo !== 'torno'), solo(num('tubo', 'Grosor del tubo', 0.03, 0.01, 0.12, 0.005), marcoImg),
+    solo(sel('relleno', 'Relleno', 'tela', [['sin', 'Abierta'], ['tela', 'Tela tensada'], ['panel', 'Panel sólido'], ['flores', 'Muro de flores'], ['foto', 'Imagen impresa']]), marcoImg), solo(si('cara', 'Imagen impresa al frente', false), (p) => p.modo === 'volumen'), solo(pct('flores', 'Guía floral en el contorno', 0), (p) => p.modo !== 'torno'), solo(si('base', 'Con base al piso', true), (p) => marcoImg(p) && !p.plano)],
+  slots: (p) => ({ ...(marcoImg(p) ? { marco: S('Marco', 'estructura', 'metal') } : {}), ...(!marcoImg(p) || !['sin', 'flores'].includes(p.relleno) ? { relleno: S(marcoImg(p) ? (p.relleno === 'tela' ? 'Tela' : 'Panel') : 'Cuerpo', p.relleno === 'tela' && marcoImg(p) ? 'tela' : 'fondo', p.relleno === 'tela' && marcoImg(p) ? 'tela' : 'mate') } : {}), ...((p.flores && p.modo !== 'torno') || (marcoImg(p) && p.relleno === 'flores') ? FLORES : {}) }),
+});
+def('armado', 'imagen', 'Estructura desde foto', { nivel: 2, params: [num('esc', 'Escala', 100, 20, 300, 5, '%')] });
+
 // Panel creado con «Modelar con imagen»: sus partes salen de las capas del dibujo.
 def('figura', 'imagen', 'Figura vectorizada', { nivel: 3, params: [num('h', 'Alto', 1.8, 0.1, 4), num('g', 'Grosor por capa', 0.02, 0.005, 0.15, 0.005), si('base', 'Con soporte', true)], foot: () => ({ w: 1, d: 0.3 }) });
 
+/* Orientación. eje: medida que se intercambia con el ancho ('h' alto, 'd' fondo, 'sentido' acomodo de letras). plano: puede acostarse o colgarse como techo. */
+for (const [t, eje, plano, a, b] of [
+  ['arco_circular', '', 1], ['arco_rect', 'h', 1, 1.2, 6], ['panel_arco', 'h', 1, 0.5, 4], ['trio_chiara', 'h', 0, 1.6, 6], ['backdrop_tela', 'h', 1, 1, 14], ['muro_flores', 'h', 1, 1, 6], ['shimmer', 'h', 1, 0.9, 6], ['celosia', 'h', 1, 1, 5],
+  ['truss', 'h', 0, 2, 16], ['pergola', 'd', 0], ['carpa', 'd', 0, 3, 40], ['tarima', 'd', 0, 1.2, 16], ['pista', 'd', 0], ['pasillo', 'd', 0, 0.6, 30], ['focos', 'd', 0], ['letras', 'sentido', 0], ['coroplast', 'h', 1], ['estructura_img', '', 1], ['figura', '', 1],
+]) {
+  T[t].orienta = { eje, plano: !!plano };
+  if (a) for (const d of T[t].params) if (d.k === 'w' || d.k === eje) { d.min = a; d.max = b; }
+  if (plano) T[t].params.push({ ...si('plano', 'Acostada', false), oculto: true });
+}
+/** 'v' vertical, 'h' horizontal o 'p' acostada (techo o piso). */
+export function orientacion(it) {
+  const { eje } = T[it.tipo].orienta || {}, p = it.p; if (p.plano) return 'p';
+  return eje === 'sentido' ? p.sentido[0] : !eje || p[eje] >= p.w ? 'v' : 'h';
+}
+/** Medidas y altura de la pieza en otra orientación. */
+export function orientar(it, o) {
+  const { eje, plano } = T[it.tipo].orienta || {}, p = { ...it.p }; let e = it.e || 0;
+  if (o === 'p') { if (plano && !p.plano) { p.plano = true; if (e < 1.2) e = 2.6; } return { p: limpiarParams(it.tipo, p), e }; }
+  if (p.plano) { p.plano = false; e = 0; }
+  if (eje === 'sentido') { p.sentido = o === 'v' ? 'vertical' : 'horizontal'; const n = [...p.texto].length; if (o === 'v' && n * p.h > 3.2) p.h = 3.2 / n; }
+  else if (eje && orientacion({ tipo: it.tipo, p }) !== o) { const a = p.w, b = p[eje]; if (a === b) { p.w = r1(a * 1.25); p[eje] = r1(a / 1.25); } else { p.w = b; p[eje] = a; } }
+  return { p: limpiarParams(it.tipo, p), e };
+}
+
+/** Límites del contorno de un dibujo, en sus propios píxeles. */
+const LIM = new WeakMap();
+export function limites(d) {
+  let b = LIM.get(d); if (b) return b; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const [e] of d.capas[0]?.polis || []) for (const [x, y] of e) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  b = x1 > x0 && y1 > y0 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : { x: 0, y: 0, w: d.w, h: d.h }; LIM.set(d, b); return b;
+}
+const largoDe = (q, cerrado) => { let s = 0; for (let i = cerrado ? 0 : 1; i < q.length; i++) { const a = q[i], b = q[(i + q.length - 1) % q.length]; s += Math.hypot(...a.map((v, j) => v - b[j])); } return s; };
+
+/* ── Estructura armada: primitivas que Claude reconoce en una foto ── */
+const v3 = (v, d = [0, 0, 0]) => (Array.isArray(v) ? [0, 1, 2].map((i) => (Number.isFinite(+v[i]) ? Math.round(lim(+v[i], -15, 15) * 1000) / 1000 : d[i])) : [...d]);
+const nn = (v, d, a, b) => (v != null && Number.isFinite(+v) ? Math.round(lim(+v, a, b) * 1000) / 1000 : d);
+const de = (v, ops) => (ops.includes(v) ? v : ops[0]);
+export function limpiarArmado(l) {
+  const o = [];
+  for (const q of (Array.isArray(l) ? l : []).slice(0, 160)) {
+    if (!q || typeof q !== 'object') continue; const pts = (Array.isArray(q.pts) ? q.pts : []).filter(Array.isArray).slice(0, 40).map((v) => v3(v));
+    const c = { color: HEX.test(q.color) ? q.color : '#d9d4cf', fin: ACABADOS.some((a) => a[0] === q.fin) ? q.fin : 'mate' }, giro = Array.isArray(q.g) ? q.g.slice(0, 3).map((x) => nn(x, 0, -360, 360)) : null, G = giro && giro.length === 3 && giro.some(Boolean) ? { g: giro } : {};
+    if (q.f === 'tubo') { const a = v3(q.a), b = v3(q.b); if (largoDe([a, b]) > 0.01) o.push({ f: 'tubo', a, b, r: nn(q.r, 0.02, 0.003, 0.4), ...c }); }
+    else if (q.f === 'curva') { if (pts.length > 1) o.push({ f: 'curva', pts, r: nn(q.r, 0.02, 0.003, 0.4), ...c }); }
+    else if (q.f === 'aro') o.push({ f: 'aro', c: v3(q.c), d: nn(q.d, 1, 0.05, 15), r: nn(q.r, 0.02, 0.003, 0.4), ...G, ...c });
+    else if (q.f === 'caja') o.push({ f: 'caja', c: v3(q.c), t: v3(q.t, [0.5, 0.5, 0.5]).map((x) => Math.max(0.005, Math.abs(x))), ...G, ...c });
+    else if (q.f === 'cilindro') { const d = nn(q.d, 0.4, 0, 15); o.push({ f: 'cilindro', c: v3(q.c), d, d2: nn(q.d2, d, 0, 15), h: nn(q.h, 0.5, 0.005, 10), ...G, ...c }); }
+    else if (q.f === 'esfera') o.push({ f: 'esfera', c: v3(q.c), d: nn(q.d, 0.3, 0.01, 10), ...c });
+    else if (q.f === 'panel') o.push({ f: 'panel', c: v3(q.c), w: nn(q.w, 1, 0.05, 15), h: nn(q.h, 2, 0.05, 10), grosor: nn(q.grosor, 0.03, 0.004, 1), forma: de(q.forma, ['rect', 'arco', 'circulo']), ...G, ...c });
+    else if (q.f === 'tela') o.push({ f: 'tela', c: v3(q.c), w: nn(q.w, 1, 0.05, 20), h: nn(q.h, 2, 0.05, 10), sentido: de(q.sentido, ['vertical', 'horizontal']), ...G, ...c, fin: 'tela' });
+    else if (q.f === 'flores' || q.f === 'globos') { if (pts.length > 1) o.push({ f: q.f, pts, grosor: nn(q.grosor, 0.18, 0.05, 0.8), color: c.color, color2: HEX.test(q.color2) ? q.color2 : c.color, ...(HEX.test(q.color3) ? { color3: q.color3 } : {}) }); }
+    else if (q.f === 'texto' && typeof q.texto === 'string' && q.texto.trim()) o.push({ f: 'texto', c: v3(q.c), texto: q.texto.slice(0, 40), h: nn(q.h, 0.3, 0.03, 3), letra: FUENTES.some((x) => x[0] === q.letra) ? q.letra : 'cursiva', ...G, ...c });
+  }
+  // Se centra en el piso para que gire y se acomode como cualquier pieza
+  const [x0, x1, z0, z1] = extremos(o), dx = (x0 + x1) / 2, dz = (z0 + z1) / 2; if (!o.length || (Math.abs(dx) < 0.02 && Math.abs(dz) < 0.02)) return o;
+  const m = ([x, y, z]) => [Math.round((x - dx) * 1000) / 1000, y, Math.round((z - dz) * 1000) / 1000];
+  return o.map((q) => ({ ...q, ...(q.c ? { c: m(q.c) } : {}), ...(q.a ? { a: m(q.a), b: m(q.b) } : {}), ...(q.pts ? { pts: q.pts.map(m) } : {}) }));
+}
+function extremos(l) {
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; const p = (x, z, a = 0, b = a) => { x0 = Math.min(x0, x - a); x1 = Math.max(x1, x + a); z0 = Math.min(z0, z - b); z1 = Math.max(z1, z + b); };
+  for (const q of l) {
+    if (q.a) { p(q.a[0], q.a[2], q.r); p(q.b[0], q.b[2], q.r); } else if (q.pts) for (const v of q.pts) p(v[0], v[2], q.grosor || q.r);
+    else { const w = (q.t ? q.t[0] : q.w || Math.max(q.d || 0, q.d2 || 0) || [...(q.texto || '')].length * q.h * 0.5) / 2, d = (q.t ? q.t[2] : ['cilindro', 'esfera'].includes(q.f) ? w * 2 : 0.08) / 2, a = ((q.g?.[1] || 0) * Math.PI) / 180; p(q.c[0], q.c[2], Math.abs(Math.cos(a)) * w + Math.abs(Math.sin(a)) * d, Math.abs(Math.sin(a)) * w + Math.abs(Math.cos(a)) * d); }
+  }
+  return l.length ? [x0, x1, z0, z1] : [-0.5, 0.5, -0.5, 0.5];
+}
+/** Parte pintable de cada primitiva: las que comparten color y acabado se pintan juntas. */
+export function coloresArmado(l) { const m = new Map(); for (const q of l) if (q.fin) { const k = `${q.color}|${q.fin}`; if (!m.has(k)) m.set(k, `a${m.size}`); } return m; }
+function partesArmado(l) {
+  const o = {}; for (const [k, id] of coloresArmado(l)) { const [c, f] = k.split('|'); o[id] = S(`${nombreColor(c)[0].toUpperCase()}${nombreColor(c).slice(1)}, ${ACABADOS.find((a) => a[0] === f)[1].toLowerCase()}`, c, f); }
+  const fl = l.find((q) => q.f === 'flores'), gl = l.find((q) => q.f === 'globos');
+  if (fl) Object.assign(o, { flor1: S('Flor principal', fl.color, 'flor'), flor2: S('Flor secundaria', fl.color2, 'flor'), follaje: S('Follaje', fl.color3 || 'follaje', 'flor') });
+  if (gl) Object.assign(o, { g1: S('Globo 1', gl.color, 'brillo'), g2: S('Globo 2', gl.color2, 'brillo'), g3: S('Globo 3', gl.color3 || '#ffffff', 'brillo'), g4: S('Globo metálico', 'estructura', 'metal') });
+  return o;
+}
+function bomArmado(p) {
+  const k = p.esc / 100, m = coloresArmado(p.piezas), o = [];
+  for (const q of p.piezas) {
+    const s = m.get(`${q.color}|${q.fin}`), lin = (l) => o.push(q.fin === 'metal' ? tubo(l * k, s) : L('Fabricación', 'Perfil o tubo para estructura', r2(l * k * 1.05), 'm', s)), pla = (a) => o.push(L('Fabricación', 'Triplay o MDF 12 mm', r2(a * k * k * 1.15), 'm²', s));
+    if (q.f === 'tubo') lin(largoDe([q.a, q.b])); else if (q.f === 'curva') lin(largoDe(q.pts)); else if (q.f === 'aro') lin(Math.PI * q.d);
+    else if (q.f === 'panel') pla(q.w * q.h * (q.forma === 'rect' ? 1 : 0.85)); else if (q.f === 'caja') pla(2 * (q.t[0] * q.t[1] + q.t[1] * q.t[2] + q.t[0] * q.t[2]) / (Math.min(...q.t) < 0.05 ? 2 : 1)); else if (q.f === 'cilindro') pla(Math.PI * Math.max(q.d, q.d2) * q.h);
+    else if (q.f === 'esfera') o.push(L('Decoración', 'Esfera decorativa', 1, 'pza', s)); else if (q.f === 'tela') o.push(L('Textiles', 'Tela para drapeado (vuelo 2:1)', r2(q.w * q.h * k * k * 2), 'm²', s)); else if (q.f === 'flores') o.push(...floral(largoDe(q.pts) * k * lim(q.grosor / 0.18, 0.5, 2)));
+    else if (q.f === 'globos') o.push(...globos(largoDe(q.pts) * k)); else o.push(L('Impresos', 'Letrero recortado', 1, 'pza', s));
+  }
+  return o;
+}
+function bomEstructura(p, d) {
+  const b = limites(d), k = p.h / b.h, ls = d.capas[0].polis.flat(), per = ls.reduce((s, q) => s + largoDe(q, true) * k, 0), a = d.capas[0].area * k * k, f = p.fondo > 0.02, o = [];
+  if (p.modo === 'marco') {
+    o.push(L('Fabricación', `Tubo metálico ${Math.round(p.tubo * 1000)} mm`, r1((per * (f ? 2 : 1) + (f ? up(per / 0.6) * p.fondo : 0)) * 1.08), 'm', 'marco')); if (p.base && !p.plano) o.push(L('Fabricación', 'Placa base para estructura', 2, 'pza', 'marco'));
+    if (p.relleno === 'tela') o.push(L('Textiles', 'Tela elástica tensada', r2(a * 1.2), 'm²', 'relleno')); if (p.relleno === 'panel') o.push(L('Fabricación', 'Triplay o MDF 12 mm', r2(a * 1.15), 'm²', 'relleno'), pint(a, 'relleno'));
+    if (p.relleno === 'flores') o.push(L('Flores', 'Panel de flor artificial 40×60 cm', up(a / 0.24), 'pza', 'flor1')); if (p.relleno === 'foto') o.push(L('Impresos', 'Coroplast 6 mm', r2(a * 1.2), 'm²', 'relleno'), L('Impresos', 'Impresión a color en vinil o cama plana', r2(a * 1.05), 'm²'));
+  } else if (p.modo === 'volumen') { const t = a * 2 + per * p.fondo; o.push(L('Fabricación', 'Triplay o MDF 12 mm', r2(t * 1.15), 'm²', 'relleno'), pint(t, 'relleno')); if (p.cara) o.push(L('Impresos', 'Impresión a color en vinil o cama plana', r2(a * 1.05), 'm²')); }
+  else o.push(L('Fabricación', 'Pieza torneada o de fibra', 1, 'pza', 'relleno'), pint(Math.PI * (b.w * k) * p.h * 0.8, 'relleno'));
+  if (p.flores && p.modo !== 'torno') o.push(...floral(per * p.flores / 100)); return o;
+}
+
 export const TIPOS = T;
-export const CATEGORIAS = [['estructuras', 'Estructuras'], ['mesas', 'Mesas'], ['asientos', 'Sillas y salas'], ['flores', 'Flores y globos'], ['deco', 'Decoración y luces']];
+export const CATEGORIAS = [['estructuras', 'Estructuras'], ['mesas', 'Mesas'], ['asientos', 'Sillas y salas'], ['flores', 'Flores y globos'], ['deco', 'Decoración y luces'], ['impresos', 'Coroplast y nombres']];
+/** Piezas que nacen de una imagen: no están en el catálogo y dependen de un dibujo. */
+export const DE_DIBUJO = ['figura', 'estructura_img'];
 
 export const HEX = /^#[0-9a-f]{6}$/i;
 const lim = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -268,10 +410,13 @@ export function limpiarParams(tipo, p = {}) {
     if (d.t === 'num') { v = v === null || v === '' || !Number.isFinite(+v) || v === undefined ? d.def : lim(+v, d.min, d.max); v = Math.round(v * 1000) / 1000; if (d.step === 1) v = Math.round(v); }
     else if (d.t === 'bool') v = typeof v === 'boolean' ? v : d.def;
     else if (d.t === 'sel') v = d.opts.some((x) => x[0] === v) ? v : d.def;
+    else if (d.t === 'img') v = typeof v === 'string' ? v.replace(/[^\w-]/g, '').slice(0, 40) : '';
+    else if (d.vacio && typeof v === 'string') v = v.trim().slice(0, d.max);
     else v = typeof v === 'string' && v.trim() ? v.slice(0, d.max) : d.def;
     o[d.k] = v;
   }
   if (tipo === 'figura') o.img = String(p.img || '');
+  if (tipo === 'armado') o.piezas = limpiarArmado(p.piezas);
   return o;
 }
 let serie = 0;
@@ -284,12 +429,17 @@ export function partes(it, dibujos = {}) {
     const d = dibujos[it.p.img];
     return Object.fromEntries((d ? d.capas : []).map((c, i) => [`c${i}`, S(i ? `Color ${i + 1}` : 'Color base', c.color, 'mate')]).concat([['soporte', S('Soporte', 'estructura', 'madera')]]));
   }
+  if (it.tipo === 'armado') return partesArmado(it.p.piezas);
   const s = T[it.tipo].slots;
   return typeof s === 'function' ? s(it.p) : s;
 }
 export function huella(it, dibujos = {}) {
-  if (it.tipo === 'figura') { const d = dibujos[it.p.img]; return { w: d ? it.p.h * d.w / d.h : 1, d: it.p.base ? 0.4 : 0.12 }; }
-  return T[it.tipo].foot(it.p);
+  const p = it.p, d = dibujos[p.img]; let f;
+  if (it.tipo === 'figura') f = { w: d ? p.h * d.w / d.h : 1, d: p.base ? 0.4 : 0.12 };
+  else if (it.tipo === 'estructura_img') { const b = d && limites(d), w = b ? p.h * b.w / b.h : 1; f = p.modo === 'torno' ? { w, d: w, circ: true } : { w, d: Math.max(marcoImg(p) && p.base ? 0.5 : 0.1, p.fondo) }; }
+  else if (it.tipo === 'armado') { const [x0, x1, z0, z1] = extremos(p.piezas), k = p.esc / 100; f = { w: (x1 - x0) * k, d: Math.max(0.15, (z1 - z0) * k) }; }
+  else f = T[it.tipo].foot(p);
+  return p.plano ? { w: f.w, d: p.h ?? f.w, ...(it.tipo === 'arco_circular' ? { circ: true } : {}), ...(it.e >= 1.9 ? { aereo: true } : {}) } : f;
 }
 /** Color real de una parte: el elegido a mano o el del papel en la paleta activa. */
 export function colorDe(it, parte, def, paleta) { const v = it.c[parte] || def.rol; return HEX.test(v) ? v : paleta[v] || '#cccccc'; }
@@ -308,7 +458,7 @@ export function alturas(items, dib = {}) {
   const y = {};
   for (const it of [...items].sort((a, b) => T[a.tipo].nivel - T[b.tipo].nivel)) {
     const n = T[it.tipo].nivel; let base = 0;
-    if (n < 9) for (const s of items) {
+    if (n < 9 && !(it.p.plano && it.e > 0)) for (const s of items) {
       const ts = T[s.tipo]; if (s === it || ts.nivel >= n) continue;
       const alto = ts.top(s.p); if (alto > 0 && sobreCubierta(s, it.x, it.z, dib)) base = Math.max(base, (y[s.id] || 0) + alto);
     }
@@ -329,7 +479,8 @@ export function materiales(proy) {
       const k = (it.p.h / d.h) ** 2;
       lineas = d.capas.flatMap((c, i) => { const a = c.area * k; return [L('Fabricación', `Placa de MDF o acrílico ${Math.round(it.p.g * 1000)} mm`, Math.max(0.01, Math.round(a * 1.25 * 100) / 100), 'm²', `c${i}`)]; });
       if (it.p.base) lineas.push(L('Fabricación', 'Pata de soporte', 2, 'pza', 'soporte'));
-    } else lineas = T[it.tipo].bom(it.p);
+    } else if (it.tipo === 'estructura_img') { const d = proy.dibujos[it.p.img]; if (!d?.capas.length) continue; lineas = bomEstructura(it.p, d); }
+    else lineas = it.tipo === 'armado' ? bomArmado(it.p) : T[it.tipo].bom(it.p);
     for (const l of lineas) {
       if (!(l.q > 0)) continue;
       const color = l.s && ps[l.s] ? colorDe(it, l.s, ps[l.s], proy.paleta) : null;
@@ -338,7 +489,7 @@ export function materiales(proy) {
       v.q = Math.round((v.q + l.q) * 100) / 100; m.set(k, v);
     }
   }
-  const orden = ['Mobiliario', 'Textiles', 'Montaje', 'Flores', 'Globos', 'Decoración', 'Iluminación', 'Fabricación'];
+  const orden = ['Mobiliario', 'Textiles', 'Montaje', 'Flores', 'Globos', 'Decoración', 'Impresos', 'Iluminación', 'Fabricación'];
   return [...m.values()].sort((a, b) => orden.indexOf(a.g) - orden.indexOf(b.g) || a.n.localeCompare(b.n, 'es') || String(a.color).localeCompare(String(b.color)));
 }
 export const lugares = (items) => items.reduce((s, i) => s + (i.tipo.startsWith('silla_') ? 1 : i.tipo === 'fila_sillas' || T[i.tipo].mesa ? i.p.n : 0), 0);
@@ -353,7 +504,12 @@ export function nombreColor(hex) {
 export const PISOS = [['madera', 'Duela', '#b0917a'], ['marmol', 'Mármol', '#eeebe7'], ['concreto', 'Concreto', '#bdb8b2'], ['pasto', 'Pasto', '#a3b98a'], ['alfombra', 'Alfombra', '#d9cfc8']];
 export const espacioBase = () => ({ w: 14, d: 12, h: 4, lugar: 'salon', piso: 'madera', colorPiso: '#b0917a', colorMuro: '#f3ece6', luz: 'dia', cuadricula: false });
 export function proyectoNuevo(o = {}) {
-  return { v: 1, id: `p${Date.now().toString(36)}`, nombre: 'Proyecto sin título', cliente: '', fecha: '', evento: '', espacio: espacioBase(), paleta: { ...PALETAS[0].c }, items: [], dibujos: {}, tomas: [], precios: {}, ...o };
+  return { v: 1, id: `p${Date.now().toString(36)}`, nombre: 'Proyecto sin título', cliente: '', fecha: '', evento: '', espacio: espacioBase(), paleta: { ...PALETAS[0].c }, items: [], dibujos: {}, imagenes: {}, tomas: [], precios: {}, ...o };
+}
+/** Copia del proyecto con solo los dibujos e imágenes que usa alguna pieza. */
+export function aligerar(p) {
+  const u = new Set(p.items.map((i) => i.p.img).filter(Boolean)), f = (o) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => u.has(k)));
+  return { ...p, dibujos: f(p.dibujos), imagenes: f(p.imagenes) };
 }
 /** Lee un proyecto guardado o importado y descarta lo que no se entienda. */
 export function limpiarProyecto(o) {
@@ -362,14 +518,15 @@ export function limpiarProyecto(o) {
   const nz = (v, d, a, z) => (Number.isFinite(+v) ? lim(+v, a, z) : d);
   const dibujos = {};
   for (const [k, d] of Object.entries(o.dibujos || {})) if (d && d.w > 0 && d.h > 0 && Array.isArray(d.capas)) dibujos[k] = { w: +d.w, h: +d.h, capas: d.capas.filter((c) => HEX.test(c.color) && Array.isArray(c.polis)).map((c) => ({ color: c.color, area: +c.area || 0, polis: c.polis })) };
+  const imagenes = Object.fromEntries(Object.entries(o.imagenes || {}).filter(([k, v]) => /^[\w-]{1,40}$/.test(k) && typeof v === 'string' && v.length < 9e6 && /^data:image\/(png|jpeg|webp);base64,[\w+/=]+$/.test(v)));
   const cols = (c) => Object.fromEntries(Object.entries(c || {}).filter(([, v]) => HEX.test(v) || PAPELES.some((r) => r[0] === v)));
   const fins = (f) => Object.fromEntries(Object.entries(f || {}).filter(([, v]) => ACABADOS.some((a) => a[0] === v)));
   const ids = new Set();
   return {
     ...b, id: s(o.id, 40).replace(/[^\w-]/g, '') || b.id, nombre: s(o.nombre) || b.nombre, cliente: s(o.cliente), fecha: s(o.fecha, 20), evento: s(o.evento, 40),
     espacio: { w: nz(e.w, 14, 4, 60), d: nz(e.d, 12, 4, 60), h: nz(e.h, 4, 2.4, 10), lugar: ['salon', 'jardin', 'estudio'].includes(e.lugar) ? e.lugar : 'salon', piso: PISOS.some((p) => p[0] === e.piso) ? e.piso : 'madera', colorPiso: HEX.test(e.colorPiso) ? e.colorPiso : '#b0917a', colorMuro: HEX.test(e.colorMuro) ? e.colorMuro : '#f3ece6', luz: ['dia', 'tarde', 'noche'].includes(e.luz) ? e.luz : 'dia', cuadricula: !!e.cuadricula },
-    paleta: { ...b.paleta, ...Object.fromEntries(Object.entries(o.paleta || {}).filter(([k, v]) => k in b.paleta && HEX.test(v))) }, dibujos,
-    items: o.items.filter((i) => i && Object.hasOwn(T, i.tipo) && (i.tipo !== 'figura' || (i.p && dibujos[i.p.img]))).slice(0, 600).map((i) => { let id = s(i.id, 40); if (!id || ids.has(id)) id = nuevoId(); ids.add(id); return crearPieza(i.tipo, { ...i, id, x: nz(i.x, 0, -40, 40), z: nz(i.z, 0, -40, 40), r: nz(i.r, 0, -100, 100), e: nz(i.e, 0, 0, 8), c: cols(i.c), f: fins(i.f), nombre: s(i.nombre) }); }),
+    paleta: { ...b.paleta, ...Object.fromEntries(Object.entries(o.paleta || {}).filter(([k, v]) => k in b.paleta && HEX.test(v))) }, dibujos, imagenes,
+    items: o.items.filter((i) => i && Object.hasOwn(T, i.tipo) && (!DE_DIBUJO.includes(i.tipo) || dibujos[i.p?.img]?.capas.length) && (i.tipo !== 'armado' || limpiarArmado(i.p?.piezas).length)).slice(0, 600).map((i) => { let id = s(i.id, 40); if (!id || ids.has(id)) id = nuevoId(); ids.add(id); return crearPieza(i.tipo, { ...i, id, x: nz(i.x, 0, -40, 40), z: nz(i.z, 0, -40, 40), r: nz(i.r, 0, -100, 100), e: nz(i.e, 0, 0, 8), c: cols(i.c), f: fins(i.f), nombre: s(i.nombre) }); }),
     tomas: (Array.isArray(o.tomas) ? o.tomas : []).filter((t) => t && [t.p, t.o].every((v) => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite))).slice(0, 12).map((t) => ({ n: s(t.n, 40) || 'Toma', p: t.p, o: t.o })),
     precios: Object.fromEntries(Object.entries(o.precios || {}).filter(([, v]) => Number.isFinite(+v) && +v >= 0).map(([k, v]) => [k, +v])),
   };

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from '../vendor/controls/OrbitControls.js';
 import { RoomEnvironment } from '../vendor/environments/RoomEnvironment.js';
 import { TIPOS, partes, huella, colorDe, alturas } from './datos.js';
+import { impresion, soltar, cargas, esperaImagenes } from './impreso.js';
 import { construir, silla, Materiales, FIJOS, texturas, azar } from './modelos.js';
 
 const LUZ = {
@@ -18,20 +19,21 @@ const ROSA = 0xe0457b;
 function vestir(g, it, proy, mats) {
   const ps = partes(it, proy.dibujos);
   g.traverse((o) => {
-    if (!o.isMesh) return; const k = o.userData.parte, f = FIJOS[k];
+    if (!o.isMesh) return; const k = o.userData.parte, f = FIJOS[k]; if (k === '_print') return impresion(o, g, it, proy);
     if (f) o.material = mats.de(...f); else { const d = ps[k] || { rol: 'estructura', fin: 'mate' }; o.material = mats.de(colorDe(it, k, d, proy.paleta), it.f[k] || d.fin); }
     const tr = o.material.transparent, luz = o.material.userData.luz; o.castShadow = !tr && !luz; o.receiveShadow = !luz; o.renderOrder = tr ? 2 : 0;
   });
 }
 export function crearNodo(it, proy, mats) {
-  const g = new THREE.Group(), r = construir(it, proy.dibujos); g.userData = { id: it.id, luces: r.luces, propias: [] };
+  const g = new THREE.Group(), r = construir(it, proy.dibujos); g.userData = { id: it.id, luces: r.luces, arte: r.arte, propias: [] };
   for (const [k, geo] of Object.entries(r.partes)) { const m = new THREE.Mesh(geo); m.userData.parte = k; g.userData.propias.push(geo); g.add(m); }
   const porTipo = {}; for (const i of r.inst) (porTipo[i.t] ||= []).push(i.m);
   for (const [t, ms] of Object.entries(porTipo)) for (const [k, geo] of Object.entries(silla(t).partes)) { const m = new THREE.InstancedMesh(geo, undefined, ms.length); ms.forEach((x, i) => m.setMatrixAt(i, x)); m.computeBoundingSphere(); m.userData.parte = k; g.add(m); }
   vestir(g, it, proy, mats); return g;
 }
-const firma = (it) => it.tipo + JSON.stringify(it.p);
-const tirar = (g) => { for (const x of g.userData.propias) x.dispose(); g.traverse((o) => o.isInstancedMesh && o.dispose()); };
+// El arte impreso no cambia la geometría: solo se vuelve a construir si cambia lo demás.
+const firma = (it) => { if (it.tipo !== 'coroplast') return it.tipo + JSON.stringify(it.p) + (it.p.plano ? it.e >= 1.2 : ''); const { texto, sub, letra, tam, lugar, borde, ajuste, img, ...p } = it.p; void [texto, sub, letra, tam, lugar, borde, ajuste]; return it.tipo + JSON.stringify(p) + (p.forma === 'silueta' ? img : '') + (p.plano ? it.e >= 1.2 : ''); };
+const tirar = (g) => { for (const x of g.userData.propias) x.dispose(); g.traverse((o) => { if (o.isInstancedMesh) o.dispose(); if (o.isMesh) soltar(o); }); };
 
 export class Motor extends EventTarget {
   constructor(canvas) {
@@ -45,7 +47,7 @@ export class Motor extends EventTarget {
     this.puntos = Array.from({ length: 8 }, () => { const l = new THREE.PointLight('#ffc98a', 0, 11, 1.7); this.esc.add(l); return l; });
     this.mats = new Materiales(this.esc.environment); this.esp = new THREE.Group(); this.piezas = new THREE.Group(); this.guias = new THREE.Group(); this.esc.add(this.esp, this.piezas, this.guias);
     this.nodos = new Map(); this.sel = new Set(); this.y = {}; this.ray = new THREE.Raycaster(); this.iman = true; this.activa = null;
-    this.eventos(); new ResizeObserver(() => this.medir()).observe(canvas.parentElement); this.medir();
+    cargas.addEventListener('lista', () => { if (this.proy) this.pon(this.proy); }); this.eventos(); new ResizeObserver(() => this.medir()).observe(canvas.parentElement); this.medir();
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.emite('perdido'); }); canvas.addEventListener('webglcontextrestored', () => this.pide());
   }
   emite(t, detail) { this.dispatchEvent(new CustomEvent(t, { detail })); }
@@ -185,6 +187,8 @@ export class Motor extends EventTarget {
     const techos = []; if (vista === 'planta') for (const it of this.proy.items) if (huella(it, this.proy.dibujos).aereo || it.tipo === 'carpa') { const n = this.nodos.get(it.id); n.visible = false; techos.push(n); }
     try { this.r.setPixelRatio(1); this.r.setSize(w, h, false); this.r.render(this.esc, cam); c.getContext('2d').drawImage(this.canvas, 0, 0); } finally { this.guias.visible = true; for (const n of techos) n.visible = true; this.r.setPixelRatio(pr); this.r.setSize(s.x, s.y, false); this.r.render(this.esc, this.cam); } return c;
   }
+  /** Espera a que todas las imágenes impresas estén puestas. */
+  async listo() { await esperaImagenes(this.proy); this.pon(this.proy); }
   /** Modelo 3D (GLB) para SketchUp, Blender, Cinema 4D o visor AR. */
   async glb() {
     const { GLTFExporter } = await import('../vendor/exporters/GLTFExporter.js'), g = new THREE.Group(); g.name = this.proy.nombre;

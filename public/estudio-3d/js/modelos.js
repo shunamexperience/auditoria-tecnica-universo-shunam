@@ -1,7 +1,8 @@
 // Modelado paramétrico: cada pieza del catálogo se construye aquí con geometría propia, a escala real (metros).
 // Un constructor pinta por «partes»; todo lo de una misma parte se funde en una sola malla para que la escena sea ligera.
 import * as THREE from 'three';
-import { poligonos } from './vector.js';
+import { poligonos, suavizar } from './vector.js';
+import { fuente, limites, coloresArmado } from './datos.js';
 
 const { PI, sin, cos, sqrt, abs, max, min, ceil, floor, hypot } = Math, TAU = PI * 2;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -48,10 +49,12 @@ class Obra {
     return this.pon(p, g, m);
   }
   placa(p, forma, g, m, bisel = 0.004) { const k = min(bisel, g / 3); return this.pon(p, new THREE.ExtrudeGeometry(forma, { depth: g - 2 * k, bevelEnabled: true, bevelSize: k, bevelThickness: k, bevelSegments: 2, curveSegments: 20 }).translate(0, 0, k), m); }
+  /** Cara plana con coordenadas de impresión uv(x,y). */
+  cara(forma, uv, m) { const g = new THREE.ShapeGeometry(forma, 24), P = g.attributes.position, U = g.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, ...uv(P.getX(i), P.getY(i))); return this.pon('_print', g, m); }
   fin() {
     const partes = {};
     for (const [k, o] of Object.entries(this.s)) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(o.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(o.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(o.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(o.c, 3)); g.setIndex(o.p.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(o.i, 1) : new THREE.Uint16BufferAttribute(o.i, 1)); g.computeBoundingSphere(); partes[k] = g; }
-    return { partes, inst: this.inst, luces: this.luces };
+    return { partes, inst: this.inst, luces: this.luces, arte: this.arte };
   }
 }
 
@@ -116,6 +119,11 @@ function mantel(o, p, per, y, bajo, vuelo = 0.1, onda = 0.035, tapa = true) {
 function cortina(o, p, w, h, x, y, z, { ondas = w * 7, fondo = 0.055, recoge = 0, m = {} } = {}) {
   const nu = max(12, ceil(ondas * 6)), rz = m.rz || 0;
   o.sup(p, nu, 10, (u, v) => { const a = recoge ? 1 - 0.62 * sin(PI * min(1, v * 1.15)) ** 2 * abs(recoge) : 1, c = recoge ? Math.sign(recoge) * w / 2 : 0, px = (u - 0.5) * w; return [c + (px - c) * a, (0.5 - v) * h, sin(u * ondas * TAU) * fondo * (0.6 + 0.4 * v) + sin(u * ondas * 2.3 + 1) * 0.015]; }, { x, y: y + h / 2, z, rz, ry: m.ry || 0 }, [w * 4, h * 4]);
+}
+
+/** Tela con pliegues horizontales: de lado a lado, con caída suave al centro. */
+function drapeada(o, p, w, h, x, y, z, { fondo = 0.05, ondas = max(3, h * 4.2), caida = min(0.22, w * 0.05) } = {}) {
+  o.sup(p, max(16, ceil(w * 8)), ceil(ondas * 7), (u, v) => { const s = 4 * u * (1 - u), a = v * ondas * TAU; return [(u - 0.5) * w, (1 - v) * h - s * caida * sin(PI * v) * (0.55 + 0.45 * sin(a * 0.5) ** 2), sin(a) * fondo * (0.45 + 0.55 * s) + sin(a * 0.37 + u * 5) * 0.014]; }, { x, y, z }, [w * 4, h * 4]);
 }
 
 /* ── Sillas ── */
@@ -217,9 +225,9 @@ function mesaRecta(o, p, lados) {
 }
 
 /* ── Texto con contornos ── */
-function textoFormas(txt, fuente, res = 150) {
+function textoFormas(txt, fuente, res = 150, mar = 0, borde = 0) {
   const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }), f = fuente.replace('$', res); x.font = f;
-  const w = c.width = min(4000, ceil(x.measureText(txt).width) + 24), h = c.height = ceil(res * 1.5); x.font = f; x.textBaseline = 'alphabetic'; x.fillText(txt, 12, res * 1.12);
+  const w = c.width = min(4000, ceil(x.measureText(txt).width) + 24 + mar * 2), h = c.height = ceil(res * 1.5 + mar * 2); x.font = f; x.textBaseline = 'alphabetic'; x.fillText(txt, 12 + mar, res * 1.12 + mar); if (borde) { x.lineWidth = borde * 2; x.lineJoin = 'round'; x.strokeText(txt, 12 + mar, res * 1.12 + mar); }
   const d = x.getImageData(0, 0, w, h).data, en = (a, b) => d[(b * w + a) * 4 + 3] > 127, pol = poligonos(w, h, en, 0.8, 1, 12);
   let x0 = 1e9, x1 = 0, y0 = 1e9, y1 = 0; for (const [e] of pol) for (const [a, b] of e) { x0 = min(x0, a); x1 = max(x1, a); y0 = min(y0, b); y1 = max(y1, b); }
   return { pol, en, w, h, x0, x1, y0, y1 };
@@ -239,18 +247,19 @@ function globos(o, curva, largo, g = 0.2) {
   const n = ceil(largo * 26), r = o.rnd; for (let i = 0; i < n; i++) { const u = (i + r()) / n, c = curva(u), a = r() * TAU, d = g * (0.35 + 0.65 * r()), chico = r() < 0.38, R = chico ? 0.045 + r() * 0.035 : 0.1 + r() * 0.075, k = r(), e = V(cos(a), sin(a) * 0.8, r() * 1.2 - 0.35).normalize().multiplyScalar(chico ? d * 1.35 : d * 0.8); o.esf(k < 0.35 ? 'g1' : k < 0.65 ? 'g2' : k < 0.9 ? 'g3' : 'g4', R, c.x + e.x, max(R, c.y + e.y), c.z + e.z, 16, 12, [1, 1.12, 1]); }
 }
 const arcoPanel = (w, h) => { const s = new THREE.Shape(), r = w / 2; s.moveTo(-r, 0); s.lineTo(r, 0); if (h > r) { s.lineTo(r, h - r); s.absarc(0, h - r, r, 0, PI); } else s.absellipse(0, 0, r, h, 0, PI); s.lineTo(-r, 0); return s; };
-const pie = (o, p, x, z = -0.03, h = 0.7) => { o.caja(p, 0.04, h, 0.03, x, h / 2, z - 0.015); o.barra(p, V(x, h * 0.9, z - 0.03), V(x, 0.015, z - 0.36), 0.014, 6); o.caja(p, 0.04, 0.03, 0.36, x, 0.015, z - 0.18); };
+const pie = (o, p, x, z = -0.03, h = 0.7) => { if (o.plano) return; o.caja(p, 0.04, h, 0.03, x, h / 2, z - 0.015); o.barra(p, V(x, h * 0.9, z - 0.03), V(x, 0.015, z - 0.36), 0.014, 6); o.caja(p, 0.04, 0.03, 0.36, x, 0.015, z - 0.18); };
 const patas = (o, p, w, prof = 0.6) => { for (const x of [-w / 2, w / 2]) { o.caja(p, 0.09, 0.015, prof, x, 0.008, 0); } };
 
 /* ── Constructores ── */
 const C = {
   arco_circular(o, p) {
-    const R = p.d / 2, cy = R + 0.06; o.toro('marco', R, 0.02, 0, cy, 0, {}, 96); o.toro('marco', R - 0.09, 0.009, 0, cy, 0, {}, 96); o.caja('marco', p.d * 0.55, 0.02, 0.5, 0, 0.012, 0); for (const x of [-1, 1]) o.barra('marco', V(x * p.d * 0.24, 0.02, 0), V(x * p.d * 0.3, cy - sqrt(max(0, R * R - (p.d * 0.3) ** 2)), 0), 0.018);
+    const R = p.d / 2, cy = R + 0.06; o.toro('marco', R, 0.02, 0, cy, 0, {}, 96); o.toro('marco', R - 0.09, 0.009, 0, cy, 0, {}, 96); if (!o.plano) o.caja('marco', p.d * 0.55, 0.02, 0.5, 0, 0.012, 0); if (!o.plano) for (const x of [-1, 1]) o.barra('marco', V(x * p.d * 0.24, 0.02, 0), V(x * p.d * 0.3, cy - sqrt(max(0, R * R - (p.d * 0.3) ** 2)), 0), 0.018);
     const f = p.flores / 100; if (!f) return; const a0 = PI * 1.22, L = TAU * f; guirnalda(o, (u) => { const a = a0 - L * 0.42 + L * u; return V(cos(a) * R, max(0.12, cy + sin(a) * R), 0.03); }, L * R, { g: 0.2, perfil: (u) => 0.3 + 0.85 * sin(PI * u) });
   },
   arco_rect(o, p) {
     for (const z of [-0.18, 0.18]) { for (const x of [-1, 1]) o.caja('marco', 0.035, p.h, 0.035, x * p.w / 2, p.h / 2, z); o.caja('marco', p.w + 0.035, 0.035, 0.035, 0, p.h, z); } for (const x of [-1, 1]) for (const y of [0.02, p.h]) o.caja('marco', 0.035, 0.035, 0.36, x * p.w / 2, y, 0);
-    if (p.cortina) { cortina(o, 'tela', 0.75, p.h - 0.05, -p.w / 2 + 0.36, 0.02, 0, { recoge: -0.8, ondas: 6 }); cortina(o, 'tela', 0.75, p.h - 0.05, p.w / 2 - 0.36, 0.02, 0, { recoge: 0.8, ondas: 6 }); }
+    if (p.cortina && p.sentido === 'horizontal') { o.sup('tela', max(24, ceil(p.w * 14)), 26, (u, v) => { const s = sin(PI * u); return [(u - 0.5) * (p.w + 0.12), p.h + 0.03 - v * (0.16 + 0.34 * s) - 0.24 * s * (1 - v), 0.21 + 0.05 * s + 0.028 * sin(v * 30) * (0.35 + s)]; }, null, [p.w * 4, 3]); for (const s of [-1, 1]) cortina(o, 'tela', 0.34, p.h * 0.72, s * (p.w / 2 - 0.02), p.h * 0.27, 0.22, { ondas: 4, fondo: 0.04 }); }
+    else if (p.cortina) { cortina(o, 'tela', 0.75, p.h - 0.05, -p.w / 2 + 0.36, 0.02, 0, { recoge: -0.8, ondas: 6 }); cortina(o, 'tela', 0.75, p.h - 0.05, p.w / 2 - 0.36, 0.02, 0, { recoge: 0.8, ondas: 6 }); }
     const f = p.flores / 100; if (!f) return; const L = p.w + p.h; guirnalda(o, (u) => { let s = (u - 0.5) * f * 1.7 * L + p.w * 0.12 - p.w / 2 + p.w / 2; const l = p.w / 2; const e = abs(s) - l; return e <= 0 ? V(s, p.h + 0.02, 0.12) : V(Math.sign(s) * l, max(0.1, p.h - e), 0.14); }, f * 1.7 * L, { g: 0.19, perfil: (u) => 0.4 + 0.75 * sin(PI * u) });
   },
   panel_arco(o, p) { o.placa('panel', arcoPanel(p.w, p.h), 0.03); for (const x of [-1, 1]) pie(o, 'panel', x * p.w * 0.3, 0, p.h * 0.45); },
@@ -259,8 +268,8 @@ const C = {
     const f = p.flores / 100; if (f) { monticulo(o, W * 0.62 * f + 0.3, 0.75 * f + 0.15, 0.32, -W * 0.3, 0.42); guirnalda(o, (u) => V(W * 0.31 + cos(PI * (0.95 - u * 0.75)) * W * 0.17, H * 0.7 - W * 0.18 + sin(PI * (0.95 - u * 0.75)) * W * 0.17, 0.26), W * 0.42 * f, { g: 0.15, perfil: (u) => 0.35 + 0.8 * sin(PI * u) }); }
   },
   backdrop_tela(o, p) {
-    for (const x of [-1, 1]) { o.cil('marco', 0.02, 0.02, p.h, x * p.w / 2, 0, -0.04, 12); o.caja('marco', 0.35, 0.012, 0.4, x * p.w / 2, 0.006, -0.04); } o.barra('marco', V(-p.w / 2 - 0.03, p.h, -0.04), V(p.w / 2 + 0.03, p.h, -0.04), 0.018);
-    cortina(o, 'tela', p.w, p.h - 0.02, 0, 0.01, 0, { ondas: Math.round(p.w * 6), fondo: 0.05 });
+    for (const x of [-1, 1]) { o.cil('marco', 0.02, 0.02, p.h, x * p.w / 2, 0, -0.04, 12); if (!o.plano) o.caja('marco', 0.35, 0.012, 0.4, x * p.w / 2, 0.006, -0.04); } o.barra('marco', V(-p.w / 2 - 0.03, p.h, -0.04), V(p.w / 2 + 0.03, p.h, -0.04), 0.018);
+    if (p.sentido === 'horizontal') drapeada(o, 'tela', p.w, p.h - 0.04, 0, 0.03, 0.03); else cortina(o, 'tela', p.w, p.h - 0.02, 0, 0.01, 0, { ondas: Math.round(p.w * 6), fondo: 0.05 });
     if (p.cenefa) { const n = max(2, Math.round(p.w / 1.1)), w = p.w / n; for (let i = 0; i < n; i++) o.sup('cenefa', 16, 12, (u, v) => { const s = sin(PI * u); return [(i + u - n / 2) * w, p.h + 0.01 - v * (0.13 + 0.42 * s) - 0.12 * s * (1 - v), 0.09 + 0.07 * s * sin(PI * v) + 0.018 * sin(v * 22)]; }, null, [w * 4, 2]); }
   },
   muro_flores(o, p) {
@@ -278,7 +287,7 @@ const C = {
   },
   pergola(o, p) {
     const w = p.w, d = p.d, h = p.h; for (const x of [-1, 1]) for (const z of [-1, 1]) o.caja('marco', 0.12, h, 0.12, x * (w / 2 - 0.12), h / 2, z * (d / 2 - 0.12)); for (const z of [-1, 1]) o.caja('marco', w, 0.15, 0.07, 0, h + 0.05, z * (d / 2 - 0.12)); const n = ceil(w / 0.5); for (let i = 0; i <= n; i++) o.caja('marco', 0.05, 0.12, d, -w / 2 + 0.1 + (w - 0.2) * i / n, h + 0.17, 0);
-    if (p.telas) { for (const x of [-1, 1]) for (const z of [-1, 1]) cortina(o, 'tela', 0.55, h - 0.05, x * (w / 2 - 0.14), 0.02, z * (d / 2 - 0.02), { ondas: 5, recoge: x * 0.7 }); o.sup('tela', 30, 4, (u, v) => [(u - 0.5) * (w - 0.3), h + 0.05 - 0.24 * abs(sin(u * PI * 3)), (v - 0.5) * d * 0.55], null, [w * 4, d * 2]); }
+    if (p.telas) { if (p.sentido !== 'horizontal') for (const x of [-1, 1]) for (const z of [-1, 1]) cortina(o, 'tela', 0.55, h - 0.05, x * (w / 2 - 0.14), 0.02, z * (d / 2 - 0.02), { ondas: 5, recoge: x * 0.7 }); if (p.sentido !== 'vertical') o.sup('tela', 30, 4, (u, v) => [(u - 0.5) * (w - 0.3), h + 0.05 - 0.24 * abs(sin(u * PI * 3)), (v - 0.5) * d * 0.55], null, [w * 4, d * 2]); }
     const f = p.flores / 100; if (f) { guirnalda(o, (u) => V(-w / 2 + 0.1 + u * w * 0.85, h + 0.1, d / 2 - 0.04), w * 1.25 * f, { g: 0.24, perfil: (u) => 1.1 - 0.75 * u }); guirnalda(o, (u) => V(-w / 2 + 0.12, h - u * h * 0.55, d / 2 - 0.02), h * 0.9 * f, { g: 0.18, perfil: (u) => 1.1 - 0.8 * u }); monticulo(o, 0.9, 0.5 * f + 0.15, 0.22, w / 2 - 0.2, d / 2 + 0.05); }
   },
   carpa(o, p) {
@@ -286,9 +295,10 @@ const C = {
     const nx = ceil(w / 5), nz = ceil(d / 5); for (let i = 0; i <= nx; i++) for (const z of [-1, 1]) o.cil('marco', 0.045, 0.045, h, -w / 2 + w * i / nx, 0, z * d / 2, 12); for (let i = 1; i < nz; i++) for (const x of [-1, 1]) o.cil('marco', 0.045, 0.045, h, x * w / 2, 0, -d / 2 + d * i / nz, 12); o.cil('marco', 0.03, 0.03, 0.4, 0, h + pico - 0.05, 0, 10);
   },
   letras(o, p) {
-    const t = textoFormas(p.texto, '800 $px "Hanken Grotesk", "Arial Black", Arial, sans-serif'); if (!t.pol.length) return; const k = p.h / (t.y1 - t.y0), g = max(0.08, p.h * 0.16);
-    const cx = (t.x0 + t.x1) / 2; for (const s of formas(t.pol, k, cx, t.y1)) o.placa('letra', s, g, { z: -g / 2 }, 0.008);
-    if (p.focos) { for (const [x, y] of ejes(t, 0.115 / k * max(0.75, p.h))) { const m = [(x - cx) * k, (t.y1 - y) * k]; o.cil('_oro', 0.018 * p.h, 0.02 * p.h, 0.02, m[0], m[1], g / 2, 8, { rx: PI / 2 }); o.esf('foco', 0.024 * p.h + 0.004, m[0], m[1], g / 2 + 0.03 * p.h, 10, 8); } o.luces.push([0, p.h * 0.5, 0.9, 1.2]); }
+    const css = fuente(p.letra), g = max(0.08, p.h * 0.16), col = p.sentido === 'vertical' ? [...p.texto].filter((c) => c.trim()) : [p.texto];
+    col.forEach((l, i) => { const t = textoFormas(l, css, 150, 60); if (!t.pol.length) return; const k = p.h / (t.y1 - t.y0), Y0 = (col.length - 1 - i) * p.h * 1.08, cx = (t.x0 + t.x1) / 2; for (const s of formas(t.pol, k, cx, t.y1)) o.placa('letra', s, g, { y: Y0, z: -g / 2 }, 0.008);
+    if (p.focos) for (const [x, y] of ejes(t, 0.115 / k * max(0.75, p.h))) { const m = [(x - cx) * k, (t.y1 - y) * k + Y0]; o.cil('_oro', 0.018 * p.h, 0.02 * p.h, 0.02, m[0], m[1], g / 2, 8, { rx: PI / 2 }); o.esf('foco', 0.024 * p.h + 0.004, m[0], m[1], g / 2 + 0.03 * p.h, 10, 8); } });
+    if (p.focos) o.luces.push([0, p.h * col.length * 0.5, 0.9, 1.2]);
   },
   tarima(o, p) {
     o.bloque('cubierta', p.w, 0.05, p.d, 0, p.h - 0.05, 0, 0.012); if (p.h > 0.09) mantel(o, 'faldon', rect(p.w - 0.06, p.d - 0.06, 0.02, 0.07), p.h - 0.05, 0.005, 0.01, 0.012, false);
@@ -385,13 +395,67 @@ const C = {
     for (const x of [-1, 1]) { o.tubo(c, [V(x * 0.17, 1.38, 0), V(x * 0.225, 1.12, -0.02), V(x * 0.215, 0.85, 0.05)].map((v) => v.multiplyScalar(k)), 0.035 * k, 12, 9); o.tubo(c, [V(x * 0.085, 0.95, 0), V(x * 0.095, 0.5, 0.01), V(x * 0.095, 0.06, -0.02)].map((v) => v.multiplyScalar(k)), 0.06 * k, 12, 10); e(0.05, x * 0.095, 0.045, 0.04, [0.9, 0.85, 2.1]); }
   },
   figura(o, p, dib) {
-    if (!dib) return; const k = p.h / dib.h, y0 = p.base ? 0.03 : 0; dib.capas.forEach((c, i) => { for (const s of formas(c.polis, k, dib.w / 2, dib.h)) o.placa(`c${i}`, s, p.g, { y: y0, z: i ? p.g : 0 }, 0.0015); });
-    if (p.base) { const w = dib.w * k; for (const x of [-0.25, 0.25]) pie(o, 'soporte', x * w, 0, p.h * 0.55); o.caja('soporte', w * 0.6, 0.03, 0.12, 0, 0.015, 0); }
+    if (!dib) return; const k = p.h / dib.h, y0 = p.base && !o.plano ? 0.03 : 0; dib.capas.forEach((c, i) => { for (const s of formas(c.polis, k, dib.w / 2, dib.h)) o.placa(`c${i}`, s, p.g, { y: y0, z: i ? p.g : 0 }, 0.0015); });
+    if (p.base && !o.plano) { const w = dib.w * k; for (const x of [-0.25, 0.25]) pie(o, 'soporte', x * w, 0, p.h * 0.55); o.caja('soporte', w * 0.6, 0.03, 0.12, 0, 0.015, 0); }
+  },
+  coroplast(o, p, dib) {
+    const g = +p.cal / 1000, sil = p.forma === 'silueta' && dib?.capas.length, b = sil && limites(dib), alto = o.plano ? 0 : { estacas: 0.35, caballete: 0.5 }[p.montaje] || 0, W = p.w, H = p.h; let fs, uv;
+    if (sil) { const kx = W / b.w, ky = H / b.h; fs = dib.capas[0].polis.map(([e, ...hs]) => { const P = (q) => q.map(([x, y]) => new THREE.Vector2((x - b.x - b.w / 2) * kx, (b.y + b.h - y) * ky)), s = new THREE.Shape(P(e)); s.holes = hs.map((q) => new THREE.Path(P(q))); return s; }); uv = (x, y) => [(x / kx + b.w / 2 + b.x) / dib.w, 1 - (b.y + b.h - y / ky) / dib.h]; o.arte = [dib.w * kx, dib.h * ky]; }
+    else { let s = new THREE.Shape(); if (p.forma === 'circulo') s.absellipse(0, H / 2, W / 2, H / 2, 0, TAU); else if (p.forma === 'arco') s = arcoPanel(W, H); else { const r = p.forma === 'redondo' ? min(W, H) * 0.12 : 0.004, a = W / 2; s.moveTo(-a + r, 0); s.lineTo(a - r, 0); s.absarc(a - r, r, r, -PI / 2, 0); s.lineTo(a, H - r); s.absarc(a - r, H - r, r, 0, PI / 2); s.lineTo(-a + r, H); s.absarc(-a + r, H - r, r, PI / 2, PI); s.lineTo(-a, r); s.absarc(-a + r, r, r, PI, PI * 1.5); } fs = [s]; uv = (x, y) => [x / W + 0.5, y / H]; o.arte = [W, H]; }
+    for (const s of fs) { o.placa('canto', s, g, { y: alto, z: -g }, 0.0004); o.cara(s, uv, { y: alto, z: 0.002 }); }
+    if (o.plano || p.montaje === 'sin') return;
+    if (p.montaje === 'patas') for (const x of [-1, 1]) pie(o, 'soporte', x * W * 0.24, -g - 0.012, H * 0.5);
+    if (p.montaje === 'estacas') for (const x of [-1, 1]) { const X = x * W * 0.24; o.barra('soporte', V(X, 0, -g - 0.006), V(X, alto + H * 0.4, -g - 0.006), 0.005, 6); o.barra('soporte', V(X - 0.1, alto - 0.12, -g - 0.006), V(X + 0.1, alto - 0.12, -g - 0.006), 0.005, 6); }
+    if (p.montaje === 'caballete') { const w = max(0.3, W * 0.42); for (const x of [-1, 1]) o.barra('soporte', V(x * w, 0, -g - 0.03), V(x * w * 0.35, alto + H * 0.92, -g - 0.05), 0.016); o.barra('soporte', V(0, 0, -0.5), V(0, alto + H * 0.9, -g - 0.06), 0.014); o.caja('soporte', max(W * 0.75, w * 2), 0.03, 0.07, 0, alto - 0.015, 0.012); }
+  },
+  nombre(o, p) {
+    const css = fuente(p.letra), t = textoFormas(p.texto, css, 170, 80); if (!t.pol.length) return; const k = p.h / (t.y1 - t.y0), cx = (t.x0 + t.x1) / 2, m = 11, y0 = p.base ? 0.025 : 0, w = (t.x1 - t.x0) * k;
+    if (p.contorno) for (const s of formas(textoFormas(p.texto, css, 170, 80, m).pol, k, cx, t.y1 + m)) o.placa('contorno', s, 0.006, { y: y0, z: -0.006 }, 0.0005);
+    for (const s of formas(t.pol, k, cx, t.y1 + (p.contorno ? m : 0))) o.placa('letra', s, p.g, { y: y0 }, min(0.002, p.g / 4));
+    if (p.base) { o.bloque('soporte', max(0.16, w * 0.72), 0.022, 0.16, 0, 0, 0, 0.006); for (const x of [-0.24, 0.24]) o.barra('soporte', V(x * w, 0.02, -0.014), V(x * w, y0 + p.h * 0.55, -0.014), 0.005, 6); }
+  },
+  estructura_img(o, p, dib) {
+    if (!dib?.capas.length) return; const b = limites(dib), k = p.h / b.h, F = p.fondo > 0.02 ? p.fondo : 0, cx = b.x + b.w / 2, by = b.y + b.h, W = b.w * k, ls = dib.capas[0].polis, fs = formas(ls, k, cx, by), M2 = ([x, y]) => [(x - cx) * k, (by - y) * k], uv = (x, y) => [(x / k + cx) / dib.w, 1 - (by - y / k) / dib.h]; o.arte = [dib.w * k, dib.h * k];
+    const lz = ls.flat().map((q) => suavizar(q, 1.15, 0).map(M2)).filter((q) => hypot(max(...q.map((v) => v[0])) - min(...q.map((v) => v[0])), max(...q.map((v) => v[1])) - min(...q.map((v) => v[1]))) > p.h * 0.05);
+    const cruces = (eje, v) => { const r = []; for (const q of lz) for (let i = 0; i < q.length; i++) { const A = q[i], B = q[(i + 1) % q.length], c = eje, d = 1 - eje; if (A[c] > v !== B[c] > v) r.push(A[d] + ((B[d] - A[d]) * (v - A[c])) / (B[c] - A[c])); } return r.sort((x, y) => x - y); };
+    if (p.modo === 'torno') { const n = 64, pf = [[0, 0]]; for (let i = 0; i <= n; i++) { const c = cruces(1, max(0.002, min(0.998, i / n)) * p.h); if (c.length) pf.push([(c.at(-1) - c[0]) / 2, (i / n) * p.h]); } pf.push([0, p.h]); o.torno('relleno', pf, 0, 0, 0, 56); return; }
+    if (p.modo === 'volumen') { const g = max(0.02, F); for (const s of fs) { o.placa('relleno', s, g, { z: -g / 2 }, 0.004); if (p.cara) o.cara(s, uv, { z: g / 2 + 0.003 }); } }
+    else {
+      const zs = F ? [-F / 2, F / 2] : [0], r = p.tubo / 2;
+      for (const q of lz) {
+        const s = q.filter((v, i) => { const a = q[(i + q.length - 1) % q.length]; return hypot(v[0] - a[0], v[1] - a[1]) > 0.004; }); if (s.length < 3) continue;
+        for (const z of zs) s.forEach((A, i) => { const B = s[(i + 1) % s.length]; if (hypot(A[0] - B[0], A[1] - B[1]) > 0.001) o.barra('marco', V(A[0], A[1] + r, z), V(B[0], B[1] + r, z), r, 8); o.esf('marco', r, A[0], A[1] + r, z, 8, 6); });
+        if (F) { let d = 1e9; s.forEach((A, i) => { const B = s[(i + 1) % s.length], l = hypot(A[0] - B[0], A[1] - B[1]); for (let t = 0; t < l; t += 0.02) { d += 0.02; if (d >= 0.6) { d = 0; const x = A[0] + (B[0] - A[0]) * t / l, y = A[1] + (B[1] - A[1]) * t / l + r; o.barra('marco', V(x, y, -F / 2), V(x, y, F / 2), r * 0.8, 8); } } }); }
+      }
+      const zr = -F / 2; if (['tela', 'panel', 'foto'].includes(p.relleno)) for (const s of fs) { o.placa('relleno', s, p.relleno === 'panel' ? 0.018 : 0.006, { y: r, z: zr - 0.003 }, 0.001); if (p.relleno === 'foto') o.cara(s, uv, { y: r, z: zr + 0.006 }); }
+      if (p.relleno === 'flores') { const a = max(0.115, sqrt((W * p.h) / 1500)), R = o.rnd; for (const s of fs) o.placa('follaje', s, 0.01, { y: r, z: zr - 0.02 }, 0.001); for (let y = a / 2; y < p.h; y += a) { const c = cruces(1, y); for (let i = 0; i + 1 < c.length; i += 2) for (let x = c[i] + a * 0.4 * R(); x < c[i + 1]; x += a) { brote(o, x, y + r + (R() - 0.5) * a * 0.5, zr + 0.01 + R() * 0.05, V(R() * 0.7 - 0.35, R() * 0.7 - 0.25, 1), a * (0.44 + R() * 0.3), R() > 0.4 ? 'a' : 'b'); if (R() < 0.3) brote(o, x + a * 0.4, y, zr, V(R() - 0.5, R() - 0.5, 0.9), a * 0.65, 'h'); } } }
+      if (p.base && !o.plano) { const bajos = lz.flat().filter((v) => v[1] < p.h * 0.05).map((v) => v[0]), xs = [min(...bajos, -W * 0.18), max(...bajos, W * 0.18)], D = max(0.45, F + 0.2); for (const x of xs) { const y = cruces(0, x + 1e-5)[0] ?? 0; o.caja('marco', 0.1, 0.012, D, x, 0.006, 0); if (y > 0.03) for (const z of zs) o.barra('marco', V(x, 0, z), V(x, y + r, z), r, 8); } if (xs[1] - xs[0] < W * 0.6) o.caja('marco', xs[1] - xs[0], 0.012, 0.06, (xs[0] + xs[1]) / 2, 0.006, 0); }
+    }
+    if (p.flores) { const q = lz.reduce((a, c) => (c.length > a.length ? c : a), lz[0] || [[0, 0]]), ac = [0]; q.forEach((v, i) => { const n = q[(i + 1) % q.length]; ac.push(ac[i] + hypot(v[0] - n[0], v[1] - n[1])); }); const T = ac.at(-1), ini = q.reduce((m, v, i) => (v[1] * 1.2 - v[0] > q[m][1] * 1.2 - q[m][0] ? i : m), 0), f = p.flores / 100, z = (F || (p.modo === 'volumen' ? 0.02 : 0)) / 2 + 0.03; const en = (u) => { const s = (((ac[ini] + (u - 0.5) * f * T) % T) + T) % T; let i = 0; while (i < q.length - 1 && ac[i + 1] < s) i++; const A = q[i], B = q[(i + 1) % q.length], t = (s - ac[i]) / (ac[i + 1] - ac[i] || 1); return V(A[0] + (B[0] - A[0]) * t, max(0.08, A[1] + (B[1] - A[1]) * t), z); }; guirnalda(o, en, T * f, { g: 0.17, perfil: (u) => 0.4 + 0.75 * sin(PI * u) }); }
+  },
+  armado(o, p) {
+    const e = p.esc / 100, id = coloresArmado(p.piezas), v = (a) => V(a[0] * e, a[1] * e, a[2] * e);
+    for (const q of p.piezas) {
+      const s = id.get(`${q.color}|${q.fin}`), g = (q.g || [0, 0, 0]).map((x) => (x * PI) / 180), r = { rx: g[0], ry: g[1], rz: g[2] }, [x, y, z] = (q.c || [0, 0, 0]).map((n) => n * e), giro = new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(...g)), V(1, 1, 1));
+      if (q.f === 'tubo') o.barra(s, v(q.a), v(q.b), q.r * e, 12); else if (q.f === 'curva') o.tubo(s, q.pts.map(v), q.r * e, min(160, q.pts.length * 12), 10); else if (q.f === 'aro') o.toro(s, q.d * e / 2, q.r * e, x, y, z, r, 72);
+      else if (q.f === 'caja') o.caja(s, q.t[0] * e, q.t[1] * e, q.t[2] * e, x, y, z, r); else if (q.f === 'cilindro') o.cil(s, q.d2 * e / 2, q.d * e / 2, q.h * e, x, y, z, 40, r); else if (q.f === 'esfera') o.esf(s, q.d * e / 2, x, y, z, 28, 18);
+      else if (q.f === 'panel') { const w = q.w * e, h = q.h * e; let f; if (q.forma === 'arco') f = arcoPanel(w, h); else { f = new THREE.Shape(); if (q.forma === 'circulo') f.absellipse(0, h / 2, w / 2, h / 2, 0, TAU); else { f.moveTo(-w / 2, 0); f.lineTo(w / 2, 0); f.lineTo(w / 2, h); f.lineTo(-w / 2, h); } } const G = q.grosor * e; o.placa(s, f, G, giro.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0, -G / 2)), 0.003); }
+      else if (q.f === 'tela') { const t = new Obra(3), w = q.w * e, h = q.h * e; if (q.sentido === 'horizontal') drapeada(t, 't', w, h, 0, 0, 0); else cortina(t, 't', w, h, 0, 0, 0, { ondas: max(2, Math.round(w * 6)), fondo: 0.045 }); o.pon(s, t.fin().partes.t, giro); }
+      else if (q.f === 'texto') { const t = textoFormas(q.texto, fuente(q.letra), 150, 60); if (t.pol.length) for (const f of formas(t.pol, (q.h * e) / (t.y1 - t.y0), (t.x0 + t.x1) / 2, t.y1)) o.placa(s, f, 0.02, giro, 0.001); }
+      else { const c = new THREE.CatmullRomCurve3(q.pts.map(v)), l = c.getLength(), f = (u) => c.getPointAt(min(1, max(0, u))); if (q.f === 'flores') guirnalda(o, f, l, { g: q.grosor * e, dens: min(150, 40 + q.grosor * 170), perfil: () => 1 }); else globos(o, f, l, q.grosor * e); }
+    }
   },
 };
 for (const t of ['tiffany', 'crossback', 'ghost', 'plegable', 'luis', 'funda']) C[`silla_${t}`] = (o) => sientate(o, t, 0, 0, 0);
 
-export function construir(it, dibujos = {}) { const o = new Obra(41); C[it.tipo](o, it.p, it.tipo === 'figura' ? dibujos[it.p.img] : null); return o.fin(); }
+/** Acuesta la pieza: arriba queda como techo (de frente al piso, con cables); abajo, como tapete. */
+function acuesta(o, it) {
+  const p = it.p, H = p.h ?? p.d + 0.12, arriba = it.e >= 1.2; let y0 = 1e9;
+  for (const [k, s] of Object.entries(o.s)) { const cuelga = arriba && k === 'tela' ? min(0.55, H * 0.1) : 0; for (let i = 0; i < s.p.length; i += 3) { const y = s.p[i + 1], z = s.p[i + 2] + (cuelga ? cuelga * sin(PI * min(1, max(0, y / H))) : 0), ny = s.n[i + 1], nz = s.n[i + 2]; if (arriba) { s.p[i + 1] = -z; s.p[i + 2] = y - H / 2; s.n[i + 1] = -nz; s.n[i + 2] = ny; } else { s.p[i + 1] = z; s.p[i + 2] = H / 2 - y; s.n[i + 1] = nz; s.n[i + 2] = -ny; } y0 = min(y0, s.p[i + 1]); } }
+  if (!arriba) for (const s of Object.values(o.s)) for (let i = 1; i < s.p.length; i += 3) s.p[i] += 0.004 - y0;
+  else { const w = p.w ?? (o.ancho || H), c = it.tipo === 'arco_circular' ? 0.35 : 0.48; for (const x of [-1, 1]) for (const z of [-1, 1]) o.barra('_cable', V(x * w * c, 0, z * H * c), V(x * w * c, 1.1, z * H * c), 0.004, 5); }
+}
+export function construir(it, dibujos = {}) { const o = new Obra(41); o.plano = !!it.p.plano; const d = dibujos[it.p.img]; if (o.plano && d) { const b = limites(d); o.ancho = it.p.h * (it.tipo === 'figura' ? d.w / d.h : b.w / b.h); } C[it.tipo](o, it.p, d); if (o.plano) acuesta(o, it); return o.fin(); }
 
 /* ── Materiales ── */
 function lienzo(n, fn) { const c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'); fn(x, n); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; }
@@ -414,7 +478,7 @@ const FIN = {
   mate: { roughness: 0.88 }, satin: { roughness: 0.48 }, brillo: { roughness: 0.14, metalness: 0.02 }, metal: { roughness: 0.27, metalness: 1 }, tela: { roughness: 0.96, trama: 1 }, madera: { roughness: 0.58, veta: 1 },
   acrilico: { roughness: 0.04, transparent: true, opacity: 0.3, depthWrite: false }, luz: { luz: 1, roughness: 0.4 }, flor: { roughness: 0.78 },
 };
-export const FIJOS = { _plato: ['#fbfaf7', 'brillo'], _oro: ['#c8a45a', 'metal'], _plata: ['#d5d8dc', 'metal'], _vidrio: ['#ffffff', 'acrilico'], _vela: ['#fff6e6', 'satin'], _foco: ['#ffc878', 'luz'], _negro: ['#232124', 'satin'] };
+export const FIJOS = { _cable: ['#8d8984', 'satin'], _plato: ['#fbfaf7', 'brillo'], _oro: ['#c8a45a', 'metal'], _plata: ['#d5d8dc', 'metal'], _vidrio: ['#ffffff', 'acrilico'], _vela: ['#fff6e6', 'satin'], _foco: ['#ffc878', 'luz'], _negro: ['#232124', 'satin'] };
 export class Materiales {
   constructor(env) { this.m = new Map(); this.brillo = 1; this.env = env; this.reflejo = 1.25; }
   de(color, fin) {

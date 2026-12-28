@@ -111,6 +111,9 @@ SITE_URL=https://… node scripts/qa-motion.cjs   # QA de animaciones
 para bocetos de decoración: catálogo, diseño automático, modelar con imagen, láminas PDF y lista de
 materiales. Al publicar el sitio queda en `/estudio-3d/index.html`. Las piezas y sus materiales están en
 `js/datos.js`, su geometría en `js/modelos.js`; pruebas: `npx vitest run tests/estudio-3d.test.ts`.
+Las piezas cambian entre vertical, horizontal y techo (`orientar` en `datos.js`); el arte de coroplast (imagen y
+nombre) se compone en `js/impreso.js`; una imagen se vuelve estructura 3D por su contorno (`estructura_img`) o,
+con Claude, por primitivas a escala (`armado`).
 Diseñar con IA y guardar en la cuenta solo funcionan dentro de Claude (`js/puente.js`).
 
 ## Variables de entorno
